@@ -1,6 +1,6 @@
 # Store-Texte Abo-Warner Pro, Version 2.0.2
 
-Stand 24.11.2026, vorbereitet für App Store Connect und Google Play Console. Nichts davon ist hochgeladen.
+Stand 26.11.2026, vorbereitet für App Store Connect und Google Play Console. Nichts davon ist hochgeladen.
 
 **Intern, gehört nicht in den Store**
 
@@ -42,7 +42,8 @@ Stand 24.11.2026, vorbereitet für App Store Connect und Google Play Console. Ni
 | Export | Liste als Datei (JSON) exportieren | GEÄNDERT: Sicherung erstellen und wiederherstellen, Übersicht als PDF |
 | Sprachen | – | NEU |
 | Gut zu wissen | – | NEU: Hinweis, dass Foto-Vorschläge zu prüfen sind |
-| Datenschutz | – | unverändert |
+| Datenschutz | – | GEÄNDERT (26.11.2026): „Alle Daten bleiben auf deinem Gerät“ → „Die App speichert deine Daten nur auf deinem Gerät. Sie überträgt nichts und gibt nichts an Dritte weiter.“ |
+| Kurzbeschreibung DE | – | GEÄNDERT (26.11.2026) auf Vorgabe von Jens |
 
 **Interne Hinweise**
 
@@ -72,13 +73,13 @@ Abos & Kündigungsfristen
 Abo,Abos,Kündigung,Kündigungsfrist,Vertrag,Verträge,Kosten,Erinnerung,Übersicht,Abonnement,Ausgaben
 ```
 
-**Kurzbeschreibung, nur Google Play** (max. 80, hier 77)
+**Kurzbeschreibung, nur Google Play** (max. 80, hier 65)
 
 ```text
-Abos, Verträge und Kündigungsfristen im Blick. Alles bleibt auf deinem Gerät.
+Behalte alle Abos & Verträge im Blick. Nie wieder unnötig zahlen.
 ```
 
-**Beschreibung, beide Stores** (max. 4000, hier 2373)
+**Beschreibung, beide Stores** (max. 4000, hier 2443)
 
 ```text
 Abo-Warner Pro hilft dir, wiederkehrende Ausgaben und Kündigungsfristen im Blick zu behalten.
@@ -107,7 +108,7 @@ Das kann die App:
 
 Datenschutz:
 
-• Alle Daten bleiben auf deinem Gerät.
+• Die App speichert deine Daten nur auf deinem Gerät. Sie überträgt nichts und gibt nichts an Dritte weiter.
 • Kein Konto, kein Tracking, keine Werbung.
 • Die App funktioniert ohne Internetverbindung.
 
@@ -161,7 +162,7 @@ subscription,subscriptions,cancel,cancellation,deadline,contract,costs,reminder,
 Track subscriptions, contracts and cancellation deadlines. All on your device.
 ```
 
-**Beschreibung, beide Stores** (max. 4000, hier 2252)
+**Beschreibung, beide Stores** (max. 4000, hier 2345)
 
 ```text
 Abo-Warner Pro helps you keep track of recurring expenses and cancellation deadlines.
@@ -190,7 +191,7 @@ What the app does:
 
 Privacy:
 
-• All data stays on your device.
+• The app stores your data only on your device. It does not transfer anything and does not share anything with third parties.
 • No account, no tracking, no ads.
 • The app works without an internet connection.
 
@@ -244,7 +245,7 @@ suscripción,cancelar,contrato,gastos,recordatorio,preaviso,prueba,costes,baja,c
 Controla suscripciones, contratos y plazos de cancelación. Todo en tu móvil.
 ```
 
-**Beschreibung, beide Stores** (max. 4000, hier 2362)
+**Beschreibung, beide Stores** (max. 4000, hier 2414)
 
 ```text
 Abo-Warner Pro te ayuda a controlar los gastos periódicos y los plazos de cancelación.
@@ -273,7 +274,7 @@ Qué hace la app:
 
 Privacidad:
 
-• Todos los datos permanecen en tu dispositivo.
+• La app guarda tus datos solo en tu dispositivo. No transfiere nada ni comparte nada con terceros.
 • Sin cuenta, sin seguimiento, sin publicidad.
 • La app funciona sin conexión a internet.
 
@@ -327,7 +328,7 @@ abonnement,résilier,contrat,dépenses,rappel,préavis,essai,coûts,échéance,f
 Abonnements, contrats et délais de résiliation. Tout reste sur votre appareil.
 ```
 
-**Beschreibung, beide Stores** (max. 4000, hier 2606)
+**Beschreibung, beide Stores** (max. 4000, hier 2684)
 
 ```text
 Abo-Warner Pro vous aide à garder un œil sur vos dépenses récurrentes et vos délais de résiliation.
@@ -356,7 +357,7 @@ Ce que fait l’application :
 
 Confidentialité :
 
-• Toutes les données restent sur votre appareil.
+• L’application enregistre vos données uniquement sur votre appareil. Elle ne transmet rien et ne partage rien avec des tiers.
 • Sans compte, sans suivi, sans publicité.
 • L’application fonctionne sans connexion Internet.
 
@@ -410,7 +411,7 @@ assinatura,cancelar,contrato,gastos,lembrete,aviso,teste,custos,mensalidade,fatu
 Controle assinaturas, contratos e prazos de cancelamento. Tudo no seu celular.
 ```
 
-**Beschreibung, beide Stores** (max. 4000, hier 2271)
+**Beschreibung, beide Stores** (max. 4000, hier 2341)
 
 ```text
 O Abo-Warner Pro ajuda você a acompanhar gastos recorrentes e prazos de cancelamento.
@@ -439,7 +440,7 @@ O que o app faz:
 
 Privacidade:
 
-• Todos os dados ficam no seu aparelho.
+• O app salva seus dados apenas no seu aparelho. Ele não transfere nada e não compartilha nada com terceiros.
 • Sem conta, sem rastreamento, sem anúncios.
 • O app funciona sem conexão com a internet.
 
