@@ -49,8 +49,8 @@ Vor jeder Einreichung auf einem echten iPhone testen, nicht nur im Browser.
 - [x] Veröffentlicht auf Worker tanstack-start-ts (15.11.2026, live geprüft: 5 Sprachen, Rechtsseiten, /dashboard = 404)
 - [x] Tote Knöpfe („Bald in den Stores“ u. a.) zu schlichten Schildern „Bald für iPhone und Android“ in 5 Sprachen, live, geprüft auf 360/390 px (16.11.2026)
 - [x] Auf GitHub gesichert (16.11.2026, siehe Abschnitt „GitHub-Sicherung“)
-- [x] Texte auf Stand App 2.0.2, 5 Sprachen: 9 Funktionskarten, neue FAQ zu Erinnerungen und Währungen, falsche Aussagen korrigiert, „${NB}“-Fehler im Französischen behoben (26.11.2026, Commit 6ec5690, nicht gepusht, nicht veröffentlicht)
-- [ ] Jens prüft die Vorschau, danach veröffentlichen
+- [x] Texte auf Stand App 2.0.2, 5 Sprachen: 9 Funktionskarten, neue FAQ zu Erinnerungen und Währungen, falsche Aussagen korrigiert, „${NB}“-Fehler im Französischen behoben (26.11.2026, Commit 6ec5690)
+- [x] Von Jens freigegeben, veröffentlicht (Worker tanstack-start-ts, Version d0904db0) und auf GitHub gesichert; live in 5 Sprachen geprüft (26.11.2026)
 
 **wieticktkiwirklich.com (G:\wie-tickt-ki-wirklich, Zweig main)**
 - [x] Git war schon da, Stand = live (Commit c0190e7)
