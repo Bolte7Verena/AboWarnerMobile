@@ -43,7 +43,7 @@ Stand 26.11.2026, vorbereitet für App Store Connect und Google Play Console. Ni
 | Sprachen | – | NEU |
 | Gut zu wissen | – | NEU: Hinweis, dass Foto-Vorschläge zu prüfen sind |
 | Datenschutz | – | GEÄNDERT (26.11.2026): „Alle Daten bleiben auf deinem Gerät“ → „Die App speichert deine Daten nur auf deinem Gerät. Sie überträgt nichts und gibt nichts an Dritte weiter.“ |
-| Kurzbeschreibung DE | – | GEÄNDERT (26.11.2026) auf Vorgabe von Jens |
+| Kurzbeschreibung DE | – | GEÄNDERT (27.11.2026) auf Vorgabe von Jens |
 
 **Interne Hinweise**
 
@@ -73,10 +73,10 @@ Abos & Kündigungsfristen
 Abo,Abos,Kündigung,Kündigungsfrist,Vertrag,Verträge,Kosten,Erinnerung,Übersicht,Abonnement,Ausgaben
 ```
 
-**Kurzbeschreibung, nur Google Play** (max. 80, hier 65)
+**Kurzbeschreibung, nur Google Play** (max. 80, hier 68)
 
 ```text
-Behalte alle Abos & Verträge im Blick. Nie wieder unnötig zahlen.
+Alle Abos & Verträge im Blick. Mit Erinnerung vor Kündigungsfristen.
 ```
 
 **Beschreibung, beide Stores** (max. 4000, hier 2443)
