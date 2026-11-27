@@ -79,6 +79,12 @@ Abo,Abos,Kündigung,Kündigungsfrist,Vertrag,Verträge,Kosten,Erinnerung,Übersi
 Alle Abos & Verträge im Blick. Mit Erinnerung vor Kündigungsfristen.
 ```
 
+**Werbetext, nur App Store** (max. 170, hier 133)
+
+```text
+Alle Abos & Verträge im Blick. Kündigungsfristen, Kosten und Erinnerungen an einem Ort. Die App speichert alles nur auf deinem Gerät.
+```
+
 **Beschreibung, beide Stores** (max. 4000, hier 2443)
 
 ```text
