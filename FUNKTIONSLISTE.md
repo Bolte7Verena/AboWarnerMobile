@@ -4,7 +4,7 @@ Die eine Übersicht für Jens, Kira und Lilly.
 [x] = erledigt, [ ] = offen.
 Lilly hält diese Liste nach jedem erledigten Auftrag aktuell.
 
-Stand: 26.11.2026
+Stand: 27.11.2026
 
 ---
 
@@ -285,6 +285,7 @@ Geprüft im Code von update-2.0.2. Noch nicht in den Stores.
 - [ ] Übersetzungen ES/FR/PT: Bedeutung prüfen (Kira anhand von Screenshots), Gegenleser optional später
 - [x] Versionsnummer auf 2.0.2 setzen (24.11.2026)
 - [x] Store-Screenshots erzeugt: 135 Bilder, 5 Sprachen, iPhone 6,9 und 6,3 Zoll, iPad 13 Zoll, Google Play (22.11.2026; DE/ES/FR mit Euro, EN mit Dollar im US-Format, PT mit Real; Ordner store-screenshots, nur lokal, nicht auf GitHub und nicht hochgeladen)
+- [x] Store-Screenshots neu erzeugt ohne echte Markennamen (neutrale Musterdaten, 5 Sprachen), Gesten-Balken mit ruhigem Streifen; 135 Bilder, Markenprüfung je Bild 0 Treffer; Google-Auswahl in store-screenshots/google-2.0.2 (handy 7, tablet7 6, tablet10 6); alte Sätze in store-screenshots/_alt-2026-11-22 (27.11.2026)
 - [ ] Screenshots ansehen und freigeben (Jens, Kira)
 - [x] Store-Texte in 5 Sprachen auf Stand 2.0.2 vorbereitet, mit Änderungsliste (22.11.2026, store-assets/store-texte.md, nicht hochgeladen)
 - [x] Store-Texte: „Jederzeit kündbar“ in Beschreibung und „Was ist neu“ ergänzt, 5 Sprachen mit den Begriffen aus der App; alle Felder nachgezählt, alle innerhalb der Grenzen (24.11.2026)
