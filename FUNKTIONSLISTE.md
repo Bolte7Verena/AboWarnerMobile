@@ -4,7 +4,7 @@ Die eine Übersicht für Jens, Kira und Lilly.
 [x] = erledigt, [ ] = offen.
 Lilly hält diese Liste nach jedem erledigten Auftrag aktuell.
 
-Stand: 30.11.2026
+Stand: 01.12.2026
 
 ---
 
@@ -308,6 +308,7 @@ Geprüft im Code von update-2.0.2. Noch nicht in den Stores.
 - [ ] Google: Produktionsantrag frühestens ca. 24.11.2026 (12 Tester, 14 Tage)
 - [x] 2.0.2 live bei Google Play (27.11.2026); offizielles Google-Play-Badge auf abo-warner-pro.com (Version 779e7943) und appvektor.com, 5 Sprachen, live geprüft; (30.11.2026)
 - [x] App-Store-Badge daneben (offiziell, 5 Sprachen) mit Hinweis „In der EU in Kürze verfügbar“; alle „bald/in Prüfung“-Sätze zum iPhone entfernt; Apple-Markenhinweis; live geprüft, beide Links ok; auf GitHub (abo-warner-pro.com 0ffb927, appvektor.com b3969c1) (30.11.2026)
+- [x] Apple-Freigabe auch in der EU (01.12.2026): EU-Hinweis auf beiden Seiten entfernt, 5 Sprachen, live geprüft, auf GitHub (f676474 / c667c3b)
 - [ ] Google: Preise zurückstellen – Deutschland 0,09 EUR und Polen 0,39 PLN auf Endpreis 4,99 EUR
 - [ ] Google: DSA-Händlerstatus angeben, Frist 1. Februar 2027
 - [x] Upload-Schlüssel und keystore.properties auf USB-Stick sichern (15.11.2026, Intenso-Stick, Ordner AppVektor-Sicherung-2026-11-15, zusammen mit G:\Geschäftsunterlagen; Apple-Schlüssel .p8/Zertifikate nicht auf diesem Rechner gefunden)
