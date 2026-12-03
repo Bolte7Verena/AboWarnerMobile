@@ -148,3 +148,87 @@ workflows:
         notify:
           success: true
           failure: true
+
+  ios-update-2-0-3:
+    name: iOS – Update 2.0.3 (Build, TestFlight, Store-Bilder, Neu in dieser Version)
+    # Baut 2.0.3, lädt den Build zu App Store Connect (TestFlight) und trägt
+    # bei Version 2.0.3 je vorhandener Sprache die Screenshots (iPhone 6,9",
+    # iPad 13") und "Neu in dieser Version" ein. Reicht NICHT zur Prüfung ein.
+    # Preis, Beschreibung, Länder und Hauptsprache werden nicht angefasst.
+    max_build_duration: 90
+    instance_type: mac_mini_m2
+    integrations:
+      app_store_connect: Codemagic
+    environment:
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: com.abowarner.pro
+      vars:
+        APP_STORE_APPLE_ID: 6824655836
+        FASTLANE_SKIP_UPDATE_CHECK: "1"
+      node: latest
+      xcode: latest
+      cocoapods: default
+    cache:
+      cache_paths:
+        - $HOME/.npm
+        - $HOME/Library/Caches/CocoaPods
+        - vendor/bundle
+    scripts:
+      - name: Install npm dependencies
+        script: npm ci
+
+      - name: Web-Assets bauen (src/ -> www/)
+        script: npm run build
+
+      - name: Capacitor iOS-Projekt synchronisieren (inkl. pod install)
+        script: npx cap sync ios
+
+      - name: Versionsnummer prüfen (muss 2.0.3 sein)
+        script: |
+          V=$(grep -m1 "MARKETING_VERSION" ios/App/App.xcodeproj/project.pbxproj | tr -dc '0-9.')
+          echo "MARKETING_VERSION: $V"
+          if [ "$V" != "2.0.3" ]; then echo "Falsche Version ($V), erwartet 2.0.3" >&2; exit 1; fi
+
+      - name: Code-Signing einrichten (automatisch via App Store Connect API)
+        script: xcode-project use-profiles
+
+      - name: Build-Nummer hochzählen
+        script: |
+          cd ios/App
+          LATEST_BUILD_NUMBER=$(app-store-connect get-latest-build-number "$APP_STORE_APPLE_ID" || true)
+          if ! [[ "$LATEST_BUILD_NUMBER" =~ ^[0-9]+$ ]]; then
+            echo "Keine bisherige Build-Nummer gefunden, beginne bei 1"
+            LATEST_BUILD_NUMBER=0
+          fi
+          agvtool new-version -all $(($LATEST_BUILD_NUMBER + 1))
+
+      - name: IPA bauen
+        script: |
+          xcode-project build-ipa \
+            --project ios/App/App.xcodeproj \
+            --scheme App
+
+      - name: Fastlane installieren
+        script: |
+          bundle config set --local path 'vendor/bundle'
+          bundle install
+
+      - name: App Store 2.0.3 - Screenshots und "Neu in dieser Version" (ohne Einreichen)
+        script: bundle exec fastlane ios appstore_2_0_3
+
+    artifacts:
+      - build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
+
+    publishing:
+      email:
+        recipients:
+          - bolte7verena@gmail.com
+        notify:
+          success: true
+          failure: true
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: true
+        submit_to_app_store: false
