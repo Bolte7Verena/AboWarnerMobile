@@ -5,4 +5,78 @@ platform :ios do
   lane :screenshots do
     snapshot
   end
+
+  # Update 2.0.3: Version 2.0.3 in App Store Connect anlegen bzw. bearbeiten,
+  # je Sprache die Screenshots ersetzen und "Neu in dieser Version" eintragen.
+  # NICHT zur Prüfung einreichen. Preis, Beschreibung, Länder und Hauptsprache
+  # bleiben unverändert (es werden nur Screenshots und release_notes gesendet).
+  # Nur Sprachen, die beim Store-Eintrag schon existieren, werden bearbeitet:
+  # deliver würde für jeden Sprachordner sonst eine neue Sprache anlegen.
+  desc "App Store 2.0.3: Screenshots + Neu in dieser Version (ohne Einreichen)"
+  lane :appstore_2_0_3 do
+    version = "2.0.3"
+    key_id = ENV["APP_STORE_CONNECT_KEY_IDENTIFIER"].to_s
+    issuer_id = ENV["APP_STORE_CONNECT_ISSUER_ID"].to_s
+    key = ENV["APP_STORE_CONNECT_PRIVATE_KEY"].to_s
+    if [key_id, issuer_id, key].any? { |v| v.strip.empty? }
+      UI.user_error!("App-Store-Connect-Schlüssel fehlt: APP_STORE_CONNECT_KEY_IDENTIFIER / _ISSUER_ID / _PRIVATE_KEY sind im Build nicht gesetzt.")
+    end
+    api_key = app_store_connect_api_key(key_id: key_id, issuer_id: issuer_id, key_content: key, in_house: false)
+    Spaceship::ConnectAPI.auth(key_id: key_id, issuer_id: issuer_id, key: key, in_house: false)
+
+    app = Spaceship::ConnectAPI::App.find("com.abowarner.pro")
+    UI.user_error!("App nicht gefunden") unless app
+    UI.message("Hauptsprache (wird nicht geändert): #{app.primary_locale}")
+
+    # Sprachen des Store-Eintrags: von der bereits bearbeitbaren Version, sonst von der Live-Version
+    platform = Spaceship::ConnectAPI::Platform::IOS
+    basis = app.get_edit_app_store_version(platform: platform) || app.get_live_app_store_version(platform: platform)
+    UI.user_error!("Keine App-Store-Version gefunden") unless basis
+    vorhanden = basis.get_app_store_version_localizations.map(&:locale).sort
+    UI.message("Sprachen bei Apple (Version #{basis.version_string}): #{vorhanden.join(', ')}")
+
+    # Quelle je Sprache: Bilder und Texte liegen für de-DE, en-US, es-ES, fr-FR, pt-BR vor.
+    # Weitere Varianten derselben Sprache (z.B. en-GB, es-MX, fr-CA, pt-PT) bekommen dieselben.
+    quelle = { "de" => "de-DE", "en" => "en-US", "es" => "es-ES", "fr" => "fr-FR", "pt" => "pt-BR" }
+    basisordner = File.expand_path("appstore-2.0.3", __dir__)
+    arbeit = File.expand_path("../build/appstore-2.0.3", __dir__)
+    FileUtils.rm_rf(arbeit)
+    bearbeitet = []
+    ausgelassen = []
+    vorhanden.each do |locale|
+      src = quelle[locale.split("-").first]
+      unless src
+        ausgelassen << locale
+        next
+      end
+      bilder = Dir[File.join(basisordner, "screenshots", src, "*.png")].sort
+      UI.user_error!("#{src}: #{bilder.length} Bilder, erwartet 15") unless bilder.length == 15
+      FileUtils.mkdir_p(File.join(arbeit, "screenshots", locale))
+      bilder.each { |b| FileUtils.cp(b, File.join(arbeit, "screenshots", locale)) }
+      FileUtils.mkdir_p(File.join(arbeit, "metadata", locale))
+      FileUtils.cp(File.join(basisordner, "release_notes", "#{src}.txt"), File.join(arbeit, "metadata", locale, "release_notes.txt"))
+      bearbeitet << "#{locale} (aus #{src})"
+    end
+    UI.message("Bearbeitet werden: #{bearbeitet.join(', ')}")
+    UI.message("Nicht bearbeitet (keine Bilder/Texte in dieser Sprache): #{ausgelassen.empty? ? '-' : ausgelassen.join(', ')}")
+    UI.user_error!("Keine passende Sprache gefunden") if bearbeitet.empty?
+
+    upload_to_app_store(
+      api_key: api_key,
+      app_identifier: "com.abowarner.pro",
+      app_version: version,
+      platform: "ios",
+      skip_binary_upload: true,
+      skip_metadata: false,
+      skip_screenshots: false,
+      overwrite_screenshots: true,
+      screenshots_path: File.join(arbeit, "screenshots"),
+      metadata_path: File.join(arbeit, "metadata"),
+      submit_for_review: false,
+      run_precheck_before_submit: false,
+      precheck_include_in_app_purchases: false,
+      force: true
+    )
+    UI.success("Version #{version}: Screenshots und 'Neu in dieser Version' eingetragen. Nicht zur Prüfung eingereicht.")
+  end
 end

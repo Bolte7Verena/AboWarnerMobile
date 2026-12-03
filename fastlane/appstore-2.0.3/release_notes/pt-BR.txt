@@ -1,0 +1,1 @@
+Os blocos de custos (assinaturas ativas, custo por mês e por ano) agora consideram a categoria escolhida e a pesquisa. Além disso, novas capturas de tela na App Store.

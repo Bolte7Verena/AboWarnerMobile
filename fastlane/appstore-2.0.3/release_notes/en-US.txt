@@ -1,0 +1,1 @@
+The cost tiles (active subscriptions, cost per month and per year) now reflect the selected category and your search. Plus new App Store screenshots.

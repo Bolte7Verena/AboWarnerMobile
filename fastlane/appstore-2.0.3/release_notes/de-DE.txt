@@ -1,0 +1,1 @@
+Die Kosten-Kacheln (aktive Abos, Kosten pro Monat und pro Jahr) berücksichtigen jetzt die gewählte Kategorie und die Suche. Außerdem neue Bilder im App Store.

@@ -1,0 +1,1 @@
+Las tarjetas de costes (suscripciones activas, coste al mes y al año) ahora tienen en cuenta la categoría seleccionada y la búsqueda. Además, nuevas capturas en el App Store.
