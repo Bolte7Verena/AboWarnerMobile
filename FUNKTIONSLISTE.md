@@ -289,6 +289,15 @@ Geprüft im Code von update-2.0.2. Noch nicht in den Stores.
 - [x] Store-Screenshots für 2.0.2 neu in 5 Sprachen (de-DE, en-US, es-ES, fr-FR, pt-BR): je 23 Bilder (Google Handy 1080×1920: 8, iPhone 6,9 Zoll 1320×2868: 8, iPad 13 Zoll 2064×2752: 7) plus Vorstellungsgrafik 1024×500 je Sprache, neue Szene Kategoriefilter; Skript prüft jetzt angeschnittene Texte, Felder und Fensterkanten; jedes Bild einzeln geprüft (Sprache, Marken, Kanten, Pixelgröße, 24 Bit ohne Transparenz); Übersicht store-screenshots/uebersicht.html (01.12.2026, nur lokal, nicht hochgeladen)
 - [x] Google Play: Handy-Screenshots (8) + Vorstellungsgrafik per API hochgeladen für de-DE, en-US, es-ES, es-419, es-US, fr-FR, fr-CA, pt-BR, pt-PT; Standardsprache von de-DE auf en-US umgestellt (en-US hat dafür dasselbe Icon wie de-DE bekommen, Prüfsumme gleich); en-GB/CA/AU/IN/SG/ZA ohne eigene Bilder (nutzen en-US); Texte unverändert; Skript tools/play-store-bilder.mjs, Schlüssel nur über GOOGLE_PLAY_JSON außerhalb des Projekts (02.12.2026)
 - [ ] Google Play: Tablet-Screenshots (7 und 10 Zoll) im de-DE-Eintrag sind noch vom 27.11.2026
+
+**Update 2.0.3 (Zweig update-2.0.3, 03.12.2026)**
+- [x] Kosten-Kacheln (aktive Abos, Kosten pro Monat/Jahr) rechnen mit derselben gefilterten Liste wie die Abo-Liste (Suche + Kategorie); ohne Filter wie bisher alle Abos; "Fristen fällig" zählt weiter über alle Abos; 6 neue Tests (323 Tests grün)
+- [x] Version 2.0.3: iOS Build 5, Android versionCode 3
+- [x] Apple-Screenshots neu (iPhone 6,9" 8 Bilder, iPad 13" 7 Bilder, 5 Sprachen) mit neuen Filter-Summen; Skript prüft jetzt auch angeschnittene Kastenränder; jedes Bild einzeln geprüft
+- [x] "Neu in dieser Version" in 5 Sprachen (fastlane/appstore-2.0.3/release_notes)
+- [x] Codemagic-Workflow ios-update-2-0-3: Build + TestFlight, danach fastlane deliver: Version 2.0.3, Screenshots ersetzen und "Neu in dieser Version" nur für vorhandene Sprachen, nicht einreichen
+- [ ] Workflow ios-update-2-0-3 in Codemagic starten (Jens), danach Ergebnis in App Store Connect prüfen
+- [ ] Google Play: Handy-Screenshots 03_kategoriefilter zeigen noch die alten Summen (Filter-Bild für 2.0.3 nur bei Apple erneuert)
 - [ ] Screenshots ansehen und freigeben (Jens, Kira)
 - [x] Store-Texte in 5 Sprachen auf Stand 2.0.2 vorbereitet, mit Änderungsliste (22.11.2026, store-assets/store-texte.md, nicht hochgeladen)
 - [x] Store-Texte: „Jederzeit kündbar“ in Beschreibung und „Was ist neu“ ergänzt, 5 Sprachen mit den Begriffen aus der App; alle Felder nachgezählt, alle innerhalb der Grenzen (24.11.2026)
