@@ -4,7 +4,7 @@
  * Visuelle Bausteine (Karten, Badges, Icons) folgen 1:1 dem Design-System
  * aus C:\minimalist-landing-gen-main (Farben, Radien, Typografie, Lucide-Icons).
  */
-import { Calculator, FRIST_EINHEITEN, istFristZuLang, istProbezeitLaufend, ermittleFristAngabe, erzeugeFristFelder, ersteZahlungNach, ermittleEffektivesZahlungsdatum, parseBetrag, parseFristAnzahl, formatiereDatumISO, ermittleKuendigungsfrist, ermittleFristStatus, istGekuendigtLaufend, istVertragBeendet, schlageVertragsendeVor, parseDatumISO, sortiereAbos } from './calculator.js';
+import { Calculator, FRIST_EINHEITEN, istFristZuLang, istProbezeitLaufend, ermittleFristAngabe, erzeugeFristFelder, ersteZahlungNach, ermittleEffektivesZahlungsdatum, parseBetrag, parseFristAnzahl, formatiereDatumISO, ermittleKuendigungsfrist, ermittleFristStatus, istGekuendigtLaufend, istVertragBeendet, schlageVertragsendeVor, parseDatumISO, sortiereAbos, filtereAbos, berechneStatistiken } from './calculator.js';
 import { initDatePicker } from './datepicker.js';
 import { initBetragsfeld } from './betragsfeld.js';
 import { pruefeEingabe, zeigeFeldFehler, loescheFeldFehler, initFristAuswahl } from './pflichtfelder.js';
@@ -131,30 +131,6 @@ function erzeugeStatTile(icon, label, value, tone) {
             </div>
         </div>
     `;
-}
-
-// Reine Berechnung, unabhängig vom DOM — einzige Quelle der Wahrheit für die
-// vier Übersichtskacheln. Wird bei JEDER Datenänderung (Hinzufügen, Bearbeiten,
-// Kündigen-Markierung, Löschen) über zeigeAbos() neu aus den frisch von der
-// API geladenen Daten berechnet, nie aus lokal fortgeschriebenem UI-Zustand —
-// so kann die Anzeige nie von der tatsächlichen Datenlage abweichen.
-function berechneStatistiken(alleAbos) {
-    // Gekündigte Abos zählen bis zu ihrem Vertragsende weiter mit — bis dahin
-    // wird ja noch gezahlt (z.B. Miete). Für "Fristen fällig" sind sie egal,
-    // da bereits gekündigt.
-    const aktiveAbos = alleAbos.filter((abo) => !istVertragBeendet(abo));
-    // Zählt genau die rot markierten Karten (gleiche Regel wie ermittleAboStatus).
-    const kritischeAnzahl = aktiveAbos.filter(
-        (abo) => !abo.gekuendigt && ermittleFristStatus(abo) === 'kritisch'
-    ).length;
-
-    const hauptwaehrung = ermittleHauptwaehrung(alleAbos);
-    return {
-        aktiveAnzahl: aktiveAbos.length,
-        hauptwaehrung,
-        summen: Calculator.berechneSummen(aktiveAbos, hauptwaehrung),
-        kritischeAnzahl
-    };
 }
 
 // Summe in der Hauptwährung; umgerechnete Summen tragen ein "ca.".
@@ -647,9 +623,7 @@ export async function zeigeAbos() {
 
     // Beendete Verträge ans Ende; gekündigte, die noch laufen, bleiben an
     // ihrem gewohnten Platz (siehe sortiereAbos in calculator.js).
-    const sichtbareAbos = sortiereAbos(alleAbos
-        .filter((abo) => abo.name.toLowerCase().includes(suchBegriff))
-        .filter((abo) => aktiverKategorieFilter === 'Alle' || abo.kategorie === aktiverKategorieFilter));
+    const sichtbareAbos = sortiereAbos(filtereAbos(alleAbos, suchBegriff, aktiverKategorieFilter));
 
     filterChipsDiv.innerHTML = '';
     filterChipsDiv.appendChild(erzeugeFilterChips(alleAbos));
@@ -664,9 +638,12 @@ export async function zeigeAbos() {
 
     zeigeSpeicherMeldung();
 
-    // 2. Statistik-Kacheln aus den ungefilterten Daten berechnen (unabhängig von
-    // Suche/Kategorie-Filter — die vier Kacheln bilden immer den Gesamtbestand ab).
-    const statistiken = berechneStatistiken(alleAbos);
+    // 2. Statistik-Kacheln: Anzahl und Kosten (Monat/Jahr) aus derselben gefilterten
+    // Liste wie die Abo-Liste (Suche + Kategorie); ohne Filter und Suche = alle Abos.
+    // Neu berechnet bei jeder Datenänderung, Suche und Filterwahl, immer aus den
+    // frisch geladenen Daten. "Fristen fällig" zählt weiter über alle Abos.
+    // Die Hauptwährung richtet sich nach allen Abos, damit sie beim Filtern nicht springt.
+    const statistiken = berechneStatistiken(sichtbareAbos, alleAbos, ermittleHauptwaehrung(alleAbos));
     renderStatistiken(statsGrid, statistiken);
 
     // 3. Vorschlag im Formular "Neues Abo" (nicht, solange es gerade ausgefüllt wird).

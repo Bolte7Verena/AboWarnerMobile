@@ -295,6 +295,35 @@ export function sortiereAbos(abos, heute = new Date()) {
     });
 }
 
+// Abos, die in der Liste sichtbar sind: Name enthält den Suchbegriff (ohne
+// Groß-/Kleinschreibung) und Kategorie passt zum gewählten Filter ("Alle" = jede).
+export function filtereAbos(abos, suchBegriff = '', kategorie = 'Alle') {
+    const such = String(suchBegriff || '').toLowerCase();
+    return abos
+        .filter((abo) => String(abo.name || '').toLowerCase().includes(such))
+        .filter((abo) => kategorie === 'Alle' || abo.kategorie === kategorie);
+}
+
+// Werte der vier Übersichtskacheln. Anzahl und Kosten (Monat/Jahr) beziehen
+// sich auf die sichtbaren Abos, also auf dieselbe gefilterte Liste wie die
+// Abo-Liste (Suche + Kategorie); ohne Filter und Suche sind das alle Abos.
+// "Fristen fällig" zählt immer über alle Abos, damit keine dringende Frist
+// hinter einem Filter verschwindet. Gekündigte Abos zählen bis zu ihrem
+// Vertragsende weiter mit — bis dahin wird ja noch gezahlt.
+export function berechneStatistiken(sichtbareAbos, alleAbos, hauptwaehrung, heute = new Date()) {
+    const aktiveSichtbare = sichtbareAbos.filter((abo) => !istVertragBeendet(abo, heute));
+    // Zählt genau die rot markierten Karten (gleiche Regel wie ermittleAboStatus in app.js).
+    const kritischeAnzahl = alleAbos.filter(
+        (abo) => !istVertragBeendet(abo, heute) && !abo.gekuendigt && ermittleFristStatus(abo, heute) === 'kritisch'
+    ).length;
+    return {
+        aktiveAnzahl: aktiveSichtbare.length,
+        hauptwaehrung,
+        summen: Calculator.berechneSummen(aktiveSichtbare, hauptwaehrung),
+        kritischeAnzahl
+    };
+}
+
 // Frist aus einem Eingabefeld: ganze Zahl oder NaN. Zahlenfelder erlauben auch
 // "1e3" (= 1000); parseInt machte daraus 1.
 export function parseFristAnzahl(eingabe) {
