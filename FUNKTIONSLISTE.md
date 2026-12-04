@@ -296,7 +296,8 @@ Geprüft im Code von update-2.0.2. Noch nicht in den Stores.
 - [x] Apple-Screenshots neu (iPhone 6,9" 8 Bilder, iPad 13" 7 Bilder, 5 Sprachen) mit neuen Filter-Summen; Skript prüft jetzt auch angeschnittene Kastenränder; jedes Bild einzeln geprüft
 - [x] "Neu in dieser Version" in 5 Sprachen (fastlane/appstore-2.0.3/release_notes)
 - [x] Codemagic-Workflow ios-update-2-0-3: Build + TestFlight, danach fastlane deliver: Version 2.0.3, Screenshots ersetzen und "Neu in dieser Version" nur für vorhandene Sprachen, nicht einreichen
-- [ ] Workflow ios-update-2-0-3 in Codemagic starten (Jens), danach Ergebnis in App Store Connect prüfen
+- [x] Lauf #1 brach beim Store-Schritt ab ("invalid curve name": Schlüssel kam mit kaputtem Format an); behoben: Schlüssel wird als geprüfte .p8-Datei geschrieben, Store-Schritt läuft jetzt vor dem Build (04.12.2026)
+- [ ] Workflow ios-update-2-0-3 in Codemagic erneut starten (Jens), danach Ergebnis in App Store Connect prüfen
 - [ ] Google Play: Handy-Screenshots 03_kategoriefilter zeigen noch die alten Summen (Filter-Bild für 2.0.3 nur bei Apple erneuert)
 - [ ] Screenshots ansehen und freigeben (Jens, Kira)
 - [x] Store-Texte in 5 Sprachen auf Stand 2.0.2 vorbereitet, mit Änderungsliste (22.11.2026, store-assets/store-texte.md, nicht hochgeladen)
