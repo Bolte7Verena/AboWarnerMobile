@@ -190,6 +190,14 @@ workflows:
           echo "MARKETING_VERSION: $V"
           if [ "$V" != "2.0.3" ]; then echo "Falsche Version ($V), erwartet 2.0.3" >&2; exit 1; fi
 
+      - name: Fastlane installieren
+        script: |
+          bundle config set --local path 'vendor/bundle'
+          bundle install
+
+      - name: App Store 2.0.3 - Screenshots und "Neu in dieser Version" (ohne Einreichen)
+        script: bundle exec fastlane ios appstore_2_0_3
+
       - name: Code-Signing einrichten (automatisch via App Store Connect API)
         script: xcode-project use-profiles
 
@@ -208,14 +216,6 @@ workflows:
           xcode-project build-ipa \
             --project ios/App/App.xcodeproj \
             --scheme App
-
-      - name: Fastlane installieren
-        script: |
-          bundle config set --local path 'vendor/bundle'
-          bundle install
-
-      - name: App Store 2.0.3 - Screenshots und "Neu in dieser Version" (ohne Einreichen)
-        script: bundle exec fastlane ios appstore_2_0_3
 
     artifacts:
       - build/ios/ipa/*.ipa

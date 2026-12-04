@@ -14,15 +14,63 @@ platform :ios do
   # deliver würde für jeden Sprachordner sonst eine neue Sprache anlegen.
   desc "App Store 2.0.3: Screenshots + Neu in dieser Version (ohne Einreichen)"
   lane :appstore_2_0_3 do
-    version = "2.0.3"
-    key_id = ENV["APP_STORE_CONNECT_KEY_IDENTIFIER"].to_s
-    issuer_id = ENV["APP_STORE_CONNECT_ISSUER_ID"].to_s
-    key = ENV["APP_STORE_CONNECT_PRIVATE_KEY"].to_s
-    if [key_id, issuer_id, key].any? { |v| v.strip.empty? }
+    key_id = ENV["APP_STORE_CONNECT_KEY_IDENTIFIER"].to_s.strip
+    issuer_id = ENV["APP_STORE_CONNECT_ISSUER_ID"].to_s.strip
+    roh = ENV["APP_STORE_CONNECT_PRIVATE_KEY"].to_s
+    if key_id.empty? || issuer_id.empty? || roh.strip.empty?
       UI.user_error!("App-Store-Connect-Schlüssel fehlt: APP_STORE_CONNECT_KEY_IDENTIFIER / _ISSUER_ID / _PRIVATE_KEY sind im Build nicht gesetzt.")
     end
-    api_key = app_store_connect_api_key(key_id: key_id, issuer_id: issuer_id, key_content: key, in_house: false)
-    Spaceship::ConnectAPI.auth(key_id: key_id, issuer_id: issuer_id, key: key, in_house: false)
+    # Schlüssel als echte .p8-Datei schreiben (Inhalt wird nie ausgegeben) und dann per Dateipfad nutzen.
+    key_pfad = p8_datei_schreiben(roh, key_id)
+    begin
+      api_key = app_store_connect_api_key(key_id: key_id, issuer_id: issuer_id, key_filepath: key_pfad, in_house: false)
+      Spaceship::ConnectAPI.auth(key_id: key_id, issuer_id: issuer_id, filepath: key_pfad, in_house: false)
+      appstore_2_0_3_hochladen(api_key)
+    ensure
+      File.delete(key_pfad) if File.exist?(key_pfad)
+    end
+  end
+
+  # Bringt den Schlüssel aus der Umgebungsvariable in echtes PEM-Format:
+  # wörtliche "\n" werden zu Zeilenumbrüchen, fehlende Umbrüche werden ergänzt
+  # (64 Zeichen je Zeile), reines Base64 (mit oder ohne BEGIN/END) wird erkannt.
+  # Danach prüft OpenSSL die Datei. Bei Fehlern nur eine Beschreibung, nie der Inhalt.
+  def p8_datei_schreiben(roh, key_id)
+    require "openssl"
+    require "tmpdir"
+    text = roh.gsub("\\r", "").gsub("\\n", "\n").gsub("\r", "").strip
+    text = text.delete_prefix('"').delete_suffix('"').strip
+    unless text.include?("BEGIN")
+      kompakt = text.gsub(/\s+/, "")
+      entschluesselt = (kompakt.unpack1("m0") rescue nil)
+      if entschluesselt&.include?("BEGIN")
+        text = entschluesselt.gsub("\r", "").strip        # ganze .p8-Datei war Base64-kodiert
+      else
+        text = "-----BEGIN PRIVATE KEY-----\n#{kompakt}\n-----END PRIVATE KEY-----"  # nur der Schlüsselkörper
+      end
+    end
+    m = text.match(/-----BEGIN ([A-Z ]+)-----(.*?)-----END \1-----/m)
+    UI.user_error!("Schlüssel hat keine gültigen BEGIN/END-Zeilen (Länge #{roh.length} Zeichen).") unless m
+    art = m[1]
+    koerper = m[2].gsub(/\s+/, "")
+    UI.user_error!("Schlüsselkörper ist kein Base64 (Länge #{koerper.length}).") unless koerper.match?(/\A[A-Za-z0-9+\/=]+\z/)
+    pem = "-----BEGIN #{art}-----\n#{koerper.scan(/.{1,64}/).join("\n")}\n-----END #{art}-----\n"
+    begin
+      pkey = OpenSSL::PKey.read(pem)
+      UI.user_error!("Schlüssel ist kein EC-Schlüssel (#{pkey.class}).") unless pkey.is_a?(OpenSSL::PKey::EC)
+    rescue OpenSSL::PKey::PKeyError => e
+      UI.user_error!("Schlüssel lässt sich nicht lesen (#{e.class}: #{e.message}); BEGIN-Art: #{art}, Körperlänge: #{koerper.length}.")
+    end
+    ordner = Dir.mktmpdir("asc")
+    pfad = File.join(ordner, "AuthKey_#{key_id}.p8")
+    File.write(pfad, pem)
+    File.chmod(0o600, pfad)
+    UI.message("App-Store-Connect-Schlüssel als .p8-Datei geschrieben und geprüft (#{art}, #{pem.lines.count} Zeilen).")
+    pfad
+  end
+
+  def appstore_2_0_3_hochladen(api_key)
+    version = "2.0.3"
 
     app = Spaceship::ConnectAPI::App.find("com.abowarner.pro")
     UI.user_error!("App nicht gefunden") unless app
@@ -38,8 +86,10 @@ platform :ios do
     # Quelle je Sprache: Bilder und Texte liegen für de-DE, en-US, es-ES, fr-FR, pt-BR vor.
     # Weitere Varianten derselben Sprache (z.B. en-GB, es-MX, fr-CA, pt-PT) bekommen dieselben.
     quelle = { "de" => "de-DE", "en" => "en-US", "es" => "es-ES", "fr" => "fr-FR", "pt" => "pt-BR" }
-    basisordner = File.expand_path("appstore-2.0.3", __dir__)
-    arbeit = File.expand_path("../build/appstore-2.0.3", __dir__)
+    wurzel = ENV["CM_BUILD_DIR"].to_s.empty? ? File.expand_path("..", FastlaneCore::FastlaneFolder.path) : ENV["CM_BUILD_DIR"]
+    basisordner = File.join(wurzel, "fastlane", "appstore-2.0.3")
+    arbeit = File.join(wurzel, "build", "appstore-2.0.3")
+    UI.user_error!("Ordner mit Bildern/Texten fehlt") unless File.directory?(basisordner)
     FileUtils.rm_rf(arbeit)
     bearbeitet = []
     ausgelassen = []
