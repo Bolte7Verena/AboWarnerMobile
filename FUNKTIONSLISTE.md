@@ -201,6 +201,7 @@ Geprüft im Code von update-2.0.2. Noch nicht in den Stores.
 - [x] Währungssymbole landesüblich (29,90 € / €29.90 / R$ 29,90 / $29.90)
 - [x] Hauptwährung wählbar (Weltkugel), automatisch nach den Abos und dem Land
 - [x] Währung als Auswahlliste (62 Währungen) statt Freitext; alte und unbekannte Eingaben bleiben erhalten
+- [x] Währungsnamen in der Auswahl fest hinterlegt für alle 62 Währungen in DE/EN/ES/FR/PT (CLDR), unabhängig von den Sprachdaten des Geräts; vorher stand auf manchen Handys z. B. „AOA – AOA“ (19.12.2026, src/waehrungsnamen.js, noch nicht in einem Build)
 - [x] Umgerechnete Summen mit „ca.“, Kurse der EU-Kommission November 2026; nicht umrechenbare Währungen werden nicht mitgezählt und genannt
 - [x] Foto: „$“ nach Land, mehr Währungen erkannt
 - [x] Jahressumme nicht mehr aus dem gerundeten Monat gerechnet
@@ -297,7 +298,9 @@ Geprüft im Code von update-2.0.2. Noch nicht in den Stores.
 - [x] "Neu in dieser Version" in 5 Sprachen (fastlane/appstore-2.0.3/release_notes)
 - [x] Codemagic-Workflow ios-update-2-0-3: Build + TestFlight, danach fastlane deliver: Version 2.0.3, Screenshots ersetzen und "Neu in dieser Version" nur für vorhandene Sprachen, nicht einreichen
 - [x] Lauf #1 brach beim Store-Schritt ab ("invalid curve name": Schlüssel kam mit kaputtem Format an); behoben: Schlüssel wird als geprüfte .p8-Datei geschrieben, Store-Schritt läuft jetzt vor dem Build (04.12.2026)
-- [ ] Workflow ios-update-2-0-3 in Codemagic erneut starten (Jens), danach Ergebnis in App Store Connect prüfen
+- [x] ~~Workflow ios-update-2-0-3 erneut starten~~ entfällt: Build 5 kam über "iOS – Build, Sign & TestFlight"; Store-Seite per API mit eigenem Schlüssel 737K3JKZZ7 (liegt nur in C:\Users\Jens\.secrets) erledigt (04.12.2026)
+- [x] App Store 2.0.3: Sprachen en-US, es-ES, fr-FR, pt-BR neu (de-DE vorhanden); Name, Untertitel, Beschreibung, Keywords, Werbetext, Support-/Marketing-URL je Sprache; Beschreibungen und Namen gleich den Google-Play-Texten; Werbetext EN/ES/FR/PT = Google-Kurzbeschreibung + Datenschutzsatz aus der Beschreibung; "Neu in dieser Version" je 1 Satz; je Sprache 8 iPhone-6,9"- und 7 iPad-13"-Bilder (de-DE: alte 7+6 ersetzt); Build 5 mit Version 2.0.3 verknüpft; nicht eingereicht (04.12.2026)
+- [ ] Hauptsprache App Store auf en-US: Apple lehnt ab (409 MISSING_SCREENSHOTS_PRIMARY_LOCALE: verlangt en-US-Bilder für jede Version, die Live-Versionen 2.0.1/2.0.2 haben kein en-US)
 - [ ] Google Play: Handy-Screenshots 03_kategoriefilter zeigen noch die alten Summen (Filter-Bild für 2.0.3 nur bei Apple erneuert)
 - [ ] Screenshots ansehen und freigeben (Jens, Kira)
 - [x] Store-Texte in 5 Sprachen auf Stand 2.0.2 vorbereitet, mit Änderungsliste (22.11.2026, store-assets/store-texte.md, nicht hochgeladen)

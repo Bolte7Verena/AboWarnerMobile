@@ -152,3 +152,29 @@ test('Alle Sprachen: Zeichen steht, wo es im Land üblich ist (Unicode CLDR)', (
     const z = (x) => x.replace(/\u00a0/g, ' ');
     for (const [land, code, soll] of [['de-DE', 'EUR', '6,99 €'], ['de-DE', 'USD', '6,99 $'], ['de-AT', 'EUR', '€ 6,99'], ['de-CH', 'CHF', 'CHF 6.99'], ['en-US', 'USD', '$6.99'], ['en-US', 'EUR', '€6.99'], ['en-GB', 'GBP', '£6.99'], ['en-GB', 'EUR', '€6.99'], ['es-ES', 'EUR', '6,99 €'], ['es-MX', 'MXN', '$6.99'], ['fr-FR', 'EUR', '6,99 €'], ['fr-CA', 'CAD', '6,99 $'], ['pt-BR', 'BRL', 'R$ 6,99'], ['pt-PT', 'EUR', '6,99 €']]) assert.equal(z(betrag(6.99, code, land)), soll, `${land} ${code}`);
 });
+
+test('Währungsnamen: alle Währungen in allen 5 Sprachen ausgeschrieben, auch ohne Geräte-ICU', async () => {
+    const { waehrungsName } = await import('../src/i18n.js');
+    const { WAEHRUNGSNAMEN } = await import('../src/waehrungsnamen.js');
+    const original = Intl.DisplayNames;
+    // Gerät mit gekürzten ICU-Daten nachstellen: DisplayNames liefert nur den Code.
+    Intl.DisplayNames = class { of(code) { return code; } };
+    try {
+        for (const sprache of Object.keys(SPRACHEN)) {
+            setzeSprache(sprache);
+            for (const code of WAEHRUNGEN) {
+                const name = waehrungsName(code);
+                assert.ok(name && name !== code, `${sprache} ${code}: ${name}`);
+                assert.equal(name, WAEHRUNGSNAMEN[sprache][code]);
+            }
+        }
+        setzeSprache('de');
+        assert.equal(waehrungsName('AOA'), 'Angolanischer Kwanza');
+        assert.equal(waehrungsName('XOF'), 'CFA-Franc (BCEAO)');
+        setzeSprache('en');
+        assert.equal(waehrungsName('XAF'), 'Central African CFA Franc');
+    } finally {
+        Intl.DisplayNames = original;
+        setzeSprache('de');
+    }
+});

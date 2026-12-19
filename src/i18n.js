@@ -21,6 +21,7 @@ import pt from './i18n/pt.js';
 import { formatiereDatumDE, formatiereZahlDE, parseBetrag, parseDatumISO } from './calculator.js';
 import { anzeigeRegion, geraeteRegion, geraeteSprachen } from './region.js';
 import { normalisiereWaehrung } from './waehrungen.js';
+import { WAEHRUNGSNAMEN } from './waehrungsnamen.js';
 
 export const SPRACHEN = { de, en, es, fr, pt };
 export const SPRACH_EINSTELLUNG_KEY = 'abo-warner:sprache';
@@ -190,7 +191,10 @@ export function waehrungsSymbol(code) {
 }
 
 // Name einer Währung in der App-Sprache ("Euro", "Brasilianischer Real").
+// Zuerst die feste Liste (geräteunabhängig), sonst Intl.DisplayNames.
 export function waehrungsName(code) {
+    const fest = WAEHRUNGSNAMEN[aktiv]?.[code];
+    if (fest) return fest;
     try {
         return new Intl.DisplayNames([anzeigeRegion(aktiv)], { type: 'currency' }).of(code) || code;
     } catch (error) {
