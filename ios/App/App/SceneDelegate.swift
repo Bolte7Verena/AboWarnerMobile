@@ -42,10 +42,12 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     }
 }
 
-/// Bridge-Controller der App: registriert das eigene Plugin
-/// (Texterkennung auf dem Gerät, siehe TextErkennungPlugin.swift).
+/// Bridge-Controller der App: registriert die eigenen Plugins
+/// (Texterkennung auf dem Gerät, siehe TextErkennungPlugin.swift;
+/// In-App-Kauf über StoreKit 2, siehe KaufPlugin.swift).
 class AppBridgeViewController: CAPBridgeViewController {
     override open func capacitorDidLoad() {
         bridge?.registerPluginInstance(TextErkennungPlugin())
+        bridge?.registerPluginInstance(KaufPlugin())
     }
 }

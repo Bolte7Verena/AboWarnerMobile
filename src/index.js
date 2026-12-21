@@ -18,6 +18,7 @@ import { initHilfe } from './hilfe.js';
 import { initSprachwahl } from './sprachwahl.js';
 import { initFotoEinlesen } from './texterkennung.js';
 import { seedDemoDatenFallsNoetig } from './demo-seed.js';
+import { initPro, pruefeNeuenEintrag, zeigeDankFallsFaellig } from './pro-dialog.js';
 
 // Globales Binding für UI-Elemente
 window.zeigeAbos = zeigeAbos;
@@ -54,6 +55,15 @@ document.addEventListener('DOMContentLoaded', async () => {
         initSprache();
         wendeAufDokumentAn();
 
+        // Kostenlos / Pro (pro.js): zuerst, bevor irgendetwas Neues gespeichert wird –
+        // beim ersten Start von 2.1.0 erkennt die App daran Daten einer älteren Version.
+        // Die Nachfrage beim Store läuft im Hintergrund weiter.
+        try {
+            await window.api.pro.starte();
+        } catch (proFehler) {
+            console.error('Pro-Status konnte nicht geladen werden:', proFehler);
+        }
+
         // 1. Lokalisierung über den Capacitor-Adapter abrufen
         const config = await window.api.getLocaleConfig();
         window.appConfig = config;
@@ -64,7 +74,20 @@ document.addEventListener('DOMContentLoaded', async () => {
         const modalOverlay = document.getElementById('abo-modal-overlay');
         const aboForm = document.getElementById('abo-form');
 
-        function oeffneAboModal() {
+        // Ab GRATIS_GRENZE Einträgen ohne Pro erscheint statt des Formulars der Pro-Dialog.
+        let pruefeGerade = false;
+        async function oeffneAboModal() {
+            if (pruefeGerade) return;
+            pruefeGerade = true;
+            let darf = true;
+            try {
+                darf = await pruefeNeuenEintrag();
+            } catch (error) {
+                // Im Zweifel nie sperren.
+            } finally {
+                pruefeGerade = false;
+            }
+            if (!darf) return;
             modalOverlay.hidden = false;
             document.getElementById('input-name').focus();
         }
@@ -108,12 +131,16 @@ document.addEventListener('DOMContentLoaded', async () => {
         });
         document.getElementById('input-suche').addEventListener('input', () => zeigeAbos());
         document.addEventListener('visibilitychange', () => {
-            if (!document.hidden) aktualisiereBeiNeuemTag();
+            if (document.hidden) return;
+            aktualisiereBeiNeuemTag();
+            // Pro-Status noch unklar (z.B. beim Start offline): erneut nachfragen.
+            window.api.pro.pruefeErneut();
         });
         initRechtliches();
         initDatenSichern();
         initHilfe();
         initSprachwahl();
+        initPro();
 
         initBetragsfeld(document.getElementById('input-kosten'));
 
@@ -167,6 +194,8 @@ document.addEventListener('DOMContentLoaded', async () => {
         // 7. Native Benachrichtigungen (nur mobil) — läuft unabhängig vom
         // Toast oben und darf dessen Anzeige nicht beeinflussen können.
         if (!window.api.speicherGesperrt()) planeFaelligkeitsBenachrichtigungen(alleAbos);
+
+        zeigeDankFallsFaellig();
     } catch (error) {
         console.error('Fataler Startfehler:', error);
     }

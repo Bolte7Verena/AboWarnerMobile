@@ -176,6 +176,32 @@ export default {
     'daten.wiederhergestellt': 'Sauvegarde restaurée : {anzahl}.',
     'daten.pdfErstellt': 'PDF créé : {pfad}',
     'daten.pdfFehler': 'Le PDF n’a pas pu être créé. Veuillez réessayer.',
+
+    'pro.freischalten': 'Débloquer sans limite',
+    'pro.wiederherstellen': 'Restaurer les achats',
+    'pro.statusKostenlos': 'Version gratuite : {anzahl} sur {grenze} entrées utilisées (abonnements et contrats).',
+    'pro.statusPro': 'Pro débloqué : abonnements et contrats illimités.',
+    'pro.titel': 'Abonnements illimités avec Pro',
+    'pro.text': 'La version gratuite vous permet d’ajouter jusqu’à {grenze} abonnements ou contrats, avec toutes les fonctions. Avec Pro, ajoutez-en autant que vous le souhaitez.',
+    'pro.zusatz': 'Achat unique, pas d’abonnement. Comme avant, vos données restent uniquement sur votre appareil.',
+    'pro.kaufen': 'Débloquer sans limite – {preis}',
+    'pro.kaufenOhnePreis': 'Débloquer sans limite',
+    'pro.preisLaedt': 'Chargement du prix…',
+    'pro.preisFehler': 'Le prix ne peut pas être chargé pour le moment. Une connexion Internet est nécessaire pour l’achat.',
+    'pro.nichtJetzt': 'Pas maintenant',
+    'pro.bitteWarten': 'Un instant…',
+    'pro.erfolgTitel': 'Merci !',
+    'pro.erfolgText': 'Pro est débloqué. Vous pouvez maintenant ajouter des abonnements et des contrats sans limite.',
+    'pro.weiter': 'Continuer',
+    'pro.ausstehend': 'Votre achat n’est pas encore finalisé. Dès que le paiement sera confirmé, Pro sera débloqué automatiquement.',
+    'pro.fehler': 'L’achat n’a pas abouti. Veuillez réessayer plus tard.',
+    'pro.wiederhergestellt': 'Pro a été restauré. Vous pouvez maintenant ajouter des abonnements et des contrats sans limite.',
+    'pro.nichtGefundenIos': 'Aucun achat Pro n’a été trouvé pour ce compte Apple. Êtes-vous connecté avec le même compte Apple que lors de l’achat ?',
+    'pro.nichtGefundenAndroid': 'Aucun achat Pro n’a été trouvé pour ce compte Google. Êtes-vous connecté au Play Store avec le même compte que lors de l’achat ?',
+    'pro.nichtErreichbarIos': 'Impossible de se connecter à l’App Store. Veuillez réessayer avec une connexion Internet.',
+    'pro.nichtErreichbarAndroid': 'Impossible de se connecter à Google Play. Veuillez réessayer avec une connexion Internet.',
+    'pro.dankTitel': 'Merci !',
+    'pro.dankText': 'Vous avez obtenu Abo-Warner Pro avant le passage au nouveau modèle. Pour vous, les abonnements et contrats restent illimités, sans achat supplémentaire.',
     'anzahl.abos': '{anzahl} abonnements',
     'anzahl.abos.eins': '1 abonnement',
 
@@ -313,6 +339,7 @@ export default {
                 <h3>2. Finalité du traitement et données traitées</h3>
                 <p>Abo-Warner Pro traite uniquement les données que vous saisissez vous-même (nom de l’abonnement, coût, catégorie, dates de paiement et délais de préavis et, si vous les indiquez, numéro de contrat, numéro de client, adresse du prestataire et vos coordonnées d’expéditeur pour la lettre de résiliation). Ces données sont enregistrées uniquement en local dans un fichier sur votre appareil (dans le répertoire de données d’application propre à votre utilisateur dans le système d’exploitation). L’application y conserve aussi automatiquement une copie de sécurité de ce fichier afin de restaurer vos abonnements si le fichier est endommagé. L’application ne transmet ces données ni à l’éditeur ni à des tiers.</p>
                 <p><strong>Lire depuis une photo (facultatif) :</strong> Ce n’est que lorsque vous touchez « Lire depuis une photo » puis « Prendre une photo » ou « Choisir une image » que l’application ouvre l’appareil photo ou le sélecteur d’images de votre appareil ; ce n’est qu’à ce moment que votre appareil peut vous demander l’autorisation. L’image est analysée exclusivement sur votre appareil (iPhone : reconnaissance de texte « Vision » d’Apple, intégrée au système d’exploitation ; Android : reconnaissance de texte Tesseract incluse dans l’application). Elle n’est ni enregistrée ni transmise ; les fichiers temporaires sont supprimés après la lecture. Les informations reconnues sont seulement proposées dans le formulaire et ne sont enregistrées que lorsque vous touchez vous-même « Enregistrer l’abonnement ». Rien n’est transmis à l’éditeur ni à des tiers.</p>
+                <p><strong>Achat intégré (facultatif) :</strong> Si vous achetez Pro, l’achat est traité par Apple (App Store) ou Google (Google Play) ; leurs politiques de confidentialité s’appliquent. Pour cela, l’application demande sur votre appareil à l’App Store ou à Google Play si un achat existe et vérifie depuis quand l’application est achetée ou installée. Seule l’information indiquant si Pro est débloqué est enregistrée sur votre appareil. L’application ne transmet aucune donnée au fournisseur ; d’Apple ou de Google, le fournisseur reçoit uniquement les informations d’achat que ceux-ci communiquent aux fournisseurs d’applications. Sur Android, l’interface d’achat de Google contient un service de journalisation de Google ; l’application n’a pas l’autorisation d’accès à Internet, ce service ne peut donc rien envoyer depuis l’application.</p>
 
                 <h3>3. Journaux de serveur, hébergement et services externes</h3>
                 <p>AppVektor n’exploite aucun serveur recevant des données de l’application ; AppVektor ne dispose donc d’aucun journal de serveur concernant votre utilisation de l’application. Les polices utilisées par l’application sont enregistrées localement dans l’application ; l’application ne charge aucun contenu depuis des serveurs externes. Aucun service d’analyse, de suivi ou de publicité n’est intégré. Si vous obtenez l’application via une boutique d’applications (p. ex. Apple App Store ou Google Play), son exploitant traite les données qui en résultent sous sa propre responsabilité.</p>
@@ -405,6 +432,10 @@ export default {
                     <li><strong>Restaurer une sauvegarde :</strong> recharge exactement ce fichier, p. ex. sur un nouveau téléphone. Attention : les abonnements du téléphone seront remplacés.</li>
                     <li><strong>Vue d’ensemble en PDF :</strong> une liste uniquement à lire, imprimer ou partager. Ce n’est pas une sauvegarde : rien ne peut être restauré à partir du PDF.</li>
                 </ul>
+
+                <h3>Gratuit ou Pro ?</h3>
+                <p>Jusqu’à 3 abonnements ou contrats sont gratuits, avec toutes les fonctions. Au-delà, il y a Pro : un achat unique, pas un abonnement. « Débloquer sans limite » et « Restaurer les achats » se trouvent tout en bas, sous « Sauvegarder vos données ».</p>
+                <p>Si vous aviez l’application avant le passage à ce modèle, vous avez Pro automatiquement. Sur un nouveau téléphone ou après une réinstallation, touchez « Restaurer les achats ».</p>
 
                 <h3>D’autres questions ?</h3>
                 <p>Touchez « Contact » tout en bas et écrivez-nous.</p>

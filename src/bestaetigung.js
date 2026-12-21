@@ -61,7 +61,7 @@ export function frageBestaetigung({ titel, text, bestaetigenText = t('knopf.ok')
 
 // Wichtige Nachricht mit nur einem Knopf (z.B. "Nicht gespeichert"). Bleibt
 // stehen, bis sie bestätigt wird — ein Tippen daneben schließt sie nicht.
-export function zeigeMeldung({ titel, text }) {
+export function zeigeMeldung({ titel, text, knopfText = t('knopf.ok') }) {
     return new Promise((resolve) => {
         const overlay = document.createElement('div');
         overlay.className = 'modal-overlay bestaetigung-overlay meldung-overlay';
@@ -70,7 +70,7 @@ export function zeigeMeldung({ titel, text }) {
                 <h2 class="modal-title" id="meldung-titel">${escapeHtml(titel)}</h2>
                 <p class="bestaetigung-text" id="meldung-text">${escapeHtml(text)}</p>
                 <div class="modal-aktionen bestaetigung-aktionen">
-                    <button type="button" class="btn btn-primary btn-sm meldung-ok-btn">${escapeHtml(t('knopf.ok'))}</button>
+                    <button type="button" class="btn btn-primary btn-sm meldung-ok-btn">${escapeHtml(knopfText)}</button>
                 </div>
             </div>
         `;

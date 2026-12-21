@@ -16,6 +16,7 @@ import { pruefeSicherung, MAX_DATEIGROESSE_BYTES } from './sicherung.js';
 import { ermittleHauptwaehrung, normalisiereWaehrung } from './waehrungen.js';
 import { fuelleWaehrungsAuswahl, waehrungsOptionen } from './waehrungsauswahl.js';
 import { erzeugeUebersichtPdf, dateinameUebersicht } from './uebersicht-pdf.js';
+import { setzeAnzahlEintraege, pruefeNeuenEintrag } from './pro-dialog.js';
 
 // Nach jeder Datenänderung: Liste neu zeichnen UND die nativen
 // Benachrichtigungen neu planen — sonst blieben z.B. nach einer Kündigung
@@ -646,6 +647,9 @@ export async function zeigeAbos() {
     const statistiken = berechneStatistiken(sichtbareAbos, alleAbos, ermittleHauptwaehrung(alleAbos));
     renderStatistiken(statsGrid, statistiken);
 
+    // Statuszeile Kostenlos / Pro: zählt alle Einträge (Abos und Verträge).
+    setzeAnzahlEintraege(alleAbos.length);
+
     // 3. Vorschlag im Formular "Neues Abo" (nicht, solange es gerade ausgefüllt wird).
     if (document.getElementById('abo-modal-overlay').hidden) {
         fuelleWaehrungsAuswahl(document.getElementById('input-waehrung'), statistiken.hauptwaehrung);
@@ -754,6 +758,15 @@ async function speichereNeuesAbo() {
         fehlerEl.textContent = t('feld.fehler');
         return false;
     }
+    // Zweite Sicherung der Gratis-Grenze (z.B. Formular geöffnet, als der Pro-Status
+    // noch unklar war). Ohne Kauf bleibt das Formular mit allen Eingaben offen.
+    let darf = true;
+    try {
+        darf = await pruefeNeuenEintrag();
+    } catch (error) {
+        // Im Zweifel nie sperren.
+    }
+    if (!darf) return false;
     try {
         await window.api.saveAbo(neuesAbo);
     } catch (error) {

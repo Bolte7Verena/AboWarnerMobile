@@ -175,6 +175,32 @@ export default {
     'daten.wiederhergestellt': 'Backup restaurado: {anzahl}.',
     'daten.pdfErstellt': 'PDF criado: {pfad}',
     'daten.pdfFehler': 'Não foi possível criar o PDF. Tente novamente.',
+
+    'pro.freischalten': 'Desbloquear sem limite',
+    'pro.wiederherstellen': 'Restaurar compras',
+    'pro.statusKostenlos': 'Versão gratuita: {anzahl} de {grenze} itens usados (assinaturas e contratos).',
+    'pro.statusPro': 'Pro desbloqueado: assinaturas e contratos ilimitados.',
+    'pro.titel': 'Assinaturas ilimitadas com o Pro',
+    'pro.text': 'Na versão gratuita, você pode adicionar até {grenze} assinaturas ou contratos, com todas as funções. Com o Pro, você adiciona quantos quiser.',
+    'pro.zusatz': 'Compra única, não é uma assinatura. Como sempre, seus dados ficam só no seu aparelho.',
+    'pro.kaufen': 'Desbloquear sem limite – {preis}',
+    'pro.kaufenOhnePreis': 'Desbloquear sem limite',
+    'pro.preisLaedt': 'Carregando preço…',
+    'pro.preisFehler': 'Não é possível carregar o preço agora. Para comprar, você precisa de conexão com a internet.',
+    'pro.nichtJetzt': 'Agora não',
+    'pro.bitteWarten': 'Um momento…',
+    'pro.erfolgTitel': 'Obrigado!',
+    'pro.erfolgText': 'O Pro está desbloqueado. Agora você pode adicionar assinaturas e contratos sem limite.',
+    'pro.weiter': 'Continuar',
+    'pro.ausstehend': 'Sua compra ainda não foi concluída. Assim que o pagamento for confirmado, o Pro será desbloqueado automaticamente.',
+    'pro.fehler': 'A compra não foi concluída. Tente novamente mais tarde.',
+    'pro.wiederhergestellt': 'O Pro foi restaurado. Agora você pode adicionar assinaturas e contratos sem limite.',
+    'pro.nichtGefundenIos': 'Nenhuma compra do Pro foi encontrada para esta Conta Apple. Você está conectado com a mesma Conta Apple usada na compra?',
+    'pro.nichtGefundenAndroid': 'Nenhuma compra do Pro foi encontrada para esta Conta do Google. Você está conectado na Play Store com a mesma conta usada na compra?',
+    'pro.nichtErreichbarIos': 'Sem conexão com a App Store. Tente novamente com conexão à internet.',
+    'pro.nichtErreichbarAndroid': 'Sem conexão com o Google Play. Tente novamente com conexão à internet.',
+    'pro.dankTitel': 'Obrigado!',
+    'pro.dankText': 'Você recebeu o Abo-Warner Pro antes da mudança para o novo modelo. Para você, assinaturas e contratos continuam ilimitados, sem nenhuma compra adicional.',
     'anzahl.abos': '{anzahl} assinaturas',
     'anzahl.abos.eins': '1 assinatura',
 
@@ -312,6 +338,7 @@ export default {
                 <h3>2. Finalidade do tratamento e dados tratados</h3>
                 <p>O Abo-Warner Pro trata apenas os dados que você mesmo informa (nome da assinatura, custo, categoria, datas de pagamento e prazos de aviso prévio e, se você os informar, número do contrato, número de cliente, endereço do fornecedor e seus dados de remetente para a carta de cancelamento). Esses dados ficam salvos apenas localmente em um arquivo no seu aparelho (no diretório de dados de aplicativos do seu usuário no sistema operacional). Ali o app também mantém automaticamente uma cópia de segurança desse arquivo para restaurar suas assinaturas se o arquivo for danificado. O app não transmite esses dados ao fornecedor do app nem a terceiros.</p>
                 <p><strong>Ler de uma foto (opcional):</strong> Somente quando você toca em “Ler de uma foto” e depois em “Tirar foto” ou “Escolher imagem” o app abre a câmera ou o seletor de imagens do seu aparelho; só então o seu aparelho pode pedir permissão. A imagem é analisada exclusivamente no seu aparelho (iPhone: reconhecimento de texto “Vision” da Apple, que faz parte do sistema operacional; Android: o reconhecimento de texto Tesseract incluído no app). Ela não é salva nem transmitida; arquivos temporários são excluídos após a leitura. Os dados reconhecidos são apenas sugeridos no formulário e só são salvos quando você mesmo toca em “Salvar assinatura”. Nada é transmitido ao fornecedor do app nem a terceiros.</p>
+                <p><strong>Compra no app (opcional):</strong> Se você comprar o Pro, a compra é processada pela Apple (App Store) ou pelo Google (Google Play); valem as políticas de privacidade deles. Para isso, o app consulta no seu aparelho a App Store ou o Google Play para saber se existe uma compra e verifica desde quando o app foi comprado ou instalado. No seu aparelho fica salvo apenas se o Pro está desbloqueado. O app não transmite dados ao fornecedor; da Apple ou do Google, o fornecedor recebe apenas as informações da compra que eles repassam aos fornecedores de apps. No Android, a interface de compra do Google contém um serviço de registro do Google; o app não tem permissão de acesso à internet, por isso esse serviço não consegue enviar nada a partir do app.</p>
 
                 <h3>3. Registros de servidor, hospedagem e serviços externos</h3>
                 <p>A AppVektor não opera nenhum servidor que receba dados do app; por isso, a AppVektor não possui registros de servidor sobre o seu uso do app. As fontes usadas pelo app ficam salvas localmente no app; o app não carrega conteúdo de servidores externos. Não há serviços de análise, rastreamento ou publicidade integrados. Se você obtiver o app em uma loja de aplicativos (por exemplo, Apple App Store ou Google Play), o operador da loja trata os dados resultantes sob sua própria responsabilidade.</p>
@@ -404,6 +431,10 @@ export default {
                     <li><strong>Restaurar backup:</strong> carrega exatamente esse arquivo de novo, por exemplo, em um celular novo. Atenção: as assinaturas do celular serão substituídas.</li>
                     <li><strong>Visão geral em PDF:</strong> uma lista apenas para ler, imprimir ou compartilhar. Não é um backup: não é possível restaurar nada a partir do PDF.</li>
                 </ul>
+
+                <h3>Grátis ou Pro?</h3>
+                <p>Até 3 assinaturas ou contratos são grátis, com todas as funções. Para mais, existe o Pro: uma compra única, não uma assinatura. “Desbloquear sem limite” e “Restaurar compras” ficam bem no final, em “Proteger seus dados”.</p>
+                <p>Se você já tinha o app antes da mudança para este modelo, já tem o Pro automaticamente. Em um celular novo ou depois de reinstalar o app, toque em “Restaurar compras”.</p>
 
                 <h3>Ainda tem dúvidas?</h3>
                 <p>Toque em “Contato” no final e escreva para nós.</p>

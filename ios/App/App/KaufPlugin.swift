@@ -1,0 +1,150 @@
+import Foundation
+import StoreKit
+import Capacitor
+
+/// Kostenlos + Pro (ab 2.1.0): In-App-Kauf "pro_unbegrenzt" direkt über Apples
+/// StoreKit 2. Kein fremder Dienst, kein eigener Server. Die App fragt nur den
+/// App Store auf dem Gerät; Apple signiert die Antworten, StoreKit prüft sie.
+///
+/// Methoden (Rückgaben siehe src/pro.js):
+///   status()           Kauf aktiv/widerrufen + Kaufbeleg der App (AppTransaction, ab iOS 16)
+///   produkt()          Preis aus dem App Store (displayPrice)
+///   kaufe()            Kauf starten
+///   wiederherstellen() AppStore.sync(), danach Kaufstatus
+/// Ereignis "kaufGeaendert": Kauf kam außerhalb des Kauf-Dialogs an (z.B. Kaufanfrage
+/// der Familie freigegeben) oder wurde von Apple widerrufen (Erstattung).
+@objc(KaufPlugin)
+public class KaufPlugin: CAPPlugin, CAPBridgedPlugin {
+    public let identifier = "KaufPlugin"
+    public let jsName = "Kauf"
+    public let pluginMethods: [CAPPluginMethod] = [
+        CAPPluginMethod(name: "status", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "produkt", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "kaufe", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "wiederherstellen", returnType: CAPPluginReturnPromise)
+    ]
+
+    static let produktID = "pro_unbegrenzt"
+    private var aktualisierungen: Task<Void, Never>?
+
+    public override func load() {
+        // Apple verlangt, Transaktionen auch außerhalb des Kaufs abzuholen und abzuschließen.
+        aktualisierungen = Task.detached { [weak self] in
+            for await ergebnis in Transaction.updates {
+                guard case .verified(let transaktion) = ergebnis,
+                      transaktion.productID == KaufPlugin.produktID else { continue }
+                await transaktion.finish()
+                let widerrufen = transaktion.revocationDate != nil
+                self?.notifyListeners("kaufGeaendert", data: ["kaufAktiv": !widerrufen, "widerrufen": widerrufen])
+            }
+        }
+    }
+
+    deinit {
+        aktualisierungen?.cancel()
+    }
+
+    /// (aktiv, widerrufen) aus den lokal vorliegenden, von Apple signierten Transaktionen.
+    static func kaufZustand() async -> (Bool, Bool) {
+        var aktiv = false
+        for await ergebnis in Transaction.currentEntitlements {
+            if case .verified(let transaktion) = ergebnis,
+               transaktion.productID == produktID,
+               transaktion.revocationDate == nil {
+                aktiv = true
+            }
+        }
+        var widerrufen = false
+        if !aktiv, let letzte = await Transaction.latest(for: produktID),
+           case .verified(let transaktion) = letzte,
+           transaktion.revocationDate != nil {
+            widerrufen = true
+        }
+        return (aktiv, widerrufen)
+    }
+
+    @objc func status(_ call: CAPPluginCall) {
+        Task {
+            let (aktiv, widerrufen) = await KaufPlugin.kaufZustand()
+            var antwort: [String: Any] = ["kaufAktiv": aktiv, "widerrufen": widerrufen]
+            if #available(iOS 16.0, *) {
+                do {
+                    let ergebnis = try await AppTransaction.shared
+                    switch ergebnis {
+                    case .verified(let beleg):
+                        antwort["belegStatus"] = "ok"
+                        antwort["beleg"] = [
+                            "umgebung": beleg.environment.rawValue,
+                            "urspruenglicheVersion": beleg.originalAppVersion,
+                            "urspruenglichesKaufdatum": beleg.originalPurchaseDate.timeIntervalSince1970 * 1000
+                        ] as [String: Any]
+                    case .unverified:
+                        antwort["belegStatus"] = "ungeprueft"
+                    }
+                } catch {
+                    antwort["belegStatus"] = "fehler"
+                }
+            } else {
+                // iOS 15: kein Kaufbeleg über StoreKit 2 -> die App behandelt das als "unklar" (Pro).
+                antwort["belegStatus"] = "nichtVerfuegbar"
+            }
+            call.resolve(antwort)
+        }
+    }
+
+    @objc func produkt(_ call: CAPPluginCall) {
+        Task {
+            do {
+                guard let produkt = try await Product.products(for: [KaufPlugin.produktID]).first else {
+                    call.reject("Produkt nicht gefunden", "NICHT_GEFUNDEN")
+                    return
+                }
+                call.resolve(["preis": produkt.displayPrice])
+            } catch {
+                call.reject("Preis nicht ladbar", "NICHT_ERREICHBAR", error)
+            }
+        }
+    }
+
+    @objc func kaufe(_ call: CAPPluginCall) {
+        Task {
+            do {
+                guard let produkt = try await Product.products(for: [KaufPlugin.produktID]).first else {
+                    call.resolve(["ergebnis": "fehler"])
+                    return
+                }
+                let ergebnis = try await produkt.purchase()
+                switch ergebnis {
+                case .success(let pruefung):
+                    guard case .verified(let transaktion) = pruefung else {
+                        call.resolve(["ergebnis": "fehler"])
+                        return
+                    }
+                    await transaktion.finish()
+                    call.resolve(["ergebnis": "gekauft"])
+                case .userCancelled:
+                    call.resolve(["ergebnis": "abgebrochen"])
+                case .pending:
+                    call.resolve(["ergebnis": "ausstehend"])
+                @unknown default:
+                    call.resolve(["ergebnis": "fehler"])
+                }
+            } catch {
+                call.resolve(["ergebnis": "fehler"])
+            }
+        }
+    }
+
+    @objc func wiederherstellen(_ call: CAPPluginCall) {
+        Task {
+            do {
+                try await AppStore.sync()
+            } catch {
+                call.reject("App Store nicht erreichbar", "NICHT_ERREICHBAR", error)
+                return
+            }
+            let (aktiv, widerrufen) = await KaufPlugin.kaufZustand()
+            call.resolve(["kaufAktiv": aktiv, "widerrufen": widerrufen])
+        }
+    }
+}

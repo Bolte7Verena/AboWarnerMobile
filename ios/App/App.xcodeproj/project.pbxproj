@@ -21,6 +21,7 @@
 		B5DFC0386A9817447C8F5C59 /* SnapshotHelper.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA0C70AB84789FA6A23DAE5C /* SnapshotHelper.swift */; };
 		D2B701BCD85B791CDB0CBE6E /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 51E991A7B243F5752387C86C /* Foundation.framework */; };
 		AB5E00012F00000000000001 /* TextErkennungPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB5E00012F00000000000002 /* TextErkennungPlugin.swift */; };
+		CAFE00012F00000000000001 /* KaufPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = CAFE00012F00000000000002 /* KaufPlugin.swift */; };
 		AB5E00012F00000000000003 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = AB5E00012F00000000000004 /* InfoPlist.strings */; };
 /* End PBXBuildFile section */
 
@@ -42,6 +43,7 @@
 		ECC1CA37377A59F0D594B257 /* AboWarnerProUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = AboWarnerProUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		FD1F28BEEBEAEF36109EF315 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		AB5E00012F00000000000002 /* TextErkennungPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TextErkennungPlugin.swift; sourceTree = "<group>"; };
+		CAFE00012F00000000000002 /* KaufPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KaufPlugin.swift; sourceTree = "<group>"; };
 		AB5E00012F00000000000005 /* de */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = de; path = de.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		AB5E00012F00000000000006 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		AB5E00012F00000000000007 /* es */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = es; path = es.lproj/InfoPlist.strings; sourceTree = "<group>"; };
@@ -102,6 +104,7 @@
 			children = (
 				9582B6822FE993A50072D4E8 /* SceneDelegate.swift */,
 				AB5E00012F00000000000002 /* TextErkennungPlugin.swift */,
+				CAFE00012F00000000000002 /* KaufPlugin.swift */,
 				50379B222058CBB4000EE86E /* capacitor.config.json */,
 				504EC3071FED79650016851F /* AppDelegate.swift */,
 				504EC30B1FED79650016851F /* Main.storyboard */,
@@ -249,6 +252,7 @@
 				504EC3081FED79650016851F /* AppDelegate.swift in Sources */,
 				9582B6832FE993A70072D4E8 /* SceneDelegate.swift in Sources */,
 				AB5E00012F00000000000001 /* TextErkennungPlugin.swift in Sources */,
+				CAFE00012F00000000000001 /* KaufPlugin.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -426,14 +430,14 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 5;
+				CURRENT_PROJECT_VERSION = 6;
 				INFOPLIST_FILE = App/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 2.0.3;
+				MARKETING_VERSION = 2.1.0;
 				OTHER_SWIFT_FLAGS = "$(inherited) \"-D\" \"COCOAPODS\" \"-DDEBUG\"";
 				PRODUCT_BUNDLE_IDENTIFIER = com.abowarner.pro;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -448,14 +452,14 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 5;
+				CURRENT_PROJECT_VERSION = 6;
 				INFOPLIST_FILE = App/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 2.0.3;
+				MARKETING_VERSION = 2.1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.abowarner.pro;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "";

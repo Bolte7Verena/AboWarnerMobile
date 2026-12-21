@@ -83,6 +83,15 @@
                     <p class="daten-text" data-i18n="daten.pdfText"></p>
                 </div>
                 <p id="daten-status" class="daten-status" aria-live="polite"></p>
+                <!-- Kostenlos / Pro (ab 2.1.0), gefüllt von pro-dialog.js -->
+                <div id="pro-bereich" class="pro-bereich" hidden>
+                    <p id="pro-status-text" class="daten-text"></p>
+                    <div class="daten-aktionen">
+                        <button type="button" id="btn-pro-freischalten" class="btn btn-primary btn-sm" data-i18n="pro.freischalten"></button>
+                        <button type="button" id="btn-pro-wiederherstellen" class="btn btn-outline btn-sm" data-i18n="pro.wiederherstellen"></button>
+                    </div>
+                    <p id="pro-meldung" class="daten-status" aria-live="polite"></p>
+                </div>
             </section>
 
             <div id="abo-modal-overlay" class="modal-overlay" hidden>

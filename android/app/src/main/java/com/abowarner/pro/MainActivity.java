@@ -7,8 +7,10 @@ import com.getcapacitor.BridgeActivity;
 public class MainActivity extends BridgeActivity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
-        // Eigenes Plugin der App (Texterkennung auf dem Gerät, "Per Foto einlesen").
+        // Eigene Plugins der App (Texterkennung auf dem Gerät, "Per Foto einlesen").
         registerPlugin(TextErkennungPlugin.class);
+        // Eigenes Plugin: In-App-Kauf "pro_unbegrenzt" über Google Play Billing.
+        registerPlugin(KaufPlugin.class);
         super.onCreate(savedInstanceState);
     }
 }

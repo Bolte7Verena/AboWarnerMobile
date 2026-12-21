@@ -179,6 +179,32 @@ export default {
     'daten.wiederhergestellt': 'Backup restored: {anzahl}.',
     'daten.pdfErstellt': 'PDF created: {pfad}',
     'daten.pdfFehler': 'The PDF could not be created — please try again.',
+
+    'pro.freischalten': 'Unlock unlimited',
+    'pro.wiederherstellen': 'Restore purchases',
+    'pro.statusKostenlos': 'Free version: {anzahl} of {grenze} entries used (subscriptions and contracts).',
+    'pro.statusPro': 'Pro unlocked: unlimited subscriptions and contracts.',
+    'pro.titel': 'Unlimited subscriptions with Pro',
+    'pro.text': 'The free version lets you add up to {grenze} subscriptions or contracts, with all features. With Pro, you can add as many as you like.',
+    'pro.zusatz': 'One-time purchase, not a subscription. As before, your data stays only on your device.',
+    'pro.kaufen': 'Unlock unlimited – {preis}',
+    'pro.kaufenOhnePreis': 'Unlock unlimited',
+    'pro.preisLaedt': 'Loading price…',
+    'pro.preisFehler': 'The price can’t be loaded right now. You need an internet connection to make the purchase.',
+    'pro.nichtJetzt': 'Not now',
+    'pro.bitteWarten': 'One moment…',
+    'pro.erfolgTitel': 'Thank you!',
+    'pro.erfolgText': 'Pro is unlocked. You can now add unlimited subscriptions and contracts.',
+    'pro.weiter': 'Continue',
+    'pro.ausstehend': 'Your purchase isn’t complete yet. As soon as the payment is confirmed, Pro will be unlocked automatically.',
+    'pro.fehler': 'The purchase didn’t go through. Please try again later.',
+    'pro.wiederhergestellt': 'Pro has been restored. You can now add unlimited subscriptions and contracts.',
+    'pro.nichtGefundenIos': 'No Pro purchase was found for this Apple Account. Are you signed in with the same Apple Account you used for the purchase?',
+    'pro.nichtGefundenAndroid': 'No Pro purchase was found for this Google Account. Are you signed in to the Play Store with the same account you used for the purchase?',
+    'pro.nichtErreichbarIos': 'Can’t connect to the App Store. Please try again with an internet connection.',
+    'pro.nichtErreichbarAndroid': 'Can’t connect to Google Play. Please try again with an internet connection.',
+    'pro.dankTitel': 'Thank you!',
+    'pro.dankText': 'You got Abo-Warner Pro before we switched to the new model. Unlimited subscriptions and contracts stay unlocked for you, with no further purchase.',
     'anzahl.abos': '{anzahl} subscriptions',
     'anzahl.abos.eins': '1 subscription',
 
@@ -316,6 +342,7 @@ export default {
                 <h3>2. Purpose of processing and data processed</h3>
                 <p>Abo-Warner Pro only processes the data you enter yourself (subscription name, cost, category, payment dates and notice periods and, if you enter them, contract number, customer number, the provider's address and your sender details for the cancellation letter). This data is stored only locally in a file on your device (in the user-specific application data directory of your operating system). There the app also automatically keeps a safety copy of this file so that your subscriptions can be restored if the file is damaged. The app does not transmit this data to the provider or to any third party.</p>
                 <p><strong>Scan from photo (optional):</strong> Only when you tap “Scan from photo” and then “Take photo” or “Choose image” does the app open your device’s camera or image picker; only then may your device ask for permission. The image is analyzed exclusively on your device (iPhone: Apple’s “Vision” text recognition, which is part of the operating system; Android: the Tesseract text recognition included in the app). It is not saved and not transmitted; temporary files are deleted after reading. The recognized details are only entered into the form as suggestions and are saved only when you tap “Save subscription” yourself. Nothing is transmitted to the provider or to any third party.</p>
+                <p><strong>In-app purchase (optional):</strong> If you buy Pro, the purchase is handled by Apple (App Store) or Google (Google Play); their privacy policies apply. To do this, the app asks the App Store or Google Play on your device whether a purchase exists and checks since when the app has been purchased or installed. Only whether Pro is unlocked is stored on your device. The app does not transfer any data to the provider; from Apple or Google, the provider only receives the purchase information that they pass on to app providers. On Android, Google’s purchase interface contains a logging service from Google; the app has no internet permission, so this service cannot send anything from within the app.</p>
 
                 <h3>3. Server logs, hosting and external services</h3>
                 <p>AppVektor does not operate any server that receives data from the app; accordingly, AppVektor does not hold any server logs about your use of the app. The fonts used by the app are stored locally in the app; the app does not load any content from external servers. No analytics, tracking or advertising services are integrated. If you obtain the app from an app store (e.g., Apple App Store or Google Play), its operator processes the resulting data under its own responsibility.</p>
@@ -408,6 +435,10 @@ export default {
                     <li><strong>Restore backup:</strong> reads exactly this file back in, e.g., on a new phone. Please note: the subscriptions on the phone will be replaced.</li>
                     <li><strong>Overview as PDF:</strong> a list only for reading, printing or sharing. This is not a backup: nothing can be restored from the PDF.</li>
                 </ul>
+
+                <h3>Free or Pro?</h3>
+                <p>Up to 3 subscriptions or contracts are free, with all features. For more, there’s Pro: a one-time purchase, not a subscription. You’ll find “Unlock unlimited” and “Restore purchases” at the very bottom under “Back up your data”.</p>
+                <p>If you had the app before we switched to this model, you have Pro automatically. On a new phone or after reinstalling, tap “Restore purchases”.</p>
 
                 <h3>Any questions?</h3>
                 <p>Tap “Contact” at the very bottom and write to us.</p>

@@ -1,0 +1,210 @@
+/**
+ * pro-dialog.js | Oberfläche für Kostenlos / Pro (ab 2.1.0).
+ *
+ * - Pro-Dialog: erscheint statt des Formulars, wenn schon GRATIS_GRENZE Einträge
+ *   da sind und Pro fehlt. Preis kommt aus dem Store.
+ * - Statuszeile unter "Daten sichern": Stand, "Unbegrenzt freischalten",
+ *   "Käufe wiederherstellen" (Pflicht bei Apple).
+ * - Einmaliger Danke-Hinweis für Bestandskäufer.
+ * Die Regeln selbst stehen in pro.js.
+ */
+
+import { t } from './i18n.js';
+import { GRATIS_GRENZE, darfAnlegen } from './pro.js';
+import { zeigeMeldung } from './bestaetigung.js';
+
+let anzahlEintraege = 0;
+
+const verwaltung = () => window.api.pro;
+
+function escapeHtml(text) {
+    return String(text)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+}
+
+// Plattformabhängige Texte ("App Store" / "Google Play").
+function tPlattform(schluessel) {
+    return t(`${schluessel}${window.api.plattform() === 'ios' ? 'Ios' : 'Android'}`);
+}
+
+function zeichneStatus() {
+    const bereich = document.getElementById('pro-bereich');
+    if (!bereich) return;
+    const info = verwaltung().info();
+    bereich.hidden = info.grund === 'web';
+    const textEl = document.getElementById('pro-status-text');
+    let text = '';
+    if (info.grund === 'kostenlos') text = t('pro.statusKostenlos', { anzahl: anzahlEintraege, grenze: GRATIS_GRENZE });
+    else if (info.grund === 'bestand' || info.grund === 'kauf') text = t('pro.statusPro');
+    textEl.textContent = text;
+    textEl.hidden = !text;
+    document.getElementById('btn-pro-freischalten').hidden = info.grund !== 'kostenlos';
+    document.getElementById('btn-pro-wiederherstellen').hidden = info.grund === 'bestand' || info.grund === 'kauf';
+}
+
+// Von zeigeAbos nach jedem Neuzeichnen: Anzahl aller Einträge.
+export function setzeAnzahlEintraege(anzahl) {
+    anzahlEintraege = anzahl;
+    zeichneStatus();
+}
+
+// Gemeinsam für Dialog und Statuszeile. Liefert { pro, meldung }.
+async function stelleKaeufeWiederHer() {
+    try {
+        const pro = await verwaltung().wiederherstellen();
+        return { pro, meldung: pro ? t('pro.wiederhergestellt') : tPlattform('pro.nichtGefunden') };
+    } catch (error) {
+        return { pro: false, meldung: tPlattform('pro.nichtErreichbar') };
+    }
+}
+
+// Liefert true, wenn danach Pro gilt.
+export function zeigeProDialog() {
+    return new Promise((resolve) => {
+        const overlay = document.createElement('div');
+        overlay.className = 'modal-overlay bestaetigung-overlay pro-overlay';
+        overlay.innerHTML = `
+            <div class="glass-strong modal-dialog bestaetigung-dialog pro-dialog" role="dialog" aria-modal="true" aria-labelledby="pro-dialog-titel">
+                <h2 class="modal-title" id="pro-dialog-titel">${escapeHtml(t('pro.titel'))}</h2>
+                <p class="bestaetigung-text">${escapeHtml(t('pro.text', { grenze: GRATIS_GRENZE }))}</p>
+                <p class="bestaetigung-text">${escapeHtml(t('pro.zusatz'))}</p>
+                <p class="pro-dialog-meldung" aria-live="polite"></p>
+                <div class="pro-dialog-aktionen">
+                    <button type="button" class="btn btn-primary pro-kaufen-btn" disabled>${escapeHtml(t('pro.preisLaedt'))}</button>
+                    <button type="button" class="btn btn-outline btn-sm pro-wiederherstellen-btn">${escapeHtml(t('pro.wiederherstellen'))}</button>
+                    <button type="button" class="btn btn-outline btn-sm pro-nicht-jetzt-btn">${escapeHtml(t('pro.nichtJetzt'))}</button>
+                </div>
+            </div>
+        `;
+        document.body.appendChild(overlay);
+
+        const kaufenBtn = overlay.querySelector('.pro-kaufen-btn');
+        const wiederherstellenBtn = overlay.querySelector('.pro-wiederherstellen-btn');
+        const nichtJetztBtn = overlay.querySelector('.pro-nicht-jetzt-btn');
+        const meldungEl = overlay.querySelector('.pro-dialog-meldung');
+        let preis = null;
+        let beschaeftigt = false;
+        let beendet = false;
+
+        function setzeKaufenKnopf() {
+            kaufenBtn.textContent = preis ? t('pro.kaufen', { preis }) : t('pro.kaufenOhnePreis');
+            kaufenBtn.disabled = beschaeftigt || !preis;
+        }
+
+        function setzeBeschaeftigt(wert) {
+            beschaeftigt = wert;
+            wiederherstellenBtn.disabled = wert;
+            nichtJetztBtn.disabled = wert;
+            setzeKaufenKnopf();
+            if (wert) kaufenBtn.textContent = t('pro.bitteWarten');
+        }
+
+        function beenden(ergebnis) {
+            if (beendet) return;
+            beendet = true;
+            document.removeEventListener('keydown', escHandler);
+            overlay.remove();
+            resolve(ergebnis);
+        }
+
+        function escHandler(e) {
+            if (e.key === 'Escape' && !beschaeftigt) beenden(false);
+        }
+        document.addEventListener('keydown', escHandler);
+        overlay.addEventListener('click', (e) => {
+            if (e.target === overlay && !beschaeftigt) beenden(false);
+        });
+        nichtJetztBtn.addEventListener('click', () => beenden(false));
+
+        kaufenBtn.addEventListener('click', async () => {
+            if (beschaeftigt || !preis) return;
+            meldungEl.textContent = '';
+            setzeBeschaeftigt(true);
+            const ergebnis = await verwaltung().kaufe();
+            setzeBeschaeftigt(false);
+            if (ergebnis === 'gekauft') {
+                beenden(true);
+                await zeigeMeldung({ titel: t('pro.erfolgTitel'), text: t('pro.erfolgText'), knopfText: t('pro.weiter') });
+                return;
+            }
+            if (ergebnis === 'ausstehend') meldungEl.textContent = t('pro.ausstehend');
+            else if (ergebnis === 'fehler') meldungEl.textContent = t('pro.fehler');
+            // abgebrochen: keine Meldung, Dialog bleibt offen
+        });
+
+        wiederherstellenBtn.addEventListener('click', async () => {
+            if (beschaeftigt) return;
+            meldungEl.textContent = '';
+            setzeBeschaeftigt(true);
+            const { pro, meldung } = await stelleKaeufeWiederHer();
+            setzeBeschaeftigt(false);
+            if (pro) {
+                beenden(true);
+                await zeigeMeldung({ titel: t('pro.erfolgTitel'), text: meldung, knopfText: t('pro.weiter') });
+                return;
+            }
+            meldungEl.textContent = meldung;
+        });
+
+        nichtJetztBtn.focus();
+        verwaltung().preis().then((wert) => {
+            preis = wert;
+            setzeKaufenKnopf();
+        }).catch(() => {
+            preis = null;
+            setzeKaufenKnopf();
+            if (!meldungEl.textContent) meldungEl.textContent = t('pro.preisFehler');
+        });
+    });
+}
+
+// Vor dem Öffnen des Formulars "Neues Abo" und vor dem Speichern: true = darf anlegen.
+export async function pruefeNeuenEintrag() {
+    let info = verwaltung().info();
+    if (info.pro && info.grund !== 'unklar') return true;
+    const anzahl = (await window.api.loadAbos()).length;
+    if (anzahl < GRATIS_GRENZE) return true;
+    // Gerade gestartet und der Store hat noch nicht geantwortet: kurz warten.
+    if (info.grund === 'unklar' && !info.geprueft) info = await verwaltung().warteAufPruefung(3000);
+    if (darfAnlegen(info.pro, anzahl)) return true;
+    return zeigeProDialog();
+}
+
+// Einmaliger Danke-Hinweis für Bestandskäufer. Ist gerade ein Fenster offen,
+// beim nächsten Start.
+let dankLaeuft = false;
+
+export async function zeigeDankFallsFaellig() {
+    if (dankLaeuft) return;
+    const info = verwaltung().info();
+    if (!info.dankFaellig) return;
+    if (document.querySelector('.modal-overlay:not([hidden])')) return;
+    dankLaeuft = true;
+    try {
+        await verwaltung().merkeDankGezeigt();
+        await zeigeMeldung({ titel: t('pro.dankTitel'), text: t('pro.dankText') });
+    } finally {
+        dankLaeuft = false;
+    }
+}
+
+export function initPro() {
+    document.getElementById('btn-pro-freischalten').addEventListener('click', () => zeigeProDialog());
+    document.getElementById('btn-pro-wiederherstellen').addEventListener('click', async (e) => {
+        const knopf = e.currentTarget;
+        const meldungEl = document.getElementById('pro-meldung');
+        knopf.disabled = true;
+        meldungEl.textContent = '';
+        const { meldung } = await stelleKaeufeWiederHer();
+        knopf.disabled = false;
+        meldungEl.textContent = meldung;
+    });
+    verwaltung().beobachte(() => {
+        zeichneStatus();
+        zeigeDankFallsFaellig();
+    });
+    zeichneStatus();
+}

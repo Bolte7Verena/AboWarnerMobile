@@ -500,6 +500,14 @@ p { margin: 0; }
 .daten-status { font-size: 0.75rem; color: var(--muted-foreground); min-height: 1rem; overflow-wrap: anywhere; }
 .daten-status.fehler { color: var(--accent-rose); }
 .daten-status.erfolg { color: var(--accent-lime); }
+/* Kostenlos / Pro (ab 2.1.0). [hidden] ausdrücklich, weil .btn display setzt. */
+.pro-bereich { display: flex; flex-direction: column; align-items: flex-start; gap: 0.5rem; padding-top: 0.75rem; border-top: 1px solid oklch(1 0 0 / 0.08); }
+.pro-bereich[hidden], .pro-bereich [hidden], .pro-dialog [hidden] { display: none; }
+.pro-bereich .daten-status:empty { min-height: 0; }
+.pro-dialog-meldung { font-size: 0.8rem; color: var(--accent-rose); overflow-wrap: anywhere; }
+.pro-dialog-meldung:empty { display: none; }
+.pro-dialog-aktionen { display: flex; flex-direction: column; align-items: stretch; gap: 0.5rem; }
+.pro-dialog-aktionen .btn { justify-content: center; white-space: normal; text-align: center; }
 
 /* Empty state */
 .empty-msg { border-radius: var(--radius-2xl); padding: 2rem; text-align: center; font-size: 0.875rem; color: var(--muted-foreground); }

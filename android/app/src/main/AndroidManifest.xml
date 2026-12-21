@@ -1,5 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- In-App-Kauf (ab 2.1.0): Google Play Billing trägt über einen mitgelieferten
+         Google-Protokolldienst (DataTransport) die Internet-Berechtigung ein. Die App
+         braucht kein Internet (der Kauf läuft über die Play-Store-App) und soll keine
+         Daten senden: Berechtigung hier wieder entfernen. ACCESS_NETWORK_STATE bleibt
+         (nur Netzstatus lesen, nötig für geplante Hintergrundaufgaben ab Android 14). -->
+    <uses-permission android:name="android.permission.INTERNET" tools:node="remove" />
 
     <!-- "Per Foto einlesen": Fotos macht die System-Kamera-App (keine
          Kamera-Berechtigung für diese App nötig). Ab Android 11 muss die

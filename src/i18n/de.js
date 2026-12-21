@@ -177,6 +177,32 @@ export default {
     'daten.wiederhergestellt': 'Sicherung wiederhergestellt: {anzahl}.',
     'daten.pdfErstellt': 'PDF erstellt: {pfad}',
     'daten.pdfFehler': 'PDF konnte nicht erstellt werden — bitte erneut versuchen.',
+
+    'pro.freischalten': 'Unbegrenzt freischalten',
+    'pro.wiederherstellen': 'Käufe wiederherstellen',
+    'pro.statusKostenlos': 'Kostenlose Version: {anzahl} von {grenze} Einträgen genutzt (Abos und Verträge).',
+    'pro.statusPro': 'Pro freigeschaltet: unbegrenzt viele Abos und Verträge.',
+    'pro.titel': 'Unbegrenzt viele Abos mit Pro',
+    'pro.text': 'In der kostenlosen Version kannst du bis zu {grenze} Abos oder Verträge eintragen, mit allen Funktionen. Mit Pro trägst du so viele ein, wie du möchtest.',
+    'pro.zusatz': 'Einmal kaufen, kein Abo. Deine Daten bleiben wie bisher nur auf deinem Gerät.',
+    'pro.kaufen': 'Unbegrenzt freischalten – {preis}',
+    'pro.kaufenOhnePreis': 'Unbegrenzt freischalten',
+    'pro.preisLaedt': 'Preis wird geladen …',
+    'pro.preisFehler': 'Der Preis kann gerade nicht geladen werden. Für den Kauf brauchst du eine Internetverbindung.',
+    'pro.nichtJetzt': 'Nicht jetzt',
+    'pro.bitteWarten': 'Einen Moment …',
+    'pro.erfolgTitel': 'Danke!',
+    'pro.erfolgText': 'Pro ist freigeschaltet. Du kannst jetzt unbegrenzt viele Abos und Verträge eintragen.',
+    'pro.weiter': 'Weiter',
+    'pro.ausstehend': 'Dein Kauf ist noch nicht abgeschlossen. Sobald die Zahlung bestätigt ist, wird Pro automatisch freigeschaltet.',
+    'pro.fehler': 'Der Kauf hat nicht geklappt. Bitte versuch es später noch einmal.',
+    'pro.wiederhergestellt': 'Pro ist wiederhergestellt. Du kannst jetzt unbegrenzt viele Abos und Verträge eintragen.',
+    'pro.nichtGefundenIos': 'Für diesen Apple-Account wurde kein Pro-Kauf gefunden. Bist du mit demselben Apple-Account angemeldet wie beim Kauf?',
+    'pro.nichtGefundenAndroid': 'Für dieses Google-Konto wurde kein Pro-Kauf gefunden. Bist du im Play Store mit demselben Konto angemeldet wie beim Kauf?',
+    'pro.nichtErreichbarIos': 'Keine Verbindung zum App Store. Bitte versuch es mit Internetverbindung noch einmal.',
+    'pro.nichtErreichbarAndroid': 'Keine Verbindung zu Google Play. Bitte versuch es mit Internetverbindung noch einmal.',
+    'pro.dankTitel': 'Danke!',
+    'pro.dankText': 'Du hast Abo-Warner Pro schon vor der Umstellung auf das neue Modell bekommen. Für dich bleiben unbegrenzt viele Abos und Verträge freigeschaltet, ohne weiteren Kauf.',
     'anzahl.abos': '{anzahl} Abos',
     'anzahl.abos.eins': '1 Abo',
 
@@ -312,6 +338,7 @@ export default {
                 <h3>2. Zweck der Datenverarbeitung und verarbeitete Daten</h3>
                 <p>Abo-Warner Pro verarbeitet ausschließlich die Daten, die du selbst einträgst (Abo-Name, Kosten, Kategorie, Zahlungs- und Kündigungsfristen sowie, wenn du sie angibst, Vertragsnummer, Kundennummer, Anschrift des Anbieters und deinen Absender für das Kündigungsschreiben). Diese werden nur lokal in einer Datei auf deinem Gerät gespeichert (im nutzerspezifischen Anwendungsdatenverzeichnis deines Betriebssystems). Dort legt die App automatisch auch eine Sicherheitskopie dieser Datei an, um deine Abos wiederherzustellen, falls die Datei beschädigt wird. Die App überträgt diese Daten nicht an den Anbieter oder an Dritte.</p>
                 <p><strong>Per Foto einlesen (freiwillig):</strong> Nur wenn du „Per Foto einlesen“ und dann „Foto aufnehmen“ oder „Bild auswählen“ antippst, öffnet die App die Kamera bzw. die Bildauswahl deines Geräts; erst dann fragt dein Gerät gegebenenfalls nach der Erlaubnis. Das Bild wird ausschließlich auf deinem Gerät ausgewertet (iPhone: Texterkennung „Vision“ von Apple, die im Betriebssystem enthalten ist; Android: die in der App enthaltene Texterkennung Tesseract). Es wird nicht gespeichert und nicht übertragen; Zwischendateien werden nach dem Auslesen gelöscht. Die erkannten Angaben werden nur als Vorschlag in das Formular eingetragen und erst gespeichert, wenn du selbst auf „Abo speichern“ tippst. Es wird nichts an den Anbieter oder an Dritte übertragen.</p>
+                <p><strong>In-App-Kauf (freiwillig):</strong> Kaufst du Pro, wickelt Apple (App Store) bzw. Google (Google Play) den Kauf ab; dabei gelten deren Datenschutzbestimmungen. Die App fragt dafür auf deinem Gerät beim App Store bzw. bei Google Play nach, ob ein Kauf besteht, und prüft, seit wann die App gekauft bzw. installiert ist. Auf deinem Gerät gespeichert wird nur, ob Pro freigeschaltet ist. Die App überträgt dabei keine Daten an den Anbieter; von Apple bzw. Google erhält der Anbieter nur die Angaben zum Kauf, die diese an App-Anbieter weitergeben. Auf Android enthält die Kauf-Schnittstelle von Google einen Protokolldienst von Google; die App hat keine Internet-Berechtigung, deshalb kann dieser Dienst aus der App heraus nichts senden.</p>
 
                 <h3>3. Server-Logs, Hosting und externe Dienste</h3>
                 <p>AppVektor betreibt keinen Server, der Daten aus der App empfängt; entsprechend fallen bei AppVektor keine Server-Logs zu deiner Nutzung der App an. Die von der App verwendeten Schriftarten sind lokal in der App gespeichert; die App lädt keine Inhalte von externen Servern nach. Es werden keine Analyse-, Tracking- oder Werbedienste eingebunden. Beziehst du die App über einen App-Store (z. B. Apple App Store oder Google Play), verarbeitet dessen Betreiber die dabei anfallenden Daten in eigener Verantwortung.</p>
@@ -402,6 +429,10 @@ export default {
                     <li><strong>Sicherung wiederherstellen:</strong> liest genau diese Datei wieder ein, z.B. auf einem neuen Handy. Achtung: Die Abos auf dem Handy werden dabei ersetzt.</li>
                     <li><strong>Übersicht als PDF:</strong> eine Liste nur zum Lesen, Ausdrucken oder Weitergeben. Das ist keine Sicherung: Aus der PDF lässt sich nichts wiederherstellen.</li>
                 </ul>
+
+                <h3>Kostenlos oder Pro?</h3>
+                <p>Bis zu 3 Abos oder Verträge sind kostenlos, mit allen Funktionen. Für mehr gibt es Pro: ein einmaliger Kauf, kein Abo. „Unbegrenzt freischalten“ und „Käufe wiederherstellen“ findest du ganz unten unter „Daten sichern“.</p>
+                <p>Hattest du die App schon vor der Umstellung auf dieses Modell, hast du Pro automatisch. Auf einem neuen Handy oder nach dem Neuinstallieren tippst du auf „Käufe wiederherstellen“.</p>
 
                 <h3>Noch Fragen?</h3>
                 <p>Tippe ganz unten auf „Kontakt“ und schreib uns.</p>

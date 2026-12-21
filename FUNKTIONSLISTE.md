@@ -315,9 +315,23 @@ Geprüft im Code von update-2.0.2. Noch nicht in den Stores.
 - [ ] Gesperrte Dateien vom alten Rechner bereinigen (ios/App/App.xcodeproj/project.pbxproj, android/build/reports/problems/problems-report.html) – als Administrator löschen, dann project.pbxproj mit `git checkout` wiederherstellen
 
 ---
-**Kostenlos + Pro (Plan vom 21.12.2026, wartet auf Freigabe Jens/Kira, noch kein Code)**
-- [ ] Plan freigeben und offene Fragen beantworten (kostenlos bis 2 Einträge, Pro als Einmalkauf, Bestandsnutzer automatisch Pro)
-- [ ] Umbau nach Freigabe in eigenem Zweig, danach Produkte in App Store Connect und Play Console anlegen, Update veröffentlichen, erst dann Preis auf kostenlos
+**Update 2.1.0: Kostenlos + Pro (Zweig update-2.1.0, 21.12.2026, nicht gepusht, nicht hochgeladen)**
+- [x] Plan PLAN-KOSTENLOS.md von Jens freigegeben (21.12.2026), Entscheidungen oben im Plan
+- [x] Kostenlos bis 3 Einträge (Abos und Verträge, auch gekündigte), alle Funktionen; ab dem 4. erscheint statt des Formulars der Pro-Dialog; zweite Prüfung beim Speichern (Eingaben bleiben stehen)
+- [x] Pro = Einmalkauf "pro_unbegrenzt" (nicht verbrauchbar), Knopf „Unbegrenzt freischalten – [Preis aus dem Store]“, nie fester Preis im Code
+- [x] „Käufe wiederherstellen“ im Dialog und in der neuen Statuszeile unter „Daten sichern“
+- [x] Bestandskäufer automatisch Pro (Stichtag 31.01.2027 einschließlich): iPhone über Apples Kaufbeleg (Kaufdatum vor Stichtag oder Build 1–5; Testumgebung zählt nicht), Android über das erste Installationsdatum, beide zusätzlich über Daten einer älteren Version beim ersten Start; einmaliger Danke-Hinweis
+- [x] Unklarer Stand (offline, Store antwortet nicht, iOS 15 ohne Beleg) = Pro, nie gesperrt; Kauf bleibt offline erhalten; Entzug nur bei gemeldeter Erstattung
+- [x] Eigene Plugins ohne Fremddienst: iOS StoreKit 2 (ios/App/App/KaufPlugin.swift), Android Google Play Billing 9.2.1 (KaufPlugin.java)
+- [x] Android: Googles Kauf-Bibliothek bringt einen Google-Protokolldienst mit Internet-Berechtigung mit; Entscheidung Jens: Internet-Berechtigung per Manifest entfernt (im fertigen Paket geprüft: kein INTERNET; neu: BILLING, ACCESS_NETWORK_STATE)
+- [x] Texte in DE/EN/ES/FR/PT: Dialog, Meldungen, Statuszeile, Hilfe-Abschnitt „Kostenlos oder Pro?“, Datenschutz-Absatz „In-App-Kauf“
+- [x] Version 2.1.0: Android versionCode 4, iOS Build 6
+- [x] Tests: tests/pro.test.js (alle Tests grün), Browsertest mit nachgebautem Store (43 Prüfungen, 5 Sprachen, 320/360 px), Android-Release lokal gebaut
+- [ ] Datenschutz-Absatz von Kira rechtlich prüfen lassen; Datenschutzseite abo-warner-pro.com nachziehen
+- [ ] Jens: Produkt in App Store Connect und Play Console anlegen (Anleitung im Bericht vom 21.12.2026)
+- [ ] Test auf echtem iPhone (TestFlight) und Android (interner Test) nach Testplan G
+- [ ] Store-Texte, Webseiten („Einmalkauf 4,99 €“), Prüfnotizen für Apple: erst zur Umstellung
+- [ ] Preis auf kostenlos erst nach Veröffentlichung von 2.1.0 und vor dem 31.01.2027
 
 
 ## 4. Vor dem Start in den Stores (kein App-Code, nur zur Übersicht)
@@ -378,5 +392,7 @@ Alle Repos privat, Konto Bolte7Verena. Anmeldung über den Git Credential Manage
 ---
 
 ## 7. Ideen für später
+
+- Demo-Daten src/demo-seed.js enthalten echte Markennamen (z. B. „Netflix“): durch neutrale Namen ersetzen (Entscheidung Jens 21.12.2026: später)
 
 - Weitere Sprachen, Märkte Naher Osten und China prüfen

@@ -16,12 +16,19 @@ import { waehrungFuerLand } from './waehrungen.js';
 import { geraeteRegion } from './region.js';
 import { erzeugeSpeicher } from './speicher.js';
 import { t } from './i18n.js';
+import { erzeugeProVerwaltung } from './pro.js';
 
 // Eigenes, in der App enthaltenes Plugin (kein Fremdpaket): Texterkennung auf
 // dem Gerät. iOS: ios/App/App/TextErkennungPlugin.swift (Apple Vision),
 // Android: android/app/src/main/java/com/abowarner/pro/TextErkennungPlugin.java
 // (Tesseract, Sprachdaten fest in der App). Kein Internet, kein Server.
 const TextErkennung = registerPlugin('TextErkennung');
+
+// Eigenes Plugin für den In-App-Kauf "pro_unbegrenzt" (ab 2.1.0):
+// iOS: ios/App/App/KaufPlugin.swift (StoreKit 2),
+// Android: android/app/src/main/java/com/abowarner/pro/KaufPlugin.java (Google Play Billing).
+// Kein fremder Dienst, kein eigener Server. Regeln siehe pro.js.
+const Kauf = registerPlugin('Kauf');
 
 function pad(zahl) {
     return String(zahl).padStart(2, '0');
@@ -42,8 +49,37 @@ const dateien = {
         }
     },
     schreibe: (name, text) => Filesystem.writeFile({ path: name, directory: Directory.Data, data: text, encoding: Encoding.UTF8 }),
-    benenneUm: (von, nach) => Filesystem.rename({ from: von, to: nach, directory: Directory.Data, toDirectory: Directory.Data })
+    benenneUm: (von, nach) => Filesystem.rename({ from: von, to: nach, directory: Directory.Data, toDirectory: Directory.Data }),
+    // Namen aller Dateien im Datenordner (für die Erkennung "Daten einer älteren Version").
+    liste: async () => (await Filesystem.readdir({ path: '', directory: Directory.Data })).files.map((datei) => datei.name)
 };
+
+// Lokaler Speicher des WebViews (Sprache, Hauptwährung, Absender, Pro-Status).
+const lokal = {
+    lies: (key) => localStorage.getItem(key),
+    schreibe: (key, wert) => localStorage.setItem(key, wert),
+    schluessel: () => {
+        const keys = [];
+        for (let i = 0; i < localStorage.length; i++) keys.push(localStorage.key(i));
+        return keys;
+    }
+};
+
+const kaufStore = Capacitor.isNativePlatform() ? {
+    status: () => Kauf.status(),
+    produkt: () => Kauf.produkt(),
+    kaufe: () => Kauf.kaufe(),
+    wiederherstellen: () => Kauf.wiederherstellen(),
+    beiAenderung: (callback) => { Kauf.addListener('kaufGeaendert', callback); }
+} : null;
+
+// Kostenlos bis 3 Einträge / Pro (siehe pro.js). Im Browser (kein Store) ohne Grenze.
+const pro = erzeugeProVerwaltung({
+    plattform: Capacitor.isNativePlatform() ? Capacitor.getPlatform() : 'web',
+    dateien,
+    lokal,
+    store: kaufStore
+});
 
 const speicher = erzeugeSpeicher(dateien);
 
@@ -74,6 +110,10 @@ async function teileDatei(dateiname, titel) {
 
 window.api = {
     loadAbos: () => speicher.lade(),
+
+    // Kostenlos / Pro (siehe pro.js).
+    pro,
+    plattform: () => (Capacitor.isNativePlatform() ? Capacitor.getPlatform() : 'web'),
 
     // Zustand des Speichers (siehe speicher.js): einmalige Meldung für den
     // Nutzer bzw. true, solange die Abos nicht sicher gelesen werden können.

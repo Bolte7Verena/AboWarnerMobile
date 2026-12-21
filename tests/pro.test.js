@@ -1,0 +1,438 @@
+/**
+ * pro.test.js | Kostenlos bis 3 Einträge, Pro (Einmalkauf), Bestandskäufer (ab 2.1.0).
+ * Lauf: npm test
+ */
+
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {
+    GRATIS_GRENZE, PRODUKT_ID, STICHTAG_GRENZE_MS, LETZTER_BEZAHLTER_IOS_BUILD, PRO_DATEI, PRO_SPEICHER_KEY,
+    darfAnlegen, hatAltdaten, deuteZustand, leererZustand, werteStoreAus, fuehreZusammen, berechnePro, erzeugeProVerwaltung
+} from '../src/pro.js';
+import { SPRACHEN } from '../src/i18n.js';
+
+const VOR_STICHTAG = Date.UTC(2026, 11, 1);
+const NACH_STICHTAG = Date.UTC(2027, 2, 1);
+
+// ---------- Feste Werte ----------
+
+test('Feste Werte: Grenze 3, Produkt pro_unbegrenzt, letzter bezahlter iOS-Build 5', () => {
+    assert.equal(GRATIS_GRENZE, 3);
+    assert.equal(PRODUKT_ID, 'pro_unbegrenzt');
+    assert.equal(LETZTER_BEZAHLTER_IOS_BUILD, 5);
+});
+
+test('Stichtag: 31.01.2027 zählt in jeder Zeitzone noch mit, 01.02.2027 nicht mehr', () => {
+    // 31.01.2027 23:59 in Samoa (UTC-11) = 01.02.2027 10:59 UTC
+    assert.ok(Date.UTC(2027, 1, 1, 10, 59) < STICHTAG_GRENZE_MS);
+    // 31.01.2027 23:59 in Berlin
+    assert.ok(Date.UTC(2027, 0, 31, 22, 59) < STICHTAG_GRENZE_MS);
+    // 01.02.2027 14:00 in Berlin = 13:00 UTC
+    assert.ok(Date.UTC(2027, 1, 1, 13, 0) >= STICHTAG_GRENZE_MS);
+});
+
+// ---------- Grenze ----------
+
+test('darfAnlegen: kostenlos 1., 2. und 3. Eintrag ja, 4. nein; Pro immer', () => {
+    assert.equal(darfAnlegen(false, 0), true);
+    assert.equal(darfAnlegen(false, 1), true);
+    assert.equal(darfAnlegen(false, 2), true);
+    assert.equal(darfAnlegen(false, 3), false);
+    assert.equal(darfAnlegen(false, 50), false);
+    assert.equal(darfAnlegen(true, 3), true);
+    assert.equal(darfAnlegen(true, 500), true);
+});
+
+// ---------- Erster Start: Daten einer älteren Version ----------
+
+test('hatAltdaten: Abo-Dateien und Einstellungen älterer Versionen zählen, Pro-Status selbst nicht', () => {
+    assert.equal(hatAltdaten(['abos.json'], []), true);
+    assert.equal(hatAltdaten(['abos-kopie.json'], []), true);
+    assert.equal(hatAltdaten(['abos-beschaedigt-20261201.json'], []), true);
+    assert.equal(hatAltdaten([], ['abo-warner:absender-daten']), true);
+    assert.equal(hatAltdaten([], ['abo-warner:sprache']), true);
+    assert.equal(hatAltdaten([], ['abo-warner:hauptwaehrung']), true);
+    assert.equal(hatAltdaten([PRO_DATEI], [PRO_SPEICHER_KEY]), false);
+    assert.equal(hatAltdaten([], []), false);
+    assert.equal(hatAltdaten(['irgendwas.txt'], ['fremd:key']), false);
+});
+
+test('deuteZustand: kaputte oder fremde Inhalte werden verworfen', () => {
+    assert.equal(deuteZustand(null), null);
+    assert.equal(deuteZustand(''), null);
+    assert.equal(deuteZustand('{kaputt'), null);
+    assert.equal(deuteZustand('[]'), null);
+    assert.equal(deuteZustand('{"version":2}'), null);
+    const z = deuteZustand(JSON.stringify({ ...leererZustand(new Date(0)), bestand: 'ja', kauf: true }));
+    assert.equal(z.bestand, false, 'nur echtes true zählt');
+    assert.equal(z.kauf, true);
+});
+
+// ---------- Apple ----------
+
+const iosBeleg = (umgebung, version, datum, extra = {}) => ({
+    kaufAktiv: false, widerrufen: false, belegStatus: 'ok',
+    beleg: { umgebung, urspruenglicheVersion: version, urspruenglichesKaufdatum: datum }, ...extra
+});
+
+test('Apple: Kaufbeleg vor dem Stichtag oder bezahlter Build -> Bestandskäufer', () => {
+    assert.equal(werteStoreAus('ios', iosBeleg('Production', '6', VOR_STICHTAG)).bestandGrund, 'beleg');
+    assert.equal(werteStoreAus('ios', iosBeleg('Production', '5', NACH_STICHTAG)).bestandGrund, 'beleg');
+    assert.equal(werteStoreAus('ios', iosBeleg('Production', '1', NACH_STICHTAG)).bestandGrund, 'beleg');
+    assert.equal(werteStoreAus('ios', iosBeleg('Production', '6', NACH_STICHTAG)).bestandGrund, null);
+    assert.equal(werteStoreAus('ios', iosBeleg('Production', '12', NACH_STICHTAG)).bestandGrund, null);
+});
+
+test('Apple: Testumgebung (TestFlight, App-Prüfung) zählt nie als Bestandskäufer', () => {
+    // Apple liefert dort immer "1.0" und ein Platzhalter-Datum (2013).
+    for (const umgebung of ['Sandbox', 'Xcode']) {
+        const a = werteStoreAus('ios', iosBeleg(umgebung, '1.0', Date.UTC(2013, 7, 1)));
+        assert.equal(a.bestandGrund, null, umgebung);
+        assert.equal(a.belegKlar, true, `${umgebung}: Prüfer sehen die kostenlose Version`);
+    }
+});
+
+test('Apple: ohne gültigen Kaufbeleg ist der Stand unklar (iOS 15, Fehler, ungeprüft)', () => {
+    for (const belegStatus of ['nichtVerfuegbar', 'fehler', 'ungeprueft']) {
+        const a = werteStoreAus('ios', { kaufAktiv: false, widerrufen: false, belegStatus });
+        assert.equal(a.belegKlar, false, belegStatus);
+        assert.equal(a.bestandGrund, null);
+    }
+});
+
+test('Apple: unsinnige Werte im Beleg machen niemanden zum Bestandskäufer', () => {
+    assert.equal(werteStoreAus('ios', iosBeleg('Production', 'abc', NACH_STICHTAG)).bestandGrund, null);
+    assert.equal(werteStoreAus('ios', iosBeleg('Production', '', 0)).bestandGrund, null);
+    assert.equal(werteStoreAus('ios', iosBeleg('Production', '6', -5)).bestandGrund, null);
+});
+
+// ---------- Google ----------
+
+test('Google: erste Installation vor dem Stichtag -> Bestandskäufer, danach nicht', () => {
+    assert.equal(werteStoreAus('android', { kaufAktiv: false, ersteInstallation: VOR_STICHTAG }).bestandGrund, 'installation');
+    assert.equal(werteStoreAus('android', { kaufAktiv: false, ersteInstallation: NACH_STICHTAG }).bestandGrund, null);
+    const ohne = werteStoreAus('android', { kaufAktiv: false, ersteInstallation: 0 });
+    assert.equal(ohne.bestandGrund, null);
+    assert.equal(ohne.belegKlar, false);
+});
+
+test('Google: Play Store antwortet nicht (kaufAktiv null) -> unklar', () => {
+    const a = werteStoreAus('android', { kaufAktiv: null, ersteInstallation: NACH_STICHTAG });
+    const { klar } = fuehreZusammen(leererZustand(), a, 'android');
+    assert.equal(klar, false);
+});
+
+// ---------- Entscheidung ----------
+
+test('berechnePro: Browser, Bestand, Kauf und Unklar = Pro; nur klar ohne alles = kostenlos', () => {
+    const leer = leererZustand();
+    assert.deepEqual(berechnePro('web', leer, true), { pro: true, grund: 'web' });
+    assert.deepEqual(berechnePro('ios', { ...leer, bestand: true }, true), { pro: true, grund: 'bestand' });
+    assert.deepEqual(berechnePro('android', { ...leer, kauf: true }, true), { pro: true, grund: 'kauf' });
+    assert.deepEqual(berechnePro('ios', leer, false), { pro: true, grund: 'unklar' });
+    assert.deepEqual(berechnePro('android', leer, true), { pro: false, grund: 'kostenlos' });
+});
+
+test('Rückerstattung Apple: nur ein gemeldeter Widerruf entzieht den Kauf', () => {
+    const gekauft = { ...leererZustand(), kauf: true };
+    const ohneKauf = werteStoreAus('ios', { ...iosBeleg('Production', '9', NACH_STICHTAG), kaufAktiv: false, widerrufen: false });
+    assert.equal(fuehreZusammen(gekauft, ohneKauf, 'ios').zustand.kauf, true, 'kein Kauf in der Liste ist kein Widerruf');
+    const widerruf = werteStoreAus('ios', { ...iosBeleg('Production', '9', NACH_STICHTAG), kaufAktiv: false, widerrufen: true });
+    assert.equal(fuehreZusammen(gekauft, widerruf, 'ios').zustand.kauf, false);
+});
+
+test('Rückerstattung Google: erst nach zwei erfolgreichen Abfragen ohne Kauf entzogen', () => {
+    let z = { ...leererZustand(), kauf: true };
+    const leer = werteStoreAus('android', { kaufAktiv: false, ersteInstallation: NACH_STICHTAG });
+    z = fuehreZusammen(z, leer, 'android').zustand;
+    assert.equal(z.kauf, true, 'eine leere Antwort reicht nicht');
+    // Kauf taucht wieder auf: Zähler zurück
+    z = fuehreZusammen(z, werteStoreAus('android', { kaufAktiv: true, ersteInstallation: NACH_STICHTAG }), 'android').zustand;
+    assert.equal(z.leereAntworten, 0);
+    z = fuehreZusammen(z, leer, 'android').zustand;
+    z = fuehreZusammen(z, leer, 'android').zustand;
+    assert.equal(z.kauf, false);
+    // Unbekannt (Store nicht erreichbar) zählt nie
+    let y = { ...leererZustand(), kauf: true };
+    for (let i = 0; i < 5; i++) y = fuehreZusammen(y, werteStoreAus('android', { kaufAktiv: null, ersteInstallation: NACH_STICHTAG }), 'android').zustand;
+    assert.equal(y.kauf, true);
+});
+
+test('Bestand bleibt dauerhaft, egal was der Store später meldet', () => {
+    let z = { ...leererZustand(), bestand: true, grund: 'daten' };
+    z = fuehreZusammen(z, werteStoreAus('ios', { ...iosBeleg('Production', '9', NACH_STICHTAG), widerrufen: true }), 'ios').zustand;
+    z = fuehreZusammen(z, werteStoreAus('android', { kaufAktiv: false, ersteInstallation: NACH_STICHTAG }), 'android').zustand;
+    assert.equal(z.bestand, true);
+    assert.equal(berechnePro('ios', z, true).pro, true);
+});
+
+// ---------- Laufzeit mit nachgebauten Dateien, Speicher und Store ----------
+
+function geraet({ dateien = {}, lokal = {} } = {}) {
+    return {
+        dateien: {
+            daten: { ...dateien },
+            async lies(name) { return Object.hasOwn(this.daten, name) ? this.daten[name] : null; },
+            async schreibe(name, text) { this.daten[name] = text; },
+            async liste() { return Object.keys(this.daten); }
+        },
+        lokal: {
+            daten: { ...lokal },
+            lies(key) { return Object.hasOwn(this.daten, key) ? this.daten[key] : null; },
+            schreibe(key, wert) { this.daten[key] = String(wert); },
+            schluessel() { return Object.keys(this.daten); }
+        }
+    };
+}
+
+function fakeStore(statusAntwort, extra = {}) {
+    const store = {
+        aufrufe: [],
+        callback: null,
+        status: async () => (typeof statusAntwort === 'function' ? statusAntwort() : statusAntwort),
+        produkt: async () => ({ preis: '4,99 €' }),
+        kaufe: async () => ({ ergebnis: 'gekauft' }),
+        wiederherstellen: async () => ({ kaufAktiv: false, widerrufen: false }),
+        beiAenderung(cb) { this.callback = cb; },
+        ...extra
+    };
+    return store;
+}
+
+const neuIos = () => iosBeleg('Production', '7', NACH_STICHTAG);
+const neuAndroid = () => ({ kaufAktiv: false, ersteInstallation: NACH_STICHTAG });
+
+async function starte(plattform, g, store, optionen = {}) {
+    const v = erzeugeProVerwaltung({ plattform, dateien: g.dateien, lokal: g.lokal, store, zeitlimitMs: 50, ...optionen });
+    await v.starte();
+    await v.warteAufPruefung(500);
+    return v;
+}
+
+test('Update von 2.0.x mit Abos: sofort Pro (auch offline), Danke-Hinweis fällig, Stand gespeichert', async () => {
+    const g = geraet({ dateien: { 'abos.json': '[{"id":"a"}]' } });
+    const offline = fakeStore(() => new Promise(() => {})); // antwortet nie
+    const v = await starte('ios', g, offline);
+    const info = v.info();
+    assert.equal(info.pro, true);
+    assert.equal(info.grund, 'bestand');
+    assert.equal(info.dankFaellig, true);
+    assert.equal(JSON.parse(g.dateien.daten[PRO_DATEI]).grund, 'daten');
+    assert.equal(JSON.parse(g.lokal.daten[PRO_SPEICHER_KEY]).bestand, true);
+});
+
+test('Update von 2.0.x nur mit Einstellungen (keine Abos): ebenfalls Pro', async () => {
+    const g = geraet({ lokal: { 'abo-warner:sprache': 'en' } });
+    const v = await starte('android', g, fakeStore(neuAndroid()));
+    assert.equal(v.info().grund, 'bestand');
+});
+
+test('Neuer Nutzer (iPhone, nach dem Stichtag): kostenlos, auch nach dem Anlegen von Abos und Neustart', async () => {
+    const g = geraet();
+    const v = await starte('ios', g, fakeStore(neuIos()));
+    assert.deepEqual([v.info().pro, v.info().grund, v.info().geprueft], [false, 'kostenlos', true]);
+    // Er legt Abos an und startet neu: Das darf ihn nicht zum Bestandskäufer machen.
+    g.dateien.daten['abos.json'] = '[{"id":"a"},{"id":"b"},{"id":"c"}]';
+    g.lokal.daten['abo-warner:sprache'] = 'de';
+    const v2 = await starte('ios', g, fakeStore(neuIos()));
+    assert.equal(v2.info().grund, 'kostenlos');
+});
+
+test('Neuer Nutzer Android nach dem Stichtag: kostenlos', async () => {
+    const v = await starte('android', geraet(), fakeStore(neuAndroid()));
+    assert.equal(v.info().grund, 'kostenlos');
+});
+
+test('Android: vor dem Stichtag installiert, ohne Daten -> Pro und Danke', async () => {
+    const v = await starte('android', geraet(), fakeStore({ kaufAktiv: false, ersteInstallation: VOR_STICHTAG }));
+    assert.equal(v.info().grund, 'bestand');
+    assert.equal(v.info().dankFaellig, true);
+});
+
+test('Apple-Prüfer / TestFlight (Sandbox): frische Installation ist kostenlos und sieht den Kauf', async () => {
+    const v = await starte('ios', geraet(), fakeStore(iosBeleg('Sandbox', '1.0', Date.UTC(2013, 7, 1))));
+    assert.equal(v.info().grund, 'kostenlos');
+});
+
+test('Store antwortet nicht oder wirft: unklar = Pro, nie gesperrt', async () => {
+    const nie = await starte('ios', geraet(), fakeStore(() => new Promise(() => {})));
+    assert.deepEqual([nie.info().pro, nie.info().grund], [true, 'unklar']);
+    const fehler = await starte('android', geraet(), fakeStore(() => { throw new Error('offline'); }));
+    assert.deepEqual([fehler.info().pro, fehler.info().grund], [true, 'unklar']);
+});
+
+test('iOS 15 (kein Kaufbeleg): Pro', async () => {
+    const v = await starte('ios', geraet(), fakeStore({ kaufAktiv: false, widerrufen: false, belegStatus: 'nichtVerfuegbar' }));
+    assert.deepEqual([v.info().pro, v.info().grund], [true, 'unklar']);
+});
+
+test('Offline gestartet, später erreichbar: Bestandskäufer wird nachträglich erkannt', async () => {
+    let online = false;
+    const store = fakeStore(() => (online ? iosBeleg('Production', '4', VOR_STICHTAG) : Promise.reject(new Error('offline'))));
+    const v = await starte('ios', geraet(), store);
+    assert.equal(v.info().grund, 'unklar');
+    online = true;
+    await v.pruefeErneut();
+    assert.equal(v.info().grund, 'bestand');
+});
+
+test('Kauf: gekauft -> Pro und gespeichert; abgebrochen/ausstehend bleibt kostenlos; Fehler -> "fehler"', async () => {
+    const g = geraet();
+    const v = await starte('android', g, fakeStore(neuAndroid()));
+    assert.equal(await v.kaufe(), 'gekauft');
+    assert.equal(v.info().grund, 'kauf');
+    assert.equal(JSON.parse(g.dateien.daten[PRO_DATEI]).kauf, true);
+
+    for (const ergebnis of ['abgebrochen', 'ausstehend']) {
+        const w = await starte('android', geraet(), fakeStore(neuAndroid(), { kaufe: async () => ({ ergebnis }) }));
+        assert.equal(await w.kaufe(), ergebnis);
+        assert.equal(w.info().grund, 'kostenlos');
+    }
+    const kaputt = await starte('ios', geraet(), fakeStore(neuIos(), { kaufe: async () => { throw new Error('x'); } }));
+    assert.equal(await kaputt.kaufe(), 'fehler');
+    const unbekannt = await starte('ios', geraet(), fakeStore(neuIos(), { kaufe: async () => ({ ergebnis: 'komisch' }) }));
+    assert.equal(await unbekannt.kaufe(), 'fehler');
+});
+
+test('Kauf bleibt nach Neustart offline erhalten', async () => {
+    const g = geraet();
+    const v = await starte('ios', g, fakeStore(neuIos()));
+    await v.kaufe();
+    const offline = await starte('ios', g, fakeStore(() => Promise.reject(new Error('offline'))));
+    assert.deepEqual([offline.info().pro, offline.info().grund], [true, 'kauf']);
+});
+
+test('Wiederherstellen: gefunden -> Pro; nicht gefunden -> false; Store nicht erreichbar -> Fehler', async () => {
+    const gefunden = await starte('ios', geraet(), fakeStore(neuIos(), { wiederherstellen: async () => ({ kaufAktiv: true, widerrufen: false }) }));
+    assert.equal(await gefunden.wiederherstellen(), true);
+    assert.equal(gefunden.info().grund, 'kauf');
+
+    const nichts = await starte('android', geraet(), fakeStore(neuAndroid()));
+    assert.equal(await nichts.wiederherstellen(), false);
+    assert.equal(nichts.info().grund, 'kostenlos');
+
+    const offline = await starte('ios', geraet(), fakeStore(neuIos(), { wiederherstellen: async () => { throw new Error('offline'); } }));
+    await assert.rejects(() => offline.wiederherstellen());
+});
+
+test('Wiederherstellen auf neuem iPhone: Kaufbeleg der App macht zum Bestandskäufer', async () => {
+    let antwort = Promise.reject(new Error('offline'));
+    antwort.catch(() => {});
+    const store = fakeStore(() => antwort);
+    const v = await starte('ios', geraet(), store);
+    antwort = iosBeleg('Production', '3', VOR_STICHTAG);
+    assert.equal(await v.wiederherstellen(), true);
+    assert.equal(v.info().grund, 'bestand');
+});
+
+test('Kauf-Ereignis von außen (Familie gibt frei, Apple erstattet)', async () => {
+    const store = fakeStore(neuIos());
+    const v = await starte('ios', geraet(), store);
+    const meldungen = [];
+    v.beobachte((info) => meldungen.push(info.grund));
+    await store.callback({ kaufAktiv: true, widerrufen: false });
+    assert.equal(v.info().grund, 'kauf');
+    await store.callback({ kaufAktiv: false, widerrufen: true });
+    assert.equal(v.info().grund, 'kostenlos', 'der Stand bleibt klar, nur der Kauf ist weg');
+    assert.deepEqual(meldungen, ['kauf', 'kostenlos']);
+});
+
+test('Danke-Hinweis nur einmal', async () => {
+    const g = geraet({ dateien: { 'abos.json': '[]' } });
+    const v = await starte('android', g, fakeStore(neuAndroid()));
+    assert.equal(v.info().dankFaellig, true);
+    await v.merkeDankGezeigt();
+    const v2 = await starte('android', g, fakeStore(neuAndroid()));
+    assert.equal(v2.info().dankFaellig, false);
+    assert.equal(v2.info().grund, 'bestand');
+});
+
+test('Gespeicherter Stand: kaputte Datei -> Kopie im lokalen Speicher gilt', async () => {
+    const g = geraet();
+    const v = await starte('ios', g, fakeStore(neuIos()));
+    await v.kaufe();
+    g.dateien.daten[PRO_DATEI] = '{kaputt';
+    const v2 = await starte('ios', g, fakeStore(() => Promise.reject(new Error('offline'))));
+    assert.equal(v2.info().grund, 'kauf');
+});
+
+test('Speichern schlägt fehl: kein Absturz, Pro-Stand gilt trotzdem für diese Sitzung', async () => {
+    const g = geraet({ dateien: { 'abos.json': '[]' } });
+    g.dateien.schreibe = async () => { throw new Error('voll'); };
+    g.lokal.schreibe = () => { throw new Error('voll'); };
+    const v = await starte('ios', g, fakeStore(neuIos()));
+    assert.equal(v.info().grund, 'bestand');
+});
+
+test('Preis kommt nur aus dem Store', async () => {
+    const v = await starte('ios', geraet(), fakeStore(neuIos(), { produkt: async () => ({ preis: '5,49 €' }) }));
+    assert.equal(await v.preis(), '5,49 €');
+    const leer = await starte('ios', geraet(), fakeStore(neuIos(), { produkt: async () => ({ preis: '' }) }));
+    await assert.rejects(() => leer.preis());
+    const web = erzeugeProVerwaltung({ plattform: 'web', dateien: geraet().dateien, lokal: geraet().lokal });
+    await web.starte();
+    assert.equal(web.info().grund, 'web');
+    const webAlt = erzeugeProVerwaltung({ plattform: 'web', ...geraet({ lokal: { 'abo-warner:sprache': 'de' } }) });
+    await webAlt.starte();
+    assert.equal(webAlt.info().dankFaellig, false, 'kein Danke-Hinweis im Browser');
+    await assert.rejects(() => web.preis());
+});
+
+// ---------- Texte und Projektdateien ----------
+
+const PRO_SCHLUESSEL = Object.keys(SPRACHEN.de).filter((k) => k.startsWith('pro.'));
+
+test('Texte: alle Pro-Texte in allen 5 Sprachen, Preis nur als Platzhalter', () => {
+    assert.ok(PRO_SCHLUESSEL.length >= 25);
+    for (const [code, texte] of Object.entries(SPRACHEN)) {
+        for (const k of PRO_SCHLUESSEL) assert.ok(typeof texte[k] === 'string' && texte[k].trim(), `${code} ${k}`);
+        assert.ok(texte['pro.kaufen'].includes('{preis}'), code);
+        assert.ok(texte['pro.text'].includes('{grenze}'), code);
+        assert.ok(texte['pro.statusKostenlos'].includes('{grenze}') && texte['pro.statusKostenlos'].includes('{anzahl}'), code);
+        assert.ok(new RegExp(`\\b${GRATIS_GRENZE}\\b`).test(texte['hilfe.inhalt'].split('<h3>').slice(-2)[0]), `${code}: Hilfe nennt die Grenze`);
+        assert.ok(/App Store/.test(texte['datenschutz.inhalt']) && /Google Play/.test(texte['datenschutz.inhalt']), `${code}: Datenschutz nennt den Kauf`);
+    }
+});
+
+test('Kauf-Knopf heißt in Deutsch "Unbegrenzt freischalten – [Preis]"', () => {
+    assert.equal(SPRACHEN.de['pro.kaufen'], 'Unbegrenzt freischalten – {preis}');
+});
+
+test('Kein fester Preis im App-Code', () => {
+    const dateien = fs.readdirSync('src').filter((n) => n.endsWith('.js')).map((n) => `src/${n}`)
+        .concat(fs.readdirSync('src/i18n').map((n) => `src/i18n/${n}`), ['src/index.html']);
+    for (const datei of dateien) {
+        assert.ok(!/(^|[^0-9])4[,.]99/.test(fs.readFileSync(datei, 'utf8')), datei);
+    }
+});
+
+test('Projektdateien: Version 2.1.0, versionCode 4, iOS-Build 6, Produkt-ID in beiden Plugins', () => {
+    assert.equal(JSON.parse(fs.readFileSync('package.json', 'utf8')).version, '2.1.0');
+    const gradle = fs.readFileSync('android/app/build.gradle', 'utf8');
+    assert.match(gradle, /versionCode 4\b/);
+    assert.match(gradle, /versionName "2\.1\.0"/);
+    assert.match(gradle, /com\.android\.billingclient:billing:/);
+    const pbx = fs.readFileSync('ios/App/App.xcodeproj/project.pbxproj', 'utf8');
+    assert.equal((pbx.match(/MARKETING_VERSION = 2\.1\.0;/g) || []).length, 2);
+    assert.equal((pbx.match(/CURRENT_PROJECT_VERSION = 6;/g) || []).length, 2);
+    assert.match(pbx, /CAFE00012F00000000000001 \/\* KaufPlugin\.swift in Sources \*\/ = \{isa = PBXBuildFile; fileRef = CAFE00012F00000000000002 /);
+    assert.match(pbx, /CAFE00012F00000000000002 \/\* KaufPlugin\.swift \*\/ = \{isa = PBXFileReference; [^\n]*path = KaufPlugin\.swift;/);
+    assert.match(pbx, /\t\t\t\tCAFE00012F00000000000002 \/\* KaufPlugin\.swift \*\/,/, 'in der Gruppe App');
+    assert.match(pbx, /\t\t\t\tCAFE00012F00000000000001 \/\* KaufPlugin\.swift in Sources \*\/,/, 'in den Quellen');
+    // Jede Objekt-ID nur einmal definiert
+    const ids = [...pbx.matchAll(/^\t\t([0-9A-F]{24}) \/\*[^*]*\*\/ = \{/gm)].map((m) => m[1]);
+    assert.ok(ids.length > 30, 'IDs gefunden');
+    assert.equal(new Set(ids).size, ids.length, 'doppelte Objekt-ID im Xcode-Projekt');
+    assert.match(fs.readFileSync('ios/App/App/KaufPlugin.swift', 'utf8'), /"pro_unbegrenzt"/);
+    assert.match(fs.readFileSync('android/app/src/main/java/com/abowarner/pro/KaufPlugin.java', 'utf8'), /"pro_unbegrenzt"/);
+    assert.match(fs.readFileSync('ios/App/App/SceneDelegate.swift', 'utf8'), /registerPluginInstance\(KaufPlugin\(\)\)/);
+    assert.match(fs.readFileSync('android/app/src/main/java/com/abowarner/pro/MainActivity.java', 'utf8'), /registerPlugin\(KaufPlugin\.class\)/);
+});
+
+test('Android: Internet-Berechtigung wird im Manifest entfernt', () => {
+    const manifest = fs.readFileSync('android/app/src/main/AndroidManifest.xml', 'utf8');
+    assert.match(manifest, /<uses-permission android:name="android\.permission\.INTERNET" tools:node="remove" \/>/);
+    assert.match(manifest, /xmlns:tools="http:\/\/schemas\.android\.com\/tools"/);
+});
+

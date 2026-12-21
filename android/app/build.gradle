@@ -19,8 +19,8 @@ android {
         applicationId "com.abowarner.pro"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 3
-        versionName "2.0.3"
+        versionCode 4
+        versionName "2.1.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -75,6 +75,9 @@ dependencies {
     // Texterkennung auf dem Gerät ("Per Foto einlesen"): Tesseract, ohne
     // Google-Dienste, ohne Netzwerk. Sprachdaten liegen in assets/tessdata.
     implementation 'cz.adaptech.tesseract4android:tesseract4android:4.9.0'
+    // In-App-Kauf "pro_unbegrenzt" (ab 2.1.0), direkt von Google, kein fremder Dienst.
+    // Die mitgebrachte Internet-Berechtigung entfernt AndroidManifest.xml wieder.
+    implementation 'com.android.billingclient:billing:9.2.1'
     testImplementation "junit:junit:$junitVersion"
     androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"
     androidTestImplementation "androidx.test.espresso:espresso-core:$androidxEspressoCoreVersion"
