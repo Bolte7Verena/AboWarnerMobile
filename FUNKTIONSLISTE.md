@@ -315,6 +315,10 @@ Geprüft im Code von update-2.0.2. Noch nicht in den Stores.
 - [ ] Gesperrte Dateien vom alten Rechner bereinigen (ios/App/App.xcodeproj/project.pbxproj, android/build/reports/problems/problems-report.html) – als Administrator löschen, dann project.pbxproj mit `git checkout` wiederherstellen
 
 ---
+**Kostenlos + Pro (Plan vom 21.12.2026, wartet auf Freigabe Jens/Kira, noch kein Code)**
+- [ ] Plan freigeben und offene Fragen beantworten (kostenlos bis 2 Einträge, Pro als Einmalkauf, Bestandsnutzer automatisch Pro)
+- [ ] Umbau nach Freigabe in eigenem Zweig, danach Produkte in App Store Connect und Play Console anlegen, Update veröffentlichen, erst dann Preis auf kostenlos
+
 
 ## 4. Vor dem Start in den Stores (kein App-Code, nur zur Übersicht)
 
