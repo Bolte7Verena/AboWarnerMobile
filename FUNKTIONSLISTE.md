@@ -315,7 +315,7 @@ Geprüft im Code von update-2.0.2. Noch nicht in den Stores.
 - [ ] Gesperrte Dateien vom alten Rechner bereinigen (ios/App/App.xcodeproj/project.pbxproj, android/build/reports/problems/problems-report.html) – als Administrator löschen, dann project.pbxproj mit `git checkout` wiederherstellen
 
 ---
-**Update 2.1.0: Kostenlos + Pro (Zweig update-2.1.0, 21.12.2026; Stand e14891c auf GitHub, Korrekturen nur lokal; nicht hochgeladen)**
+**Update 2.1.0: Kostenlos + Pro (Zweig update-2.1.0, 21.12.2026; mit Korrekturen und Prüfung Runde 2 auf GitHub, nicht gemergt; nicht in die Stores hochgeladen)**
 - [x] Plan PLAN-KOSTENLOS.md von Jens freigegeben (21.12.2026), Entscheidungen oben im Plan
 - [x] Kostenlos bis 3 Einträge (Abos und Verträge, auch gekündigte), alle Funktionen; ab dem 4. erscheint statt des Formulars der Pro-Dialog; zweite Prüfung beim Speichern (Eingaben bleiben stehen)
 - [x] Pro = Einmalkauf "pro_unbegrenzt" (nicht verbrauchbar), Knopf „Unbegrenzt freischalten – [Preis aus dem Store]“, nie fester Preis im Code
@@ -331,8 +331,12 @@ Geprüft im Code von update-2.0.2. Noch nicht in den Stores.
 - [ ] Jens: Produkt in App Store Connect und Play Console anlegen (Anleitung im Bericht vom 21.12.2026)
 - [ ] Test auf echtem iPhone (TestFlight) und Android (interner Test) nach Testplan G – Android mit dem Kauf-Test-Build (AWP_KAUF_TEST=ja, Anleitung in PRUEFBERICHT-2.1.0-FIX.md)
 - [x] Unabhängige Prüfung (PRUEFBERICHT-2.1.0.md) und Korrekturen (PRUEFBERICHT-2.1.0-FIX.md), 21.12.2026: F1 Kauf-Test-Build für Android (Schalter nur beim Bauen), F2 Codemagic „iOS – Build, Sign & TestFlight“ fest 2.1.0 / Build 6 mit Abbruch, F3 Android nimmt Pro nie über leere Abfragen weg, F4 Hilfe: Android-Bestandskäufer ohne Google-Sicherung an kontakt@appvektor.com mit GPA-Bestellnummer (5 Sprachen), K1 Escape im Pro-Dialog schließt nicht mehr das Formular, K2 abgebrochene Apple-Anmeldung ohne falsche Meldung, K3 Android-Kauf hängt nicht mehr, K5 Grenze in der Hilfe aus dem Code, K6 Danke-Hinweis nur bei Daten aus 2.0.x; neue Tests tests/pro-pruefung.test.js
-- [ ] Jens: Ordner android/app/build als Administrator löschen (alte gesperrte Datei vom 22.10.2026 verhindert das Verpacken des Bundles)
-- [ ] Altes Bundle builds/AboWarnerPro-2.1.0-release-vc4.aab NICHT hochladen (ohne Korrekturen; versionCode 4 gehört jetzt dem Kauf-Test-Build)
+- [x] Zweite unabhängige Prüfung (PRUEFBERICHT-2.1.0-RUNDE2.md), 21.12.2026: F1–F4, K1, K2, K3, K5, K6 im Code behoben; kein Release-Blocker. F1 im fertigen Store-Bundle geprüft (Schalter fest aus, Code von Test- und Store-Bundle unterscheidet sich nur in diesem Wert). F2: Codemagic bricht bei Version/Build ≠ 2.1.0 / 6 ab, ohne Paket kein Upload. Entscheidungen Jens: erstattete Android-Käufe behalten Pro; versionCode 4 = Kauf-Test, 5 = Store, iOS fest Build 6
+- [x] Ordner android/app/build von Jens gelöscht (gesperrte Datei vom alten Rechner)
+- [x] Android-Bundles gebaut (21.12.2026, Upload-Schlüssel wie 2.0.2, kein INTERNET; nicht hochgeladen): Kauf-Test builds/AboWarnerPro-2.1.0-kauftest-vc4.aab (4 / „2.1.0-kauftest“, nur interner Test), Store builds/AboWarnerPro-2.1.0-release-vc5.aab (5 / „2.1.0“)
+- [x] Altes Bundle builds/AboWarnerPro-2.1.0-release-vc4.aab (Stand vor den Korrekturen) gelöscht (21.12.2026)
+- [ ] Play Console: Kauf-Test-Release (versionCode 4) nie in die Produktion hochstufen; Produktions-Release mit versionCode 5 neu anlegen (Runde 2, K-R1)
+- [ ] Später: Android-Kauf meldet evtl. „nicht geklappt“, obwohl Kauf noch läuft (beim Kauf-Test beobachten, Runde 2 K-R3); Codemagic-Prüfung für spätere Versionen um „Build größer als 5“ ergänzen (K-R4)
 - [ ] Store-Texte, Webseiten („Einmalkauf 4,99 €“), Prüfnotizen für Apple: erst zur Umstellung
 - [ ] Preis auf kostenlos erst nach Veröffentlichung von 2.1.0 und vor dem 31.01.2027
 
