@@ -4,7 +4,7 @@ Die eine Übersicht für Jens, Kira und Lilly.
 [x] = erledigt, [ ] = offen.
 Lilly hält diese Liste nach jedem erledigten Auftrag aktuell.
 
-Stand: 01.12.2026
+Stand: 21.12.2026
 
 ---
 
@@ -315,21 +315,24 @@ Geprüft im Code von update-2.0.2. Noch nicht in den Stores.
 - [ ] Gesperrte Dateien vom alten Rechner bereinigen (ios/App/App.xcodeproj/project.pbxproj, android/build/reports/problems/problems-report.html) – als Administrator löschen, dann project.pbxproj mit `git checkout` wiederherstellen
 
 ---
-**Update 2.1.0: Kostenlos + Pro (Zweig update-2.1.0, 21.12.2026, nicht gepusht, nicht hochgeladen)**
+**Update 2.1.0: Kostenlos + Pro (Zweig update-2.1.0, 21.12.2026; Stand e14891c auf GitHub, Korrekturen nur lokal; nicht hochgeladen)**
 - [x] Plan PLAN-KOSTENLOS.md von Jens freigegeben (21.12.2026), Entscheidungen oben im Plan
 - [x] Kostenlos bis 3 Einträge (Abos und Verträge, auch gekündigte), alle Funktionen; ab dem 4. erscheint statt des Formulars der Pro-Dialog; zweite Prüfung beim Speichern (Eingaben bleiben stehen)
 - [x] Pro = Einmalkauf "pro_unbegrenzt" (nicht verbrauchbar), Knopf „Unbegrenzt freischalten – [Preis aus dem Store]“, nie fester Preis im Code
 - [x] „Käufe wiederherstellen“ im Dialog und in der neuen Statuszeile unter „Daten sichern“
 - [x] Bestandskäufer automatisch Pro (Stichtag 31.01.2027 einschließlich): iPhone über Apples Kaufbeleg (Kaufdatum vor Stichtag oder Build 1–5; Testumgebung zählt nicht), Android über das erste Installationsdatum, beide zusätzlich über Daten einer älteren Version beim ersten Start; einmaliger Danke-Hinweis
-- [x] Unklarer Stand (offline, Store antwortet nicht, iOS 15 ohne Beleg) = Pro, nie gesperrt; Kauf bleibt offline erhalten; Entzug nur bei gemeldeter Erstattung
+- [x] Unklarer Stand (offline, Store antwortet nicht, iOS 15 ohne Beleg) = Pro, nie gesperrt; Kauf bleibt offline erhalten; Entzug nur bei gemeldeter Erstattung (nur Apple meldet das; Android nimmt Pro nie weg, seit Prüfung F3)
 - [x] Eigene Plugins ohne Fremddienst: iOS StoreKit 2 (ios/App/App/KaufPlugin.swift), Android Google Play Billing 9.2.1 (KaufPlugin.java)
 - [x] Android: Googles Kauf-Bibliothek bringt einen Google-Protokolldienst mit Internet-Berechtigung mit; Entscheidung Jens: Internet-Berechtigung per Manifest entfernt (im fertigen Paket geprüft: kein INTERNET; neu: BILLING, ACCESS_NETWORK_STATE)
 - [x] Texte in DE/EN/ES/FR/PT: Dialog, Meldungen, Statuszeile, Hilfe-Abschnitt „Kostenlos oder Pro?“, Datenschutz-Absatz „In-App-Kauf“
-- [x] Version 2.1.0: Android versionCode 4, iOS Build 6
+- [x] Version 2.1.0: Android Store-Build versionCode 5, Kauf-Test-Build versionCode 4 („2.1.0-kauftest“), iOS Build fest 6 (21.12.2026, Prüfung F1/F2)
 - [x] Tests: tests/pro.test.js (alle Tests grün), Browsertest mit nachgebautem Store (43 Prüfungen, 5 Sprachen, 320/360 px), Android-Release lokal gebaut
 - [ ] Datenschutz-Absatz von Kira rechtlich prüfen lassen; Datenschutzseite abo-warner-pro.com nachziehen
 - [ ] Jens: Produkt in App Store Connect und Play Console anlegen (Anleitung im Bericht vom 21.12.2026)
-- [ ] Test auf echtem iPhone (TestFlight) und Android (interner Test) nach Testplan G
+- [ ] Test auf echtem iPhone (TestFlight) und Android (interner Test) nach Testplan G – Android mit dem Kauf-Test-Build (AWP_KAUF_TEST=ja, Anleitung in PRUEFBERICHT-2.1.0-FIX.md)
+- [x] Unabhängige Prüfung (PRUEFBERICHT-2.1.0.md) und Korrekturen (PRUEFBERICHT-2.1.0-FIX.md), 21.12.2026: F1 Kauf-Test-Build für Android (Schalter nur beim Bauen), F2 Codemagic „iOS – Build, Sign & TestFlight“ fest 2.1.0 / Build 6 mit Abbruch, F3 Android nimmt Pro nie über leere Abfragen weg, F4 Hilfe: Android-Bestandskäufer ohne Google-Sicherung an kontakt@appvektor.com mit GPA-Bestellnummer (5 Sprachen), K1 Escape im Pro-Dialog schließt nicht mehr das Formular, K2 abgebrochene Apple-Anmeldung ohne falsche Meldung, K3 Android-Kauf hängt nicht mehr, K5 Grenze in der Hilfe aus dem Code, K6 Danke-Hinweis nur bei Daten aus 2.0.x; neue Tests tests/pro-pruefung.test.js
+- [ ] Jens: Ordner android/app/build als Administrator löschen (alte gesperrte Datei vom 22.10.2026 verhindert das Verpacken des Bundles)
+- [ ] Altes Bundle builds/AboWarnerPro-2.1.0-release-vc4.aab NICHT hochladen (ohne Korrekturen; versionCode 4 gehört jetzt dem Kauf-Test-Build)
 - [ ] Store-Texte, Webseiten („Einmalkauf 4,99 €“), Prüfnotizen für Apple: erst zur Umstellung
 - [ ] Preis auf kostenlos erst nach Veröffentlichung von 2.1.0 und vor dem 31.01.2027
 

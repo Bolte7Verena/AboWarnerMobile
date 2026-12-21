@@ -8,14 +8,14 @@ Stand: 21.12.2026 · Für Jens und Kira zur Freigabe · Erstellt von Lilly
 
 1. Gratis-Grenze: **3 Einträge** (nicht 2), alle Funktionen.
 2. Pro: unbegrenzt, Einmalkauf, Produkt-ID `pro_unbegrenzt`, nicht verbrauchbar. Preis immer aus dem Store.
-3. Ein gemeinsames Release **2.1.0** (enthält 2.0.3). Android versionCode 4, iOS Build 6.
+3. Ein gemeinsames Release **2.1.0** (enthält 2.0.3). Android versionCode 4, iOS Build 6. *Nachtrag 21.12.2026 (Prüfung F1/F2):* Android-Store-Build versionCode **5**, versionCode 4 ist der Kauf-Test-Build für den internen Test; iOS Build fest 6 (Codemagic zählt nicht mehr hoch, bricht sonst ab).
 4. Stichtag Bestandskäufer: **31.01.2027** (umgesetzt einschließlich des 31.01. in jeder Zeitzone).
 5. iOS 15 bleibt unterstützt; dort ohne Kaufbeleg wie Pro.
 6. Pro-Status unklar (offline, Store antwortet nicht): wie Pro, nie sperren.
 7. Alle Einträge zählen zur Grenze (Abos und Verträge, auch gekündigte).
 8. Sicherung wiederherstellen: alles normal, kein Trick mit dem Datum.
 9. Apple-Familienfreigabe: ja.
-10. Rückerstattung: Pro nur entziehen, wenn Apple bzw. Google das wirklich meldet (umgesetzt: Apple mit Widerrufsdatum; Google, wenn zwei erfolgreiche Abfragen hintereinander den Kauf nicht mehr enthalten).
+10. Rückerstattung: Pro nur entziehen, wenn Apple bzw. Google das wirklich meldet (umgesetzt: Apple mit Widerrufsdatum). *Nachtrag 21.12.2026 (Prüfung F3):* Google meldet Erstattungen nur an einen Server (Voided Purchases API, Echtzeit-Benachrichtigungen), nie auf dem Handy. Eine leere Abfrage kann auch ein anderes Google-Konto sein. Deshalb nimmt die App Pro auf Android nie weg; erstattete Android-Käufe behalten Pro.
 11. Google Play Billing einbauen, Datenschutz-Angaben prüfen.
 12. Kauf-Knopf: „Unbegrenzt freischalten – [Preis aus dem Store]“.
 13. Bestandskäufer bekommen einmalig einen Danke-Hinweis.
