@@ -10,7 +10,8 @@ import Capacitor
 ///   status()           Kauf aktiv/widerrufen + Kaufbeleg der App (AppTransaction, ab iOS 16)
 ///   produkt()          Preis aus dem App Store (displayPrice)
 ///   kaufe()            Kauf starten
-///   wiederherstellen() AppStore.sync(), danach Kaufstatus
+///   wiederherstellen() AppStore.sync(), danach Kaufstatus ({ abgebrochen: true }, wenn
+///                      die Anmeldung beim App Store abgebrochen wurde)
 /// Ereignis "kaufGeaendert": Kauf kam außerhalb des Kauf-Dialogs an (z.B. Kaufanfrage
 /// der Familie freigegeben) oder wurde von Apple widerrufen (Erstattung).
 @objc(KaufPlugin)
@@ -140,6 +141,12 @@ public class KaufPlugin: CAPPlugin, CAPBridgedPlugin {
             do {
                 try await AppStore.sync()
             } catch {
+                // Anmeldung beim App Store abgebrochen: kein Verbindungsfehler, die App
+                // zeigt dann keine Meldung (src/pro.js, src/pro-dialog.js).
+                if let storeFehler = error as? StoreKitError, case .userCancelled = storeFehler {
+                    call.resolve(["abgebrochen": true])
+                    return
+                }
                 call.reject("App Store nicht erreichbar", "NICHT_ERREICHBAR", error)
                 return
             }

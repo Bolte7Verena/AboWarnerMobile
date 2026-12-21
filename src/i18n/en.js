@@ -437,8 +437,10 @@ export default {
                 </ul>
 
                 <h3>Free or Pro?</h3>
-                <p>Up to 3 subscriptions or contracts are free, with all features. For more, there’s Pro: a one-time purchase, not a subscription. You’ll find “Unlock unlimited” and “Restore purchases” at the very bottom under “Back up your data”.</p>
-                <p>If you had the app before we switched to this model, you have Pro automatically. On a new phone or after reinstalling, tap “Restore purchases”.</p>
+                <p>Up to {grenze} subscriptions or contracts are free, with all features. For more, there’s Pro: a one-time purchase, not a subscription. You’ll find “Unlock unlimited” and “Restore purchases” at the very bottom under “Back up your data”.</p>
+                <p>If you had the app before we switched to this model, you have Pro automatically. On a new iPhone or after reinstalling, tap “Restore purchases”.</p>
+                <p>Android: If you move to a new phone using Google backup, Pro is usually back automatically. Without Google backup, the app can’t tell that you had it before the switch. In that case, please write to kontakt@appvektor.com and include the order number from your Google Play purchase confirmation (it starts with “GPA.”).</p>
+                <p>If you bought Pro in the app, tap “Restore purchases” on any device. Sign in with the same Apple Account or Google Account you used for the purchase.</p>
 
                 <h3>Any questions?</h3>
                 <p>Tap “Contact” at the very bottom and write to us.</p>

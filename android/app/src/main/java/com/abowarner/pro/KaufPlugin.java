@@ -4,6 +4,8 @@ import android.app.Activity;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.os.Build;
+import android.os.Handler;
+import android.os.Looper;
 
 import com.android.billingclient.api.AcknowledgePurchaseParams;
 import com.android.billingclient.api.BillingClient;
@@ -38,11 +40,16 @@ import java.util.List;
  *
  * Methoden (Rückgaben siehe src/pro.js):
  *   status()           Kauf aktiv (true/false, null = unbekannt) + erstes Installationsdatum
+ *                      + kaufTest (true nur im Kauf-Test-Build, siehe build.gradle AWP_KAUF_TEST)
  *   produkt()          Preis aus Google Play
  *   kaufe()            Kauf starten
  *   wiederherstellen() Käufe neu abfragen
  * Ereignis "kaufGeaendert": Kauf kam außerhalb des Kauf-Dialogs an (z.B. ausstehende
  * Zahlung wurde bestätigt).
+ *
+ * Erstattungen: Google meldet sie auf dem Gerät nicht ausdrücklich (erstattete Käufe
+ * fehlen nur in der Abfrage, genau wie bei einem anderen Konto). Deshalb meldet dieses
+ * Plugin nie "widerrufen"; die App nimmt Pro auf Android nie weg (src/pro.js).
  */
 @CapacitorPlugin(name = "Kauf")
 public class KaufPlugin extends Plugin implements PurchasesUpdatedListener {
@@ -56,6 +63,13 @@ public class KaufPlugin extends Plugin implements PurchasesUpdatedListener {
     private boolean verbindet = false;
     // Laufender Kauf (höchstens einer).
     private PluginCall kaufAufruf;
+    // Kauf-Fenster von Google wurde geöffnet (für die Prüfung beim Zurückkehren).
+    private boolean kaufFensterOffen = false;
+    // Kommt nach dem Schließen des Kauf-Fensters keine Antwort von Google, wird der
+    // Kauf nach dieser Zeit über die Kaufabfrage abgeschlossen, damit der Dialog
+    // nie hängen bleibt.
+    private static final long NACHFRAGE_NACH_MS = 3000;
+    private final Handler haupt = new Handler(Looper.getMainLooper());
 
     interface Fehlerfall {
         void fehler(BillingResult ergebnis);
@@ -180,6 +194,8 @@ public class KaufPlugin extends Plugin implements PurchasesUpdatedListener {
             JSObject antwort = new JSObject();
             antwort.put("ersteInstallation", erste);
             antwort.put("kaufAktiv", aktiv == null ? JSObject.NULL : aktiv);
+            // Nur im Kauf-Test-Build true (beim Bauen gesetzt, nie im Code fest).
+            antwort.put("kaufTest", BuildConfig.KAUF_TEST);
             call.resolve(antwort);
         });
     }
@@ -280,8 +296,12 @@ public class KaufPlugin extends Plugin implements PurchasesUpdatedListener {
                     beendeKauf("gekauft");
                 } else if (code != BillingClient.BillingResponseCode.OK) {
                     beendeKauf("fehler");
+                } else {
+                    // OK: Ergebnis kommt über onPurchasesUpdated (Rückfall: handleOnResume).
+                    synchronized (KaufPlugin.this) {
+                        kaufFensterOffen = kaufAufruf != null;
+                    }
                 }
-                // OK: Ergebnis kommt über onPurchasesUpdated.
             });
         });
     }
@@ -291,11 +311,61 @@ public class KaufPlugin extends Plugin implements PurchasesUpdatedListener {
         synchronized (this) {
             call = kaufAufruf;
             kaufAufruf = null;
+            kaufFensterOffen = false;
         }
         if (call == null) return;
         JSObject antwort = new JSObject();
         antwort.put("ergebnis", ergebnis);
         call.resolve(antwort);
+    }
+
+    // Zurück in der App, nachdem Googles Kauf-Fenster offen war. Normalerweise ist der
+    // Kauf dann schon über onPurchasesUpdated abgeschlossen. Falls nicht, nach kurzer
+    // Wartezeit selbst nachfragen: gekauft / ausstehend / sonst Fehler. Kommt die
+    // Antwort von Google später doch noch, meldet onPurchasesUpdated sie als Ereignis.
+    @Override
+    protected void handleOnResume() {
+        super.handleOnResume();
+        synchronized (this) {
+            if (kaufAufruf == null || !kaufFensterOffen) return;
+        }
+        haupt.postDelayed(() -> {
+            synchronized (KaufPlugin.this) {
+                if (kaufAufruf == null || !kaufFensterOffen) return;
+            }
+            fragePro((gekauft, ausstehend) -> {
+                if (gekauft) beendeKauf("gekauft");
+                else if (ausstehend) beendeKauf("ausstehend");
+                else beendeKauf("fehler");
+            });
+        }, NACHFRAGE_NACH_MS);
+    }
+
+    private interface ProStand {
+        void stand(boolean gekauft, boolean ausstehend);
+    }
+
+    // Wie frageKaeufe, unterscheidet aber zusätzlich "ausstehend"; bei Fehler beides false.
+    private void fragePro(ProStand antwort) {
+        mitVerbindung(() -> {
+            QueryPurchasesParams params = QueryPurchasesParams.newBuilder().setProductType(BillingClient.ProductType.INAPP).build();
+            client.queryPurchasesAsync(params, (ergebnis, kaeufe) -> {
+                boolean gekauft = false;
+                boolean ausstehend = false;
+                if (ergebnis.getResponseCode() == BillingClient.BillingResponseCode.OK && kaeufe != null) {
+                    for (Purchase kauf : kaeufe) {
+                        if (!enthaeltPro(kauf)) continue;
+                        if (kauf.getPurchaseState() == Purchase.PurchaseState.PURCHASED) {
+                            gekauft = true;
+                            bestaetige(kauf);
+                        } else if (kauf.getPurchaseState() == Purchase.PurchaseState.PENDING) {
+                            ausstehend = true;
+                        }
+                    }
+                }
+                antwort.stand(gekauft, ausstehend);
+            });
+        }, ergebnis -> antwort.stand(false, false));
     }
 
     @Override

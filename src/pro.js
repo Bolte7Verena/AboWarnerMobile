@@ -10,13 +10,21 @@
  *              In Apples Testumgebung (TestFlight, App-Prüfung) liefert Apple immer
  *              "1.0" und ein Platzhalter-Datum, deshalb zählt der Beleg dort nicht.
  *     Android: erstes Installationsdatum der App auf diesem Gerät vor dem Stichtag.
+ *              Ausnahme Kauf-Test-Build (beim Bauen gesetzt, AWP_KAUF_TEST=ja, siehe
+ *              android/app/build.gradle): dort zählt das Installationsdatum nicht,
+ *              damit Kauf, Grenze und Wiederherstellen im internen Test prüfbar sind.
  *     Beide:   Markierung beim ersten Start von 2.1.0, wenn schon Daten einer
  *              älteren Version auf dem Gerät liegen.
  *   Einmal erkannt, bleibt "Bestand" dauerhaft.
  * - Unklar (offline, Store antwortet nicht, iOS 15 ohne Kaufbeleg): wie Pro.
- * - Ein Kauf wird nur entzogen, wenn der Store das wirklich meldet: Apple mit
- *   Widerrufsdatum; Google, wenn eine erfolgreiche Abfrage den Kauf zweimal
- *   hintereinander nicht mehr enthält (erstattete Käufe fallen dort heraus).
+ * - Ein Kauf wird nur entzogen, wenn der Store eine Erstattung ausdrücklich meldet:
+ *   Apple mit Widerrufsdatum. Google meldet Erstattungen auf dem Gerät nie
+ *   ausdrücklich (nur über einen eigenen Server, den es hier nicht gibt). Eine
+ *   leere Antwort kann auch ein anderes Google-Konto oder fehlende Verbindung
+ *   bedeuten, deshalb nimmt sie Pro auf Android nie weg.
+ * - Danke-Hinweis nur für Nutzer, die beim ersten Start von 2.1.0 schon Daten einer
+ *   älteren (bezahlten) Version hatten. Kaufbeleg/Installationsdatum allein zeigen
+ *   nicht sicher, dass vor der Umstellung gekauft wurde.
  * - Nie wird ein Eintrag gelöscht oder versteckt. Gesperrt ist nur das Anlegen.
  *
  * Alles bleibt auf dem Gerät: Der Zustand liegt in pro-status.json (Datenordner
@@ -33,7 +41,6 @@ export const STICHTAG_GRENZE_MS = Date.UTC(2027, 1, 1, 12, 0, 0);
 export const LETZTER_BEZAHLTER_IOS_BUILD = 5;
 export const PRO_DATEI = 'pro-status.json';
 export const PRO_SPEICHER_KEY = 'abo-warner:pro-status';
-const LEERE_ANTWORTEN_BIS_ENTZUG = 2;
 const STORE_ZEITLIMIT_MS = 15000;
 
 export function darfAnlegen(pro, anzahl) {
@@ -41,7 +48,7 @@ export function darfAnlegen(pro, anzahl) {
 }
 
 export function leererZustand(jetzt = new Date()) {
-    return { version: 1, bestand: false, grund: null, kauf: false, dankGezeigt: false, leereAntworten: 0, angelegtAm: jetzt.toISOString() };
+    return { version: 1, bestand: false, grund: null, kauf: false, dankGezeigt: false, angelegtAm: jetzt.toISOString() };
 }
 
 // Gespeicherter Text -> Zustand, oder null wenn unbrauchbar.
@@ -60,7 +67,6 @@ export function deuteZustand(text) {
         grund: typeof daten.grund === 'string' ? daten.grund : null,
         kauf: daten.kauf === true,
         dankGezeigt: daten.dankGezeigt === true,
-        leereAntworten: Number.isInteger(daten.leereAntworten) && daten.leereAntworten > 0 ? daten.leereAntworten : 0,
         angelegtAm: typeof daten.angelegtAm === 'string' ? daten.angelegtAm : ''
     };
 }
@@ -81,8 +87,8 @@ function buildNummer(wert) {
 // Antwort des nativen Plugins auswerten.
 //   iOS:     { kaufAktiv, widerrufen, belegStatus: 'ok'|'ungeprueft'|'fehler'|'nichtVerfuegbar',
 //              beleg: { umgebung, urspruenglicheVersion, urspruenglichesKaufdatum } }
-//   Android: { kaufAktiv: true|false|null, ersteInstallation }
-// Ergebnis: { bestandGrund, kauf: true|false|null, widerrufen, belegKlar }
+//   Android: { kaufAktiv: true|false|null, ersteInstallation, kaufTest }
+// Ergebnis: { bestandGrund, kauf: true|false|null, widerrufen, belegKlar, kaufTest }
 export function werteStoreAus(plattform, antwort = {}) {
     const kauf = antwort.kaufAktiv === true ? true : (antwort.kaufAktiv === false ? false : null);
     if (plattform === 'ios') {
@@ -96,35 +102,32 @@ export function werteStoreAus(plattform, antwort = {}) {
             const bezahlterBuild = Number.isFinite(build) && build <= LETZTER_BEZAHLTER_IOS_BUILD;
             if (vorStichtag || bezahlterBuild) bestandGrund = 'beleg';
         }
-        return { bestandGrund, kauf, widerrufen: antwort.widerrufen === true, belegKlar };
+        return { bestandGrund, kauf, widerrufen: antwort.widerrufen === true, belegKlar, kaufTest: false };
     }
     if (plattform === 'android') {
+        // Kauf-Test-Build: Installationsdatum zählt nicht (nur Daten einer älteren Version).
+        if (antwort.kaufTest === true) return { bestandGrund: null, kauf, widerrufen: false, belegKlar: true, kaufTest: true };
         const erste = Number(antwort.ersteInstallation);
         const belegKlar = Number.isFinite(erste) && erste > 0;
-        return { bestandGrund: belegKlar && erste < STICHTAG_GRENZE_MS ? 'installation' : null, kauf, widerrufen: false, belegKlar };
+        return { bestandGrund: belegKlar && erste < STICHTAG_GRENZE_MS ? 'installation' : null, kauf, widerrufen: false, belegKlar, kaufTest: false };
     }
-    return { bestandGrund: null, kauf: null, widerrufen: false, belegKlar: false };
+    return { bestandGrund: null, kauf: null, widerrufen: false, belegKlar: false, kaufTest: false };
 }
 
 // Auswertung in den gespeicherten Zustand übernehmen. Liefert { zustand, klar }.
-export function fuehreZusammen(zustand, auswertung, plattform) {
+// Ein gespeicherter Kauf geht nur durch einen ausdrücklich gemeldeten Widerruf
+// verloren (nur Apple meldet so etwas); "kein Kauf gefunden" ändert ihn nie.
+export function fuehreZusammen(zustand, auswertung) {
     const neu = { ...zustand };
+    delete neu.leereAntworten; // Zähler aus der ersten Fassung von 2.1.0, nicht mehr benutzt
     if (auswertung.bestandGrund && !neu.bestand) {
         neu.bestand = true;
         neu.grund = auswertung.bestandGrund;
     }
     if (auswertung.kauf === true) {
         neu.kauf = true;
-        neu.leereAntworten = 0;
-    } else if (auswertung.widerrufen) {
+    } else if (auswertung.widerrufen === true) {
         neu.kauf = false;
-        neu.leereAntworten = 0;
-    } else if (plattform === 'android' && auswertung.kauf === false && neu.kauf) {
-        neu.leereAntworten = (neu.leereAntworten || 0) + 1;
-        if (neu.leereAntworten >= LEERE_ANTWORTEN_BIS_ENTZUG) {
-            neu.kauf = false;
-            neu.leereAntworten = 0;
-        }
     }
     return { zustand: neu, klar: auswertung.belegKlar && auswertung.kauf !== null };
 }
@@ -157,12 +160,15 @@ export function erzeugeProVerwaltung({ plattform, dateien, lokal, store = null, 
     let zustand = leererZustand(jetzt());
     let klar = false;
     let geprueft = false;
+    let kaufTest = false;
     let laufendePruefung = Promise.resolve();
     const beobachter = new Set();
 
     function info() {
         const nativ = plattform === 'ios' || plattform === 'android';
-        return { ...berechnePro(plattform, zustand, klar), bestand: zustand.bestand, geprueft, dankFaellig: nativ && zustand.bestand && !zustand.dankGezeigt };
+        // Danke nur bei Daten einer älteren Version (siehe oben).
+        const dankFaellig = nativ && zustand.bestand && zustand.grund === 'daten' && !zustand.dankGezeigt;
+        return { ...berechnePro(plattform, zustand, klar), bestand: zustand.bestand, geprueft, dankFaellig, kaufTest };
     }
 
     function melde() {
@@ -208,9 +214,12 @@ export function erzeugeProVerwaltung({ plattform, dateien, lokal, store = null, 
 
     // nurKauf: Ereignis ohne Kaufbeleg (Kauf-Meldung, Wiederherstellen) – ändert "klar" nicht.
     async function uebernimm(auswertung, nurKauf = false) {
-        const ergebnis = fuehreZusammen(zustand, auswertung, plattform);
+        const ergebnis = fuehreZusammen(zustand, auswertung);
         zustand = ergebnis.zustand;
-        if (!nurKauf) klar = ergebnis.klar;
+        if (!nurKauf) {
+            klar = ergebnis.klar;
+            kaufTest = auswertung.kaufTest === true;
+        }
         await speichereZustand();
     }
 
@@ -297,17 +306,24 @@ export function erzeugeProVerwaltung({ plattform, dateien, lokal, store = null, 
                 return 'fehler';
             }
             if (ergebnis === 'gekauft') {
-                zustand = { ...zustand, kauf: true, leereAntworten: 0 };
+                zustand = { ...zustand, kauf: true };
                 await speichereZustand();
                 melde();
                 return 'gekauft';
             }
             return ['abgebrochen', 'ausstehend'].includes(ergebnis) ? ergebnis : 'fehler';
         },
-        // true, wenn danach Pro gilt (Kauf oder Bestand). Wirft, wenn der Store nicht erreichbar war.
+        // true, wenn danach Pro gilt (Kauf oder Bestand). Wirft, wenn der Store nicht
+        // erreichbar war; hat der Nutzer die Anmeldung beim Store abgebrochen, trägt
+        // der Fehler abgebrochen = true (dann keine Meldung zeigen).
         async wiederherstellen() {
             if (!store) throw new Error('Kein Store');
             const antwort = await store.wiederherstellen();
+            if (antwort?.abgebrochen === true) {
+                const abbruch = new Error('Abgebrochen');
+                abbruch.abgebrochen = true;
+                throw abbruch;
+            }
             await uebernimm({ bestandGrund: null, kauf: antwort?.kaufAktiv === true ? true : null, widerrufen: antwort?.widerrufen === true, belegKlar: false }, true);
             // Kaufbeleg und Installationsdatum gleich mit abgleichen (z.B. neues iPhone, beim Start offline).
             laufendePruefung = pruefeStore();

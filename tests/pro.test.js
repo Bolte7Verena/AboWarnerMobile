@@ -142,21 +142,21 @@ test('Rückerstattung Apple: nur ein gemeldeter Widerruf entzieht den Kauf', () 
     assert.equal(fuehreZusammen(gekauft, widerruf, 'ios').zustand.kauf, false);
 });
 
-test('Rückerstattung Google: erst nach zwei erfolgreichen Abfragen ohne Kauf entzogen', () => {
+test('Google: leere oder fehlende Antworten nehmen einen Kauf nie weg (F3)', () => {
     let z = { ...leererZustand(), kauf: true };
     const leer = werteStoreAus('android', { kaufAktiv: false, ersteInstallation: NACH_STICHTAG });
-    z = fuehreZusammen(z, leer, 'android').zustand;
-    assert.equal(z.kauf, true, 'eine leere Antwort reicht nicht');
-    // Kauf taucht wieder auf: Zähler zurück
-    z = fuehreZusammen(z, werteStoreAus('android', { kaufAktiv: true, ersteInstallation: NACH_STICHTAG }), 'android').zustand;
-    assert.equal(z.leereAntworten, 0);
-    z = fuehreZusammen(z, leer, 'android').zustand;
-    z = fuehreZusammen(z, leer, 'android').zustand;
-    assert.equal(z.kauf, false);
-    // Unbekannt (Store nicht erreichbar) zählt nie
+    for (let i = 0; i < 10; i++) z = fuehreZusammen(z, leer).zustand;
+    assert.equal(z.kauf, true, 'anderes Konto / erstattet: Google meldet es nicht ausdrücklich');
+    assert.equal('leereAntworten' in z, false, 'kein Zähler mehr');
+    // Unbekannt (Store nicht erreichbar) ebenso
     let y = { ...leererZustand(), kauf: true };
-    for (let i = 0; i < 5; i++) y = fuehreZusammen(y, werteStoreAus('android', { kaufAktiv: null, ersteInstallation: NACH_STICHTAG }), 'android').zustand;
+    for (let i = 0; i < 5; i++) y = fuehreZusammen(y, werteStoreAus('android', { kaufAktiv: null, ersteInstallation: NACH_STICHTAG })).zustand;
     assert.equal(y.kauf, true);
+    // Alter Zähler aus der ersten 2.1.0-Fassung wird ignoriert und entfernt
+    const alt = deuteZustand(JSON.stringify({ ...leererZustand(), kauf: true, leereAntworten: 1 }));
+    const danach = fuehreZusammen(alt, leer).zustand;
+    assert.equal(danach.kauf, true);
+    assert.equal('leereAntworten' in danach, false);
 });
 
 test('Bestand bleibt dauerhaft, egal was der Store später meldet', () => {
@@ -244,10 +244,10 @@ test('Neuer Nutzer Android nach dem Stichtag: kostenlos', async () => {
     assert.equal(v.info().grund, 'kostenlos');
 });
 
-test('Android: vor dem Stichtag installiert, ohne Daten -> Pro und Danke', async () => {
+test('Android: vor dem Stichtag installiert, ohne Daten -> Pro, aber kein Danke (K6)', async () => {
     const v = await starte('android', geraet(), fakeStore({ kaufAktiv: false, ersteInstallation: VOR_STICHTAG }));
     assert.equal(v.info().grund, 'bestand');
-    assert.equal(v.info().dankFaellig, true);
+    assert.equal(v.info().dankFaellig, false, 'Installationsdatum zeigt nicht sicher einen Kauf vor der Umstellung');
 });
 
 test('Apple-Prüfer / TestFlight (Sandbox): frische Installation ist kostenlos und sieht den Kauf', async () => {
@@ -390,7 +390,9 @@ test('Texte: alle Pro-Texte in allen 5 Sprachen, Preis nur als Platzhalter', () 
         assert.ok(texte['pro.kaufen'].includes('{preis}'), code);
         assert.ok(texte['pro.text'].includes('{grenze}'), code);
         assert.ok(texte['pro.statusKostenlos'].includes('{grenze}') && texte['pro.statusKostenlos'].includes('{anzahl}'), code);
-        assert.ok(new RegExp(`\\b${GRATIS_GRENZE}\\b`).test(texte['hilfe.inhalt'].split('<h3>').slice(-2)[0]), `${code}: Hilfe nennt die Grenze`);
+        const proHilfe = texte['hilfe.inhalt'].split('<h3>').slice(-2)[0];
+        assert.ok(proHilfe.includes('{grenze}'), `${code}: Hilfe nimmt die Grenze aus dem Code (K5)`);
+        assert.ok(!/\b3\b/.test(proHilfe), `${code}: keine feste 3 mehr in der Hilfe`);
         assert.ok(/App Store/.test(texte['datenschutz.inhalt']) && /Google Play/.test(texte['datenschutz.inhalt']), `${code}: Datenschutz nennt den Kauf`);
     }
 });
@@ -407,11 +409,12 @@ test('Kein fester Preis im App-Code', () => {
     }
 });
 
-test('Projektdateien: Version 2.1.0, versionCode 4, iOS-Build 6, Produkt-ID in beiden Plugins', () => {
+test('Projektdateien: Version 2.1.0, versionCode Store 5 / Kauf-Test 4, iOS-Build 6, Produkt-ID in beiden Plugins', () => {
     assert.equal(JSON.parse(fs.readFileSync('package.json', 'utf8')).version, '2.1.0');
     const gradle = fs.readFileSync('android/app/build.gradle', 'utf8');
-    assert.match(gradle, /versionCode 4\b/);
-    assert.match(gradle, /versionName "2\.1\.0"/);
+    assert.match(gradle, /def storeVersionCode = 5\b/);
+    assert.match(gradle, /versionCode kaufTest \? storeVersionCode - 1 : storeVersionCode/);
+    assert.match(gradle, /versionName kaufTest \? "2\.1\.0-kauftest" : "2\.1\.0"/);
     assert.match(gradle, /com\.android\.billingclient:billing:/);
     const pbx = fs.readFileSync('ios/App/App.xcodeproj/project.pbxproj', 'utf8');
     assert.equal((pbx.match(/MARKETING_VERSION = 2\.1\.0;/g) || []).length, 2);

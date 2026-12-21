@@ -12,15 +12,33 @@ if (hatSigningConfig) {
     keystoreProperties.load(new FileInputStream(keystorePropertiesFile))
 }
 
+// Kauf-Test-Build (ab 2.1.0): Nur wenn beim Bauen die Umgebungsvariable
+// AWP_KAUF_TEST=ja gesetzt ist, ignoriert die App das erste Installationsdatum
+// (sonst wäre bis zum Stichtag 31.01.2027 jede Android-Installation automatisch
+// Pro und der Kauf im internen Test nicht prüfbar). Im Code steht der Schalter
+// nie fest auf "an". Der Test-Build bekommt einen eigenen, KLEINEREN versionCode
+// und den Namen "2.1.0-kauftest"; der Store-Build (ohne Variable) liegt immer
+// darüber und ersetzt ihn. Anleitung: PRUEFBERICHT-2.1.0-FIX.md.
+def kaufTest = System.getenv("AWP_KAUF_TEST") == "ja"
+def storeVersionCode = 5
+if (kaufTest) {
+    logger.warn("ACHTUNG: KAUF-TEST-BUILD (AWP_KAUF_TEST=ja): Installationsdatum wird ignoriert. Nur für den internen Test, NIE für die Produktion.")
+}
+
 android {
     namespace = "com.abowarner.pro"
     compileSdk = rootProject.ext.compileSdkVersion
+    buildFeatures {
+        buildConfig true
+    }
     defaultConfig {
         applicationId "com.abowarner.pro"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 4
-        versionName "2.1.0"
+        // Store-Build 5, Kauf-Test-Build 4 (immer eins darunter).
+        versionCode kaufTest ? storeVersionCode - 1 : storeVersionCode
+        versionName kaufTest ? "2.1.0-kauftest" : "2.1.0"
+        buildConfigField "boolean", "KAUF_TEST", kaufTest ? "true" : "false"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.

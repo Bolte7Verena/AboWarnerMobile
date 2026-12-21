@@ -431,8 +431,10 @@ export default {
                 </ul>
 
                 <h3>Kostenlos oder Pro?</h3>
-                <p>Bis zu 3 Abos oder Verträge sind kostenlos, mit allen Funktionen. Für mehr gibt es Pro: ein einmaliger Kauf, kein Abo. „Unbegrenzt freischalten“ und „Käufe wiederherstellen“ findest du ganz unten unter „Daten sichern“.</p>
-                <p>Hattest du die App schon vor der Umstellung auf dieses Modell, hast du Pro automatisch. Auf einem neuen Handy oder nach dem Neuinstallieren tippst du auf „Käufe wiederherstellen“.</p>
+                <p>Bis zu {grenze} Abos oder Verträge sind kostenlos, mit allen Funktionen. Für mehr gibt es Pro: ein einmaliger Kauf, kein Abo. „Unbegrenzt freischalten“ und „Käufe wiederherstellen“ findest du ganz unten unter „Daten sichern“.</p>
+                <p>Hattest du die App schon vor der Umstellung auf dieses Modell, hast du Pro automatisch. Auf einem neuen iPhone oder nach dem Neuinstallieren tippst du auf „Käufe wiederherstellen“.</p>
+                <p>Android: Ziehst du mit der Google-Sicherung auf ein neues Handy um, ist Pro normalerweise wieder da. Ohne Google-Sicherung kann die App nicht erkennen, dass du sie schon vor der Umstellung hattest. Schreib dann bitte an kontakt@appvektor.com und gib die Bestellnummer aus der Kaufbestätigung von Google Play an (sie beginnt mit „GPA.“).</p>
+                <p>Hast du Pro in der App gekauft, tippst du auf jedem Gerät auf „Käufe wiederherstellen“. Melde dich dafür mit demselben Apple-Account bzw. Google-Konto an wie beim Kauf.</p>
 
                 <h3>Noch Fragen?</h3>
                 <p>Tippe ganz unten auf „Kontakt“ und schreib uns.</p>

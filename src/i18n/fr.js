@@ -434,8 +434,10 @@ export default {
                 </ul>
 
                 <h3>Gratuit ou Pro ?</h3>
-                <p>Jusqu’à 3 abonnements ou contrats sont gratuits, avec toutes les fonctions. Au-delà, il y a Pro : un achat unique, pas un abonnement. « Débloquer sans limite » et « Restaurer les achats » se trouvent tout en bas, sous « Sauvegarder vos données ».</p>
-                <p>Si vous aviez l’application avant le passage à ce modèle, vous avez Pro automatiquement. Sur un nouveau téléphone ou après une réinstallation, touchez « Restaurer les achats ».</p>
+                <p>Jusqu’à {grenze} abonnements ou contrats sont gratuits, avec toutes les fonctions. Au-delà, il y a Pro : un achat unique, pas un abonnement. « Débloquer sans limite » et « Restaurer les achats » se trouvent tout en bas, sous « Sauvegarder vos données ».</p>
+                <p>Si vous aviez l’application avant le passage à ce modèle, vous avez Pro automatiquement. Sur un nouvel iPhone ou après une réinstallation, touchez « Restaurer les achats ».</p>
+                <p>Android : si vous passez à un nouveau téléphone avec la sauvegarde Google, Pro revient normalement automatiquement. Sans sauvegarde Google, l’application ne peut pas savoir que vous l’aviez avant le passage au nouveau modèle. Dans ce cas, écrivez à kontakt@appvektor.com en indiquant le numéro de commande figurant dans la confirmation d’achat de Google Play (il commence par « GPA. »).</p>
+                <p>Si vous avez acheté Pro dans l’application, touchez « Restaurer les achats » sur n’importe quel appareil. Connectez-vous avec le même compte Apple ou Google que lors de l’achat.</p>
 
                 <h3>D’autres questions ?</h3>
                 <p>Touchez « Contact » tout en bas et écrivez-nous.</p>

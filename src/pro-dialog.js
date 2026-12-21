@@ -52,11 +52,13 @@ export function setzeAnzahlEintraege(anzahl) {
 }
 
 // Gemeinsam für Dialog und Statuszeile. Liefert { pro, meldung }.
+// Anmeldung beim Store abgebrochen: keine Meldung (wie beim abgebrochenen Kauf).
 async function stelleKaeufeWiederHer() {
     try {
         const pro = await verwaltung().wiederherstellen();
         return { pro, meldung: pro ? t('pro.wiederhergestellt') : tPlattform('pro.nichtGefunden') };
     } catch (error) {
+        if (error && error.abgebrochen === true) return { pro: false, meldung: '' };
         return { pro: false, meldung: tPlattform('pro.nichtErreichbar') };
     }
 }
@@ -105,15 +107,20 @@ export function zeigeProDialog() {
         function beenden(ergebnis) {
             if (beendet) return;
             beendet = true;
-            document.removeEventListener('keydown', escHandler);
+            window.removeEventListener('keydown', escHandler, true);
             overlay.remove();
             resolve(ergebnis);
         }
 
+        // Escape schließt nur diesen Dialog. Abgefangen auf window in der Capture-Phase,
+        // also bevor der Escape-Handler des Formulars (index.js, auf document) ihn sieht:
+        // Ein offenes Formular dahinter bleibt mit allen Eingaben stehen.
         function escHandler(e) {
-            if (e.key === 'Escape' && !beschaeftigt) beenden(false);
+            if (e.key !== 'Escape') return;
+            e.stopPropagation();
+            if (!beschaeftigt) beenden(false);
         }
-        document.addEventListener('keydown', escHandler);
+        window.addEventListener('keydown', escHandler, true);
         overlay.addEventListener('click', (e) => {
             if (e.target === overlay && !beschaeftigt) beenden(false);
         });
@@ -191,6 +198,19 @@ export async function zeigeDankFallsFaellig() {
     }
 }
 
+// Nur im Android-Kauf-Test-Build (AWP_KAUF_TEST=ja beim Bauen): deutlicher Hinweis
+// in der Fußzeile, damit dieser Build nie mit der Store-Version verwechselt wird.
+function zeigeKaufTestHinweis() {
+    if (!verwaltung().info().kaufTest || document.getElementById('kauf-test-hinweis')) return;
+    const footer = document.querySelector('.site-footer');
+    if (!footer) return;
+    const hinweis = document.createElement('p');
+    hinweis.id = 'kauf-test-hinweis';
+    hinweis.className = 'test-stand';
+    hinweis.textContent = 'KAUF-TEST-BUILD – nicht für den Store';
+    footer.appendChild(hinweis);
+}
+
 export function initPro() {
     document.getElementById('btn-pro-freischalten').addEventListener('click', () => zeigeProDialog());
     document.getElementById('btn-pro-wiederherstellen').addEventListener('click', async (e) => {
@@ -204,7 +224,9 @@ export function initPro() {
     });
     verwaltung().beobachte(() => {
         zeichneStatus();
+        zeigeKaufTestHinweis();
         zeigeDankFallsFaellig();
     });
     zeichneStatus();
+    zeigeKaufTestHinweis();
 }

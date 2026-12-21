@@ -433,8 +433,10 @@ export default {
                 </ul>
 
                 <h3>¿Gratis o Pro?</h3>
-                <p>Hasta 3 suscripciones o contratos son gratis, con todas las funciones. Para más, está Pro: un pago único, no una suscripción. «Desbloquear sin límite» y «Restaurar compras» están abajo del todo, en «Proteger tus datos».</p>
-                <p>Si ya tenías la app antes del cambio a este modelo, tienes Pro automáticamente. En un móvil nuevo o tras reinstalar la app, toca «Restaurar compras».</p>
+                <p>Hasta {grenze} suscripciones o contratos son gratis, con todas las funciones. Para más, está Pro: un pago único, no una suscripción. «Desbloquear sin límite» y «Restaurar compras» están abajo del todo, en «Proteger tus datos».</p>
+                <p>Si ya tenías la app antes del cambio a este modelo, tienes Pro automáticamente. En un iPhone nuevo o tras reinstalar la app, toca «Restaurar compras».</p>
+                <p>Android: Si pasas a un móvil nuevo con la copia de seguridad de Google, Pro suele volver automáticamente. Sin la copia de seguridad de Google, la app no puede saber que ya la tenías antes del cambio. En ese caso, escribe a kontakt@appvektor.com e indica el número de pedido de la confirmación de compra de Google Play (empieza por «GPA.»).</p>
+                <p>Si compraste Pro en la app, toca «Restaurar compras» en cualquier dispositivo. Inicia sesión con la misma cuenta de Apple o de Google que usaste para comprar.</p>
 
                 <h3>¿Tienes preguntas?</h3>
                 <p>Toca «Contacto» al final de la app y escríbenos.</p>

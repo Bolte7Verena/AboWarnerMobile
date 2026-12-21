@@ -22,6 +22,7 @@ import { formatiereDatumDE, formatiereZahlDE, parseBetrag, parseDatumISO } from 
 import { anzeigeRegion, geraeteRegion, geraeteSprachen } from './region.js';
 import { normalisiereWaehrung } from './waehrungen.js';
 import { WAEHRUNGSNAMEN } from './waehrungsnamen.js';
+import { GRATIS_GRENZE } from './pro.js';
 
 export const SPRACHEN = { de, en, es, fr, pt };
 export const SPRACH_EINSTELLUNG_KEY = 'abo-warner:sprache';
@@ -209,7 +210,8 @@ export function waehrungsName(code) {
 export function wendeAufDokumentAn(wurzel = document) {
     if (wurzel === document) document.documentElement.lang = aktiv;
     wurzel.querySelectorAll('[data-i18n]').forEach((el) => { el.textContent = t(el.dataset.i18n); });
-    wurzel.querySelectorAll('[data-i18n-html]').forEach((el) => { el.innerHTML = t(el.dataset.i18nHtml); });
+    // {grenze} (Hilfe "Kostenlos oder Pro?") kommt aus pro.js, nie fest im Text.
+    wurzel.querySelectorAll('[data-i18n-html]').forEach((el) => { el.innerHTML = t(el.dataset.i18nHtml, { grenze: GRATIS_GRENZE }); });
     wurzel.querySelectorAll('[data-i18n-placeholder]').forEach((el) => { el.setAttribute('placeholder', t(el.dataset.i18nPlaceholder, { betrag: formatiereZahlEingabe(29.99) })); });
     wurzel.querySelectorAll('[data-i18n-aria-label]').forEach((el) => { el.setAttribute('aria-label', t(el.dataset.i18nAriaLabel)); });
 }
