@@ -34,23 +34,50 @@ workflows:
       - name: Code-Signing einrichten (automatisch via App Store Connect API)
         script: xcode-project use-profiles
 
-      - name: Build-Nummer hochzählen
+      - name: Version und Build prüfen (fest 2.1.0 / Build 6, nicht hochzählen)
         script: |
-          cd ios/App
-          # Rückfallwert: Solange bei Apple noch kein Build liegt, liefert die
-          # Abfrage keine Zahl, dann beginnt der Zähler bei 1.
-          LATEST_BUILD_NUMBER=$(app-store-connect get-latest-build-number "$APP_STORE_APPLE_ID" || true)
-          if ! [[ "$LATEST_BUILD_NUMBER" =~ ^[0-9]+$ ]]; then
-            echo "Keine bisherige Build-Nummer gefunden, beginne bei 1"
-            LATEST_BUILD_NUMBER=0
+          # Ab 2.1.0 gilt die feste Buildnummer aus dem Projekt, kein "letzte + 1" mehr:
+          # src/pro.js wertet Apples ursprüngliche Buildnummer 1-5 als bezahlte Version.
+          # Fiele der Zähler auf 1 zurück, wäre jeder neue Nutzer für immer Pro.
+          # Stimmen Version oder Build nicht genau, bricht der Lauf hier ab, VOR dem
+          # Bauen; ohne gebautes Paket kann nichts zu Apple hochgeladen werden.
+          ERWARTET_VERSION="2.1.0"
+          ERWARTET_BUILD="6"
+          PBX=ios/App/App.xcodeproj/project.pbxproj
+          VERSIONEN=$(grep "MARKETING_VERSION = " "$PBX" | tr -dc '0-9.\n' | sort -u)
+          BUILDS=$(grep "CURRENT_PROJECT_VERSION = " "$PBX" | tr -dc '0-9\n' | sort -u)
+          echo "MARKETING_VERSION im Projekt: $VERSIONEN"
+          echo "CURRENT_PROJECT_VERSION im Projekt: $BUILDS"
+          if [ "$VERSIONEN" != "$ERWARTET_VERSION" ]; then
+            echo "Falsche Version ($VERSIONEN), erwartet $ERWARTET_VERSION. Abbruch." >&2
+            exit 1
           fi
-          agvtool new-version -all $(($LATEST_BUILD_NUMBER + 1))
+          if [ "$BUILDS" != "$ERWARTET_BUILD" ]; then
+            echo "Falsche Buildnummer ($BUILDS), erwartet $ERWARTET_BUILD. Abbruch." >&2
+            exit 1
+          fi
 
       - name: IPA bauen
         script: |
           xcode-project build-ipa \
             --project ios/App/App.xcodeproj \
-            --scheme App
+            --scheme App || exit 1
+          # Fertiges Paket gegenprüfen: Version 2.1.0, Build 6. Sonst Paket löschen
+          # (damit es sicher nicht hochgeladen wird) und abbrechen.
+          ERWARTET_VERSION="2.1.0"
+          ERWARTET_BUILD="6"
+          IPA=$(ls build/ios/ipa/*.ipa | head -1)
+          PRUEF=$(mktemp -d)
+          unzip -q "$IPA" 'Payload/*.app/Info.plist' -d "$PRUEF" || { rm -f build/ios/ipa/*.ipa; echo "Info.plist nicht lesbar. Abbruch." >&2; exit 1; }
+          PLIST=$(ls "$PRUEF"/Payload/*.app/Info.plist | head -1)
+          IPA_VERSION=$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$PLIST")
+          IPA_BUILD=$(/usr/libexec/PlistBuddy -c "Print :CFBundleVersion" "$PLIST")
+          echo "Im fertigen Paket: Version $IPA_VERSION, Build $IPA_BUILD"
+          if [ "$IPA_VERSION" != "$ERWARTET_VERSION" ] || [ "$IPA_BUILD" != "$ERWARTET_BUILD" ]; then
+            rm -f build/ios/ipa/*.ipa
+            echo "Paket hat Version $IPA_VERSION / Build $IPA_BUILD, erwartet $ERWARTET_VERSION / $ERWARTET_BUILD. Paket gelöscht, Abbruch." >&2
+            exit 1
+          fi
 
     artifacts:
       - build/ios/ipa/*.ipa
