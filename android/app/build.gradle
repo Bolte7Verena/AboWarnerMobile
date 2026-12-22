@@ -20,7 +20,7 @@ if (hatSigningConfig) {
 // und den Namen "2.1.0-kauftest"; der Store-Build (ohne Variable) liegt immer
 // darüber und ersetzt ihn. Anleitung: PRUEFBERICHT-2.1.0-FIX.md.
 def kaufTest = System.getenv("AWP_KAUF_TEST") == "ja"
-def storeVersionCode = 7
+def storeVersionCode = 8
 if (kaufTest) {
     logger.warn("ACHTUNG: KAUF-TEST-BUILD (AWP_KAUF_TEST=ja): Installationsdatum wird ignoriert. Nur für den internen Test, NIE für die Produktion.")
 }
