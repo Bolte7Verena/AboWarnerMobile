@@ -1,0 +1,769 @@
+{
+ "gelesen": "2026-12-22T21:12:00.423Z",
+ "version": {
+  "id": "141fe752-fc16-46e0-aef0-32407d87e021",
+  "platform": "IOS",
+  "versionString": "2.1.0",
+  "appStoreState": "PREPARE_FOR_SUBMISSION",
+  "appVersionState": "PREPARE_FOR_SUBMISSION",
+  "copyright": "© 2026 AppVektor",
+  "reviewType": "APP_STORE",
+  "releaseType": "MANUAL",
+  "earliestReleaseDate": null,
+  "usesIdfa": null,
+  "downloadable": true,
+  "createdDate": "2026-12-04T23:56:37-08:00"
+ },
+ "sprachen": {
+  "en-US": {
+   "lokId": "78edf32e-ce0e-4022-aec1-9763338c3595",
+   "saetze": {
+    "APP_IPHONE_67": {
+     "id": "16154df4-0353-4aef-a1a5-7699b62e6a27",
+     "bilder": [
+      {
+       "id": "23000019-6c7f-8bdc-800d-7636396094ed",
+       "name": "01_uebersicht.png",
+       "md5": "bacc5a72e51c3d4eebee9a6d026f0a1e",
+       "groesse": 927283,
+       "w": 1320,
+       "h": 2868,
+       "zustand": "COMPLETE"
+      },
+      {
+       "id": "6d000019-6c7f-8bdc-800b-b1bbd68e8125",
+       "name": "02_abo-liste.png",
+       "md5": "3d1a54150a4de2a5fe33cbdbdd791fb4",
+       "groesse": 646675,
+       "w": 1320,
+       "h": 2868,
+       "zustand": "COMPLETE"
+      },
+      {
+       "id": "71400019-6c7f-8bdc-800b-c3efa5873b70",
+       "name": "03_kategoriefilter.png",
+       "md5": "215a3817e3a3477f237640510176f7c6",
+       "groesse": 814427,
+       "w": 1320,
+       "h": 2868,
+       "zustand": "COMPLETE"
+      },
+      {
+       "id": "0c800019-6c7f-8bdc-802c-86cf435a5a60",
+       "name": "04_abo-anlegen.png",
+       "md5": "0f51a76eea29a55d53e06800dbb6e267",
+       "groesse": 494746,
+       "w": 1320,
+       "h": 2868,
+       "zustand": "COMPLETE"
+      },
+      {
+       "id": "fb000019-6c7f-8bdc-803f-ebbefc5e0a2f",
+       "name": "05_erinnerung.png",
+       "md5": "7bf15af8d35b004118cd409536d742ea",
+       "groesse": 693766,
+       "w": 1320,
+       "h": 2868,
+       "zustand": "COMPLETE"
+      },
+      {
+       "id": "57800019-6c7f-8bdc-8032-09c023794b73",
+       "name": "06_kuendigungsschreiben-1.png",
+       "md5": "ef09f779c578e90e0dfcf12f8f915c90",
+       "groesse": 679305,
+       "w": 1320,
+       "h": 2868,
+       "zustand": "COMPLETE"
+      },
+      {
+       "id": "e3800019-6c7f-8bdc-802f-651e61f3b793",
+       "name": "07_kuendigungsschreiben-2.png",
+       "md5": "f2ba27fb510ee581f7f5cdb87abb916b",
+       "groesse": 660159,
+       "w": 1320,
+       "h": 2868,
+       "zustand": "COMPLETE"
+      },
+      {
+       "id": "55000019-6c7f-8bdc-8004-1dd843c439a6",
+       "name": "08_foto-einlesen.png",
+       "md5": "53e8616dc79f561d6c3d1403f8d1dd9d",
+       "groesse": 585598,
+       "w": 1320,
+       "h": 2868,
+       "zustand": "COMPLETE"
+      }
+     ]
+    },
+    "APP_IPAD_PRO_3GEN_129": {
+     "id": "ab8d2d7d-c858-4b34-ba8b-e8b966b911c2",
+     "bilder": [
+      {
+       "id": "da400019-6c7f-8bdc-8000-0981c22eb85e",
+       "name": "01_uebersicht.png",
+       "md5": "7c77a769a657223fdab2d1d8e41d2b25",
+       "groesse": 1122254,
+       "w": 2064,
+       "h": 2752,
+       "zustand": "COMPLETE"
+      },
+      {
+       "id": "13800019-6c7f-8bdc-8001-57abd027fdc7",
+       "name": "02_abo-liste.png",
+       "md5": "6031f269f5c0182f160ed6a7f39127bf",
+       "groesse": 924254,
+       "w": 2064,
+       "h": 2752,
+       "zustand": "COMPLETE"
+      },
+      {
+       "id": "70c00019-6c7f-8bdc-8005-daffa807e131",
+       "name": "03_kategoriefilter.png",
+       "md5": "6fdefd374514f937b9ab2deef9689e09",
+       "groesse": 1047097,
+       "w": 2064,
+       "h": 2752,
+       "zustand": "COMPLETE"
+      },
+      {
+       "id": "07400019-6c7f-8bdc-802f-471bf4c1006d",
+       "name": "04_abo-anlegen.png",
+       "md5": "811014b7ab68696e0b499ea3c448fc01",
+       "groesse": 790630,
+       "w": 2064,
+       "h": 2752,
+       "zustand": "COMPLETE"
+      },
+      {
+       "id": "c0800019-6c7f-8bdc-8007-7517197674c2",
+       "name": "05_erinnerung.png",
+       "md5": "3bf7ed65fc8e7ddd270118ce1bdc973e",
+       "groesse": 1124822,
+       "w": 2064,
+       "h": 2752,
+       "zustand": "COMPLETE"
+      },
+      {
+       "id": "7ac00019-6c7f-8bdc-800a-00989c7d71a7",
+       "name": "06_kuendigungsschreiben.png",
+       "md5": "7fd37b151f8850cfe899a5989906274b",
+       "groesse": 982183,
+       "w": 2064,
+       "h": 2752,
+       "zustand": "COMPLETE"
+      },
+      {
+       "id": "1d400019-6c7f-8bdc-8019-88e2be127185",
+       "name": "07_foto-einlesen.png",
+       "md5": "8915f9d7dc0af7bb5cc19593f6336b31",
+       "groesse": 936440,
+       "w": 2064,
+       "h": 2752,
+       "zustand": "COMPLETE"
+      }
+     ]
+    }
+   }
+  },
+  "de-DE": {
+   "lokId": "dcc15e8d-e5f9-4906-99b2-f19785ef6fea",
+   "saetze": {
+    "APP_IPAD_PRO_3GEN_129": {
+     "id": "e92e7953-c48d-4e82-b2f6-e6b6daeead1a",
+     "bilder": [
+      {
+       "id": "e5400019-6c7f-8bdc-8008-f223684afa24",
+       "name": "01_uebersicht.png",
+       "md5": "00a3a01c7d3f70f8f95044e9e37ca965",
+       "groesse": 1092807,
+       "w": 2064,
+       "h": 2752,
+       "zustand": "COMPLETE"
+      },
+      {
+       "id": "22c00019-6c7f-8bdc-8023-7ae4121ccdc1",
+       "name": "02_abo-liste.png",
+       "md5": "fca64476cb793d511972e4c55ecdef5f",
+       "groesse": 944800,
+       "w": 2064,
+       "h": 2752,
+       "zustand": "COMPLETE"
+      },
+      {
+       "id": "15400019-6c7f-8bdc-8016-85bd2b6d55fb",
+       "name": "03_kategoriefilter.png",
+       "md5": "59c494d83e0ae3a23711d089bbbf9c13",
+       "groesse": 1011047,
+       "w": 2064,
+       "h": 2752,
+       "zustand": "COMPLETE"
+      },
+      {
+       "id": "7bc00019-6c7f-8bdc-8033-a3c78d84d8dc",
+       "name": "04_abo-anlegen.png",
+       "md5": "b4df48edc9da89e0e0f4ddb5bc6cd978",
+       "groesse": 812843,
+       "w": 2064,
+       "h": 2752,
+       "zustand": "COMPLETE"
+      },
+      {
+       "id": "05400019-6c7f-8bdc-800b-2ce92d6f3d8b",
+       "name": "05_erinnerung.png",
+       "md5": "3ce2d1767340404dfcd680084826c879",
+       "groesse": 1090380,
+       "w": 2064,
+       "h": 2752,
+       "zustand": "COMPLETE"
+      },
+      {
+       "id": "cdc00019-6c7f-8bdc-800d-5e7a837e4912",
+       "name": "06_kuendigungsschreiben.png",
+       "md5": "20a34ba9b30e2d7d2eee458c2ad16186",
+       "groesse": 988929,
+       "w": 2064,
+       "h": 2752,
+       "zustand": "COMPLETE"
+      },
+      {
+       "id": "5c400019-6c7f-8bdc-8020-1f37a24f1f0c",
+       "name": "07_foto-einlesen.png",
+       "md5": "2dd677d0962f3bc7fdd763b989ee96b1",
+       "groesse": 948248,
+       "w": 2064,
+       "h": 2752,
+       "zustand": "COMPLETE"
+      }
+     ]
+    },
+    "APP_IPHONE_67": {
+     "id": "3b99dda3-bced-497b-8753-e0afbf4b7d22",
+     "bilder": [
+      {
+       "id": "74000019-6c7f-8bdc-8001-51365378b4ea",
+       "name": "01_uebersicht.png",
+       "md5": "d48236173a86cc2946d42a7e06948755",
+       "groesse": 886479,
+       "w": 1320,
+       "h": 2868,
+       "zustand": "COMPLETE"
+      },
+      {
+       "id": "80400019-6c7f-8bdc-803b-fdb21a228366",
+       "name": "02_abo-liste.png",
+       "md5": "e8c06ba1cef98fc5ffbe0ec7a70310a3",
+       "groesse": 669496,
+       "w": 1320,
+       "h": 2868,
+       "zustand": "COMPLETE"
+      },
+      {
+       "id": "7b000019-6c7f-8bdc-8017-39fd06388d12",
+       "name": "03_kategoriefilter.png",
+       "md5": "6610c147b45a824d16a864b5e7157876",
+       "groesse": 797936,
+       "w": 1320,
+       "h": 2868,
+       "zustand": "COMPLETE"
+      },
+      {
+       "id": "90000019-6c7f-8bdc-800c-24bcbe0e1857",
+       "name": "04_abo-anlegen.png",
+       "md5": "281dd91c8530e71b97f8f77fe72f19c5",
+       "groesse": 510009,
+       "w": 1320,
+       "h": 2868,
+       "zustand": "COMPLETE"
+      },
+      {
+       "id": "a9800019-6c7f-8bdc-8023-7827c46e933d",
+       "name": "05_erinnerung.png",
+       "md5": "171851fd91def2a7393a314d23ad5f47",
+       "groesse": 699565,
+       "w": 1320,
+       "h": 2868,
+       "zustand": "COMPLETE"
+      },
+      {
+       "id": "eac00019-6c7f-8bdc-800b-a3fe76b5583b",
+       "name": "06_kuendigungsschreiben-1.png",
+       "md5": "607b17c48974bf5baca2cbf0596f25fb",
+       "groesse": 658460,
+       "w": 1320,
+       "h": 2868,
+       "zustand": "COMPLETE"
+      },
+      {
+       "id": "1cc00019-6c7f-8bdc-8035-7336195c8631",
+       "name": "07_kuendigungsschreiben-2.png",
+       "md5": "3c01855910cda3a1a94aef19007355f7",
+       "groesse": 638996,
+       "w": 1320,
+       "h": 2868,
+       "zustand": "COMPLETE"
+      },
+      {
+       "id": "e4000019-6c7f-8bdc-8022-ae3474935b52",
+       "name": "08_foto-einlesen.png",
+       "md5": "5471ad888989b13fab5c046197edadc5",
+       "groesse": 583964,
+       "w": 1320,
+       "h": 2868,
+       "zustand": "COMPLETE"
+      }
+     ]
+    }
+   }
+  },
+  "pt-BR": {
+   "lokId": "c1c19e31-4f4f-44b4-ab09-389d08163698",
+   "saetze": {
+    "APP_IPAD_PRO_3GEN_129": {
+     "id": "dbda5aac-39b2-46d2-95ef-215c8e885082",
+     "bilder": [
+      {
+       "id": "3b800019-6c7f-8bdc-8038-bc1bd56127c4",
+       "name": "01_uebersicht.png",
+       "md5": "72b49d6a73ce25bb164e018a46d9492a",
+       "groesse": 1157855,
+       "w": 2064,
+       "h": 2752,
+       "zustand": "COMPLETE"
+      },
+      {
+       "id": "77400019-6c7f-8bdc-803c-4819c35d8e73",
+       "name": "02_abo-liste.png",
+       "md5": "87585ac6b9e675f3c45ee31309112759",
+       "groesse": 967939,
+       "w": 2064,
+       "h": 2752,
+       "zustand": "COMPLETE"
+      },
+      {
+       "id": "72800019-6c7f-8bdc-8034-5fd66ebcc43b",
+       "name": "03_kategoriefilter.png",
+       "md5": "6fc5842fe4f9af0f7d98b2df93b6b257",
+       "groesse": 1073346,
+       "w": 2064,
+       "h": 2752,
+       "zustand": "COMPLETE"
+      },
+      {
+       "id": "2ac00019-6c7f-8bdc-8028-43b684731b58",
+       "name": "04_abo-anlegen.png",
+       "md5": "9a5b1331fb477c4e3b25afeb3ffb286f",
+       "groesse": 827635,
+       "w": 2064,
+       "h": 2752,
+       "zustand": "COMPLETE"
+      },
+      {
+       "id": "3d000019-6c7f-8bdc-8017-5cb50865d28e",
+       "name": "05_erinnerung.png",
+       "md5": "8a6708e421b5dc04c1c5e170b19b0258",
+       "groesse": 1143430,
+       "w": 2064,
+       "h": 2752,
+       "zustand": "COMPLETE"
+      },
+      {
+       "id": "ea000019-6c7f-8bdc-8012-b0aa4be7ec50",
+       "name": "06_kuendigungsschreiben.png",
+       "md5": "d526cd39800f20072dbf6222a162cff0",
+       "groesse": 1059228,
+       "w": 2064,
+       "h": 2752,
+       "zustand": "COMPLETE"
+      },
+      {
+       "id": "32800019-6c7f-8bdc-800d-c98917750eaf",
+       "name": "07_foto-einlesen.png",
+       "md5": "6acf00173413dde5f7549c7566b17902",
+       "groesse": 985231,
+       "w": 2064,
+       "h": 2752,
+       "zustand": "COMPLETE"
+      }
+     ]
+    },
+    "APP_IPHONE_67": {
+     "id": "8a71d279-c7b9-427d-ba91-73b07e14882d",
+     "bilder": [
+      {
+       "id": "5ec00019-6c7f-8bdc-8005-8b4f5c4c3dee",
+       "name": "01_uebersicht.png",
+       "md5": "2d3f51034100901803160d20ca86babe",
+       "groesse": 956378,
+       "w": 1320,
+       "h": 2868,
+       "zustand": "COMPLETE"
+      },
+      {
+       "id": "40000019-6c7f-8bdc-8015-cf67768344a2",
+       "name": "02_abo-liste.png",
+       "md5": "8cecf07e8517d5881948e78b4d7e9d77",
+       "groesse": 661128,
+       "w": 1320,
+       "h": 2868,
+       "zustand": "COMPLETE"
+      },
+      {
+       "id": "47400019-6c7f-8bdc-801a-db2f8d3cb9e1",
+       "name": "03_kategoriefilter.png",
+       "md5": "58b6414a2b9583eb316cd9070495a67b",
+       "groesse": 797250,
+       "w": 1320,
+       "h": 2868,
+       "zustand": "COMPLETE"
+      },
+      {
+       "id": "c0000019-6c7f-8bdc-8024-85b4ebc306da",
+       "name": "04_abo-anlegen.png",
+       "md5": "6825c1cc13a30770e4284575ffd624fb",
+       "groesse": 489403,
+       "w": 1320,
+       "h": 2868,
+       "zustand": "COMPLETE"
+      },
+      {
+       "id": "91c00019-6c7f-8bdc-8005-13caff67b311",
+       "name": "05_erinnerung.png",
+       "md5": "4051b290d22c8340ea62d545ce8216b5",
+       "groesse": 697016,
+       "w": 1320,
+       "h": 2868,
+       "zustand": "COMPLETE"
+      },
+      {
+       "id": "3d400019-6c7f-8bdc-801e-f2556cbfb021",
+       "name": "06_kuendigungsschreiben-1.png",
+       "md5": "1dd39f4f0f221fa5fd0ed531a705a765",
+       "groesse": 706901,
+       "w": 1320,
+       "h": 2868,
+       "zustand": "COMPLETE"
+      },
+      {
+       "id": "36000019-6c7f-8bdc-8001-10ca18beb703",
+       "name": "07_kuendigungsschreiben-2.png",
+       "md5": "2369b298cb0f1388e18f3a5a8caf1feb",
+       "groesse": 700969,
+       "w": 1320,
+       "h": 2868,
+       "zustand": "COMPLETE"
+      },
+      {
+       "id": "4d400019-6c7f-8bdc-8031-292fa02f458b",
+       "name": "08_foto-einlesen.png",
+       "md5": "aa90e03ad46efcd7e89866a1262ce4e0",
+       "groesse": 621562,
+       "w": 1320,
+       "h": 2868,
+       "zustand": "COMPLETE"
+      }
+     ]
+    }
+   }
+  },
+  "fr-FR": {
+   "lokId": "53c4bd1d-342f-4ea2-a672-50573c6346ce",
+   "saetze": {
+    "APP_IPHONE_67": {
+     "id": "2366d735-9076-43c7-b037-720523a63395",
+     "bilder": [
+      {
+       "id": "37800019-6c7f-8bdc-8019-de5649fbc44b",
+       "name": "01_uebersicht.png",
+       "md5": "6452e658be87cd67f4ecc888cd3e5247",
+       "groesse": 940090,
+       "w": 1320,
+       "h": 2868,
+       "zustand": "COMPLETE"
+      },
+      {
+       "id": "b9c00019-6c7f-8bdc-800c-f30e4e48113f",
+       "name": "02_abo-liste.png",
+       "md5": "8c2418dc131944c7950590a9d8923f22",
+       "groesse": 668492,
+       "w": 1320,
+       "h": 2868,
+       "zustand": "COMPLETE"
+      },
+      {
+       "id": "0cc00019-6c7f-8bdc-8021-06dab77bd0c9",
+       "name": "03_kategoriefilter.png",
+       "md5": "854d5022b64d000405ccb81b3f4a468a",
+       "groesse": 790476,
+       "w": 1320,
+       "h": 2868,
+       "zustand": "COMPLETE"
+      },
+      {
+       "id": "5ec00019-6c7f-8bdc-8013-586757543e24",
+       "name": "04_abo-anlegen.png",
+       "md5": "fb8d6c4e9ed0a2f6881c89117c9c5980",
+       "groesse": 503687,
+       "w": 1320,
+       "h": 2868,
+       "zustand": "COMPLETE"
+      },
+      {
+       "id": "cbc00019-6c7f-8bdc-8011-438581c5eabd",
+       "name": "05_erinnerung.png",
+       "md5": "0624f248618f453a475e516d3f81990f",
+       "groesse": 704542,
+       "w": 1320,
+       "h": 2868,
+       "zustand": "COMPLETE"
+      },
+      {
+       "id": "0b400019-6c7f-8bdc-800f-ba705ce1f116",
+       "name": "06_kuendigungsschreiben-1.png",
+       "md5": "78419f6d97d66d4b1da0726cbae725a2",
+       "groesse": 720764,
+       "w": 1320,
+       "h": 2868,
+       "zustand": "COMPLETE"
+      },
+      {
+       "id": "d7000019-6c7f-8bdc-801e-a0cc4ee2dc0c",
+       "name": "07_kuendigungsschreiben-2.png",
+       "md5": "e7d04a0d0644462d02c796c7ff5a1224",
+       "groesse": 721763,
+       "w": 1320,
+       "h": 2868,
+       "zustand": "COMPLETE"
+      },
+      {
+       "id": "5e800019-6c7f-8bdc-802b-e1404805a19d",
+       "name": "08_foto-einlesen.png",
+       "md5": "da5e57aa49e565fc39762b889997bda9",
+       "groesse": 625764,
+       "w": 1320,
+       "h": 2868,
+       "zustand": "COMPLETE"
+      }
+     ]
+    },
+    "APP_IPAD_PRO_3GEN_129": {
+     "id": "549bf842-309b-4f52-a13e-5195af904b4f",
+     "bilder": [
+      {
+       "id": "e1400019-6c7f-8bdc-800c-863afc0388f2",
+       "name": "01_uebersicht.png",
+       "md5": "4270602c807a353d157562f3c1d4476b",
+       "groesse": 1140118,
+       "w": 2064,
+       "h": 2752,
+       "zustand": "COMPLETE"
+      },
+      {
+       "id": "21000019-6c7f-8bdc-800e-74de80043d6d",
+       "name": "02_abo-liste.png",
+       "md5": "a766bbc2ea262002d42300cf537c8965",
+       "groesse": 940004,
+       "w": 2064,
+       "h": 2752,
+       "zustand": "COMPLETE"
+      },
+      {
+       "id": "2ac00019-6c7f-8bdc-802c-77fca4f23d8b",
+       "name": "03_kategoriefilter.png",
+       "md5": "49694dbe7b95aaf6f944f2138bc668ba",
+       "groesse": 1073070,
+       "w": 2064,
+       "h": 2752,
+       "zustand": "COMPLETE"
+      },
+      {
+       "id": "38000019-6c7f-8bdc-8001-87308f0e2a5d",
+       "name": "04_abo-anlegen.png",
+       "md5": "2af506cbf96d0c18c339afffb781ac8b",
+       "groesse": 801825,
+       "w": 2064,
+       "h": 2752,
+       "zustand": "COMPLETE"
+      },
+      {
+       "id": "b9c00019-6c7f-8bdc-8013-4eaeb2bfb21c",
+       "name": "05_erinnerung.png",
+       "md5": "a3219c47ef20ec5f7bbcf25bf2334f2a",
+       "groesse": 1087836,
+       "w": 2064,
+       "h": 2752,
+       "zustand": "COMPLETE"
+      },
+      {
+       "id": "00800019-6c7f-8bdc-8016-f6a479032ee8",
+       "name": "06_kuendigungsschreiben.png",
+       "md5": "80a9580e621348afda3364437bcef41c",
+       "groesse": 1030777,
+       "w": 2064,
+       "h": 2752,
+       "zustand": "COMPLETE"
+      },
+      {
+       "id": "b5400019-6c7f-8bdc-8005-96f1c588163c",
+       "name": "07_foto-einlesen.png",
+       "md5": "7f8f564033730ab3f35108a349918ab9",
+       "groesse": 950365,
+       "w": 2064,
+       "h": 2752,
+       "zustand": "COMPLETE"
+      }
+     ]
+    }
+   }
+  },
+  "es-ES": {
+   "lokId": "f0a9a83e-1744-4659-a865-24d4bb60fad2",
+   "saetze": {
+    "APP_IPHONE_67": {
+     "id": "5045d0ac-d3fa-4d7f-b7ae-17cd1f94a475",
+     "bilder": [
+      {
+       "id": "65800019-6c7f-8bdc-8022-b262fa77add1",
+       "name": "01_uebersicht.png",
+       "md5": "d31c7c671c82392369f48786b96881ff",
+       "groesse": 935784,
+       "w": 1320,
+       "h": 2868,
+       "zustand": "COMPLETE"
+      },
+      {
+       "id": "b2400019-6c7f-8bdc-8009-a41e89c2d5a1",
+       "name": "02_abo-liste.png",
+       "md5": "521cdf16ad55106d38fe8497387c67f9",
+       "groesse": 662921,
+       "w": 1320,
+       "h": 2868,
+       "zustand": "COMPLETE"
+      },
+      {
+       "id": "46800019-6c7f-8bdc-803a-f3090ccbc1ea",
+       "name": "03_kategoriefilter.png",
+       "md5": "9b9b8b11b93c4d871a6a8914adfb7bbd",
+       "groesse": 788931,
+       "w": 1320,
+       "h": 2868,
+       "zustand": "COMPLETE"
+      },
+      {
+       "id": "c2c00019-6c7f-8bdc-8003-fbb49fedaa7d",
+       "name": "04_abo-anlegen.png",
+       "md5": "4f8d0f0a4708f23424c00bb12cbd2190",
+       "groesse": 518469,
+       "w": 1320,
+       "h": 2868,
+       "zustand": "COMPLETE"
+      },
+      {
+       "id": "de400019-6c7f-8bdc-8007-a6a3d5d35d1e",
+       "name": "05_erinnerung.png",
+       "md5": "4beb69c0d0dd3c03474d5445dde150d2",
+       "groesse": 697958,
+       "w": 1320,
+       "h": 2868,
+       "zustand": "COMPLETE"
+      },
+      {
+       "id": "a3000019-6c7f-8bdc-8031-67de5c9abd85",
+       "name": "06_kuendigungsschreiben-1.png",
+       "md5": "7d824f5636524a82856561e5a71f1774",
+       "groesse": 684699,
+       "w": 1320,
+       "h": 2868,
+       "zustand": "COMPLETE"
+      },
+      {
+       "id": "00000019-6c7f-8bdc-802d-b42662a0d7b3",
+       "name": "07_kuendigungsschreiben-2.png",
+       "md5": "6c97dabb508bef1cadb61d499464cfee",
+       "groesse": 678256,
+       "w": 1320,
+       "h": 2868,
+       "zustand": "COMPLETE"
+      },
+      {
+       "id": "5e800019-6c7f-8bdc-801b-3513426d05c1",
+       "name": "08_foto-einlesen.png",
+       "md5": "89d89c739c771b717425a411822f2659",
+       "groesse": 608616,
+       "w": 1320,
+       "h": 2868,
+       "zustand": "COMPLETE"
+      }
+     ]
+    },
+    "APP_IPAD_PRO_3GEN_129": {
+     "id": "0a64d005-4d7c-4faf-94f1-58ccd73e4f74",
+     "bilder": [
+      {
+       "id": "05000019-6c7f-8bdc-8004-b33856276268",
+       "name": "01_uebersicht.png",
+       "md5": "7984a71f4aedfc779361c232d70868aa",
+       "groesse": 1134166,
+       "w": 2064,
+       "h": 2752,
+       "zustand": "COMPLETE"
+      },
+      {
+       "id": "cf400019-6c7f-8bdc-8012-6ebf2b29935e",
+       "name": "02_abo-liste.png",
+       "md5": "79dd3380010e962e6fd118a86e8549ac",
+       "groesse": 955336,
+       "w": 2064,
+       "h": 2752,
+       "zustand": "COMPLETE"
+      },
+      {
+       "id": "2dc00019-6c7f-8bdc-8038-02288dfc22c7",
+       "name": "03_kategoriefilter.png",
+       "md5": "37f7431dfa702874b60d485046fc949a",
+       "groesse": 1063227,
+       "w": 2064,
+       "h": 2752,
+       "zustand": "COMPLETE"
+      },
+      {
+       "id": "e4c00019-6c7f-8bdc-8039-1f4c6fd8b3ee",
+       "name": "04_abo-anlegen.png",
+       "md5": "36a4ddd4686b57185dfddae12e0abbb8",
+       "groesse": 817106,
+       "w": 2064,
+       "h": 2752,
+       "zustand": "COMPLETE"
+      },
+      {
+       "id": "61800019-6c7f-8bdc-800d-b4a43b3a822d",
+       "name": "05_erinnerung.png",
+       "md5": "fd9214896c5849d0b272f0bd2a3c1a8e",
+       "groesse": 1123310,
+       "w": 2064,
+       "h": 2752,
+       "zustand": "COMPLETE"
+      },
+      {
+       "id": "22000019-6c7f-8bdc-8018-fa25ddc773f8",
+       "name": "06_kuendigungsschreiben.png",
+       "md5": "f26205f21aa250639eb5917f61437549",
+       "groesse": 1030348,
+       "w": 2064,
+       "h": 2752,
+       "zustand": "COMPLETE"
+      },
+      {
+       "id": "9c000019-6c7f-8bdc-803c-fc045a501892",
+       "name": "07_foto-einlesen.png",
+       "md5": "a511adc024f3761e02289cd20f7df6f2",
+       "groesse": 961461,
+       "w": 2064,
+       "h": 2752,
+       "zustand": "COMPLETE"
+      }
+     ]
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,769 @@
+{
+ "gelesen": "2026-12-22T20:59:17.459Z",
+ "version": {
+  "id": "141fe752-fc16-46e0-aef0-32407d87e021",
+  "platform": "IOS",
+  "versionString": "2.1.0",
+  "appStoreState": "PREPARE_FOR_SUBMISSION",
+  "appVersionState": "PREPARE_FOR_SUBMISSION",
+  "copyright": "© 2026 AppVektor",
+  "reviewType": "APP_STORE",
+  "releaseType": "MANUAL",
+  "earliestReleaseDate": null,
+  "usesIdfa": null,
+  "downloadable": true,
+  "createdDate": "2026-12-04T23:56:37-08:00"
+ },
+ "sprachen": {
+  "en-US": {
+   "lokId": "78edf32e-ce0e-4022-aec1-9763338c3595",
+   "saetze": {
+    "APP_IPHONE_67": {
+     "id": "16154df4-0353-4aef-a1a5-7699b62e6a27",
+     "bilder": [
+      {
+       "id": "81eb97f6-5a6d-4e36-9ce5-3e89b26d6683",
+       "name": "01_uebersicht_iphone-6.9.png",
+       "md5": "bb0f6030bd51e15f7e74a7af15d220e8",
+       "groesse": 927877,
+       "w": 1320,
+       "h": 2868,
+       "zustand": "COMPLETE"
+      },
+      {
+       "id": "ed8395f7-b335-46cf-872b-aaefbdcf3922",
+       "name": "02_abo-liste_iphone-6.9.png",
+       "md5": "d19c09257aa36c2b82aa9a4bf1cf4eaa",
+       "groesse": 644177,
+       "w": 1320,
+       "h": 2868,
+       "zustand": "COMPLETE"
+      },
+      {
+       "id": "3931a0fd-04d4-4de8-b785-802e5df1b719",
+       "name": "03_kategoriefilter_iphone-6.9.png",
+       "md5": "4870cd71e5b9ad61c19861b5240272b8",
+       "groesse": 813621,
+       "w": 1320,
+       "h": 2868,
+       "zustand": "COMPLETE"
+      },
+      {
+       "id": "6ae6fa70-e8ce-4682-8fac-2bd6fd4131ef",
+       "name": "04_abo-anlegen_iphone-6.9.png",
+       "md5": "68e404095f5e2de8971e38c576993d3f",
+       "groesse": 494563,
+       "w": 1320,
+       "h": 2868,
+       "zustand": "COMPLETE"
+      },
+      {
+       "id": "8d9ee782-3892-41e9-af5d-badec6c94a9d",
+       "name": "05_erinnerung_iphone-6.9.png",
+       "md5": "4d21e2e50dc0712df787de1dd505c8db",
+       "groesse": 692070,
+       "w": 1320,
+       "h": 2868,
+       "zustand": "COMPLETE"
+      },
+      {
+       "id": "1e8e3cb4-b0a7-467f-9893-2831e27bc0b8",
+       "name": "06_kuendigungsschreiben-1_iphone-6.9.png",
+       "md5": "4a6b19bfd42b1678c6de007cf1cb6083",
+       "groesse": 681775,
+       "w": 1320,
+       "h": 2868,
+       "zustand": "COMPLETE"
+      },
+      {
+       "id": "dba8f0c7-7dbe-464e-91a3-46db9ae9b70f",
+       "name": "07_kuendigungsschreiben-2_iphone-6.9.png",
+       "md5": "b5cde3a23ccb0f1b0a64e3e9e68cc2ec",
+       "groesse": 661919,
+       "w": 1320,
+       "h": 2868,
+       "zustand": "COMPLETE"
+      },
+      {
+       "id": "8eab5281-f883-4d72-8adb-d57cf2a54c0f",
+       "name": "08_foto-einlesen_iphone-6.9.png",
+       "md5": "627f37a7a94470dbdae9151c05ba23cb",
+       "groesse": 587650,
+       "w": 1320,
+       "h": 2868,
+       "zustand": "COMPLETE"
+      }
+     ]
+    },
+    "APP_IPAD_PRO_3GEN_129": {
+     "id": "ab8d2d7d-c858-4b34-ba8b-e8b966b911c2",
+     "bilder": [
+      {
+       "id": "26d3cdad-c3f8-448f-bb34-07773d909253",
+       "name": "01_uebersicht_ipad-13.png",
+       "md5": "fee578e505deb8e384e84d522916cad2",
+       "groesse": 1122282,
+       "w": 2064,
+       "h": 2752,
+       "zustand": "COMPLETE"
+      },
+      {
+       "id": "cfe65d11-3ba8-4e30-8ae2-197d8a69bc05",
+       "name": "02_abo-liste_ipad-13.png",
+       "md5": "dae922bd7bf76c88f995f20e44e8dc5b",
+       "groesse": 925059,
+       "w": 2064,
+       "h": 2752,
+       "zustand": "COMPLETE"
+      },
+      {
+       "id": "e302d024-f943-427d-9047-4e749bfdd0ee",
+       "name": "03_kategoriefilter_ipad-13.png",
+       "md5": "4817246d32d5e28576d21e3a4c75f2ea",
+       "groesse": 1103999,
+       "w": 2064,
+       "h": 2752,
+       "zustand": "COMPLETE"
+      },
+      {
+       "id": "ea482de9-e3e1-40c9-9d08-35a8a66c1aa8",
+       "name": "04_abo-anlegen_ipad-13.png",
+       "md5": "8a49ed38d124948dd07610ffd5ed9ce5",
+       "groesse": 791056,
+       "w": 2064,
+       "h": 2752,
+       "zustand": "COMPLETE"
+      },
+      {
+       "id": "c78e8827-b826-4e01-a3e2-9945038860aa",
+       "name": "05_erinnerung_ipad-13.png",
+       "md5": "0d073866d54a751454aab956e7904701",
+       "groesse": 1124352,
+       "w": 2064,
+       "h": 2752,
+       "zustand": "COMPLETE"
+      },
+      {
+       "id": "adddd523-ca9e-47db-ae5b-7a9501a13846",
+       "name": "06_kuendigungsschreiben_ipad-13.png",
+       "md5": "d8814957f68ff791525b0de24603625d",
+       "groesse": 983963,
+       "w": 2064,
+       "h": 2752,
+       "zustand": "COMPLETE"
+      },
+      {
+       "id": "319e11ed-f148-4bee-963b-14849eb3a634",
+       "name": "07_foto-einlesen_ipad-13.png",
+       "md5": "39d645b150e79e87d3657e20e653c497",
+       "groesse": 936775,
+       "w": 2064,
+       "h": 2752,
+       "zustand": "COMPLETE"
+      }
+     ]
+    }
+   }
+  },
+  "de-DE": {
+   "lokId": "dcc15e8d-e5f9-4906-99b2-f19785ef6fea",
+   "saetze": {
+    "APP_IPAD_PRO_3GEN_129": {
+     "id": "e92e7953-c48d-4e82-b2f6-e6b6daeead1a",
+     "bilder": [
+      {
+       "id": "d42a8805-bc3b-4307-9fc1-e72c98cbfa61",
+       "name": "01_uebersicht_ipad-13.png",
+       "md5": "b1b693eea5bf367754db920c277f4e9d",
+       "groesse": 1089068,
+       "w": 2064,
+       "h": 2752,
+       "zustand": "COMPLETE"
+      },
+      {
+       "id": "9bc2fb5d-e2f6-4912-a079-fb28212851d3",
+       "name": "02_abo-liste_ipad-13.png",
+       "md5": "3602ca1d2649348f4d81a15d02e29c4e",
+       "groesse": 939553,
+       "w": 2064,
+       "h": 2752,
+       "zustand": "COMPLETE"
+      },
+      {
+       "id": "96922f24-11a2-496e-b6b2-e6f38f56af7e",
+       "name": "03_kategoriefilter_ipad-13.png",
+       "md5": "bd5a599afb9fd7298d1a21ebc65c66a9",
+       "groesse": 1056986,
+       "w": 2064,
+       "h": 2752,
+       "zustand": "COMPLETE"
+      },
+      {
+       "id": "60289b3f-a42b-46bb-842c-2226051989e2",
+       "name": "04_abo-anlegen_ipad-13.png",
+       "md5": "171b50b68328d747c8573309824a4c6e",
+       "groesse": 812037,
+       "w": 2064,
+       "h": 2752,
+       "zustand": "COMPLETE"
+      },
+      {
+       "id": "99c4d6a5-5fb6-4f0a-bdbd-456b48bb1524",
+       "name": "05_erinnerung_ipad-13.png",
+       "md5": "561914990c0cb2c181f67d8b68735926",
+       "groesse": 1087418,
+       "w": 2064,
+       "h": 2752,
+       "zustand": "COMPLETE"
+      },
+      {
+       "id": "b53e14cc-4bd2-4b43-a80b-e4a2f7b8b678",
+       "name": "06_kuendigungsschreiben_ipad-13.png",
+       "md5": "55ffc5bcb8e96ae30c2534344b8e4039",
+       "groesse": 990820,
+       "w": 2064,
+       "h": 2752,
+       "zustand": "COMPLETE"
+      },
+      {
+       "id": "db8e9f6e-18e1-4422-833f-2afda8f5f34b",
+       "name": "07_foto-einlesen_ipad-13.png",
+       "md5": "15dd1de566d802adea5ef4072f7acf2d",
+       "groesse": 947615,
+       "w": 2064,
+       "h": 2752,
+       "zustand": "COMPLETE"
+      }
+     ]
+    },
+    "APP_IPHONE_67": {
+     "id": "3b99dda3-bced-497b-8753-e0afbf4b7d22",
+     "bilder": [
+      {
+       "id": "d2c34441-90b5-4f19-93e5-82c0e85fd9f1",
+       "name": "01_uebersicht_iphone-6.9.png",
+       "md5": "1ac84a587b5aa5890073ceae885afea0",
+       "groesse": 887674,
+       "w": 1320,
+       "h": 2868,
+       "zustand": "COMPLETE"
+      },
+      {
+       "id": "bdc55b05-f3d6-4993-a0a3-9ee6c666582c",
+       "name": "02_abo-liste_iphone-6.9.png",
+       "md5": "def29c10d1c7985d5da789397e96316d",
+       "groesse": 666525,
+       "w": 1320,
+       "h": 2868,
+       "zustand": "COMPLETE"
+      },
+      {
+       "id": "2c6fb0e4-4083-4c07-ba18-01af317f48ef",
+       "name": "03_kategoriefilter_iphone-6.9.png",
+       "md5": "71bd8859a6b0879af22a09bda445ca1e",
+       "groesse": 796732,
+       "w": 1320,
+       "h": 2868,
+       "zustand": "COMPLETE"
+      },
+      {
+       "id": "f542bb6b-a65b-428d-9bfe-3e9b7e28f657",
+       "name": "04_abo-anlegen_iphone-6.9.png",
+       "md5": "e6d416a08a11c243e38a85db2c0f51a4",
+       "groesse": 509694,
+       "w": 1320,
+       "h": 2868,
+       "zustand": "COMPLETE"
+      },
+      {
+       "id": "02caadf0-314f-46ad-bfb5-985630dacd69",
+       "name": "05_erinnerung_iphone-6.9.png",
+       "md5": "507c7bcd55942a06c1b93befd9f5a272",
+       "groesse": 699691,
+       "w": 1320,
+       "h": 2868,
+       "zustand": "COMPLETE"
+      },
+      {
+       "id": "f35f4635-61b4-4caa-9451-d76ba834136c",
+       "name": "06_kuendigungsschreiben-1_iphone-6.9.png",
+       "md5": "eeecec2a3933ec2451b12aa9aee63e9d",
+       "groesse": 660627,
+       "w": 1320,
+       "h": 2868,
+       "zustand": "COMPLETE"
+      },
+      {
+       "id": "80407ea3-f13d-4036-a53a-4c78b8bd4aa5",
+       "name": "07_kuendigungsschreiben-2_iphone-6.9.png",
+       "md5": "a7b1817d7705432d909adad48f96acfd",
+       "groesse": 642040,
+       "w": 1320,
+       "h": 2868,
+       "zustand": "COMPLETE"
+      },
+      {
+       "id": "cb53f2c7-5101-4623-8104-d10bba882ada",
+       "name": "08_foto-einlesen_iphone-6.9.png",
+       "md5": "cc02204c3ae72acf19e982ca4d1c7d43",
+       "groesse": 584199,
+       "w": 1320,
+       "h": 2868,
+       "zustand": "COMPLETE"
+      }
+     ]
+    }
+   }
+  },
+  "pt-BR": {
+   "lokId": "c1c19e31-4f4f-44b4-ab09-389d08163698",
+   "saetze": {
+    "APP_IPAD_PRO_3GEN_129": {
+     "id": "dbda5aac-39b2-46d2-95ef-215c8e885082",
+     "bilder": [
+      {
+       "id": "43f47c60-34fd-4cfd-bf7a-11c7d656eb38",
+       "name": "01_uebersicht_ipad-13.png",
+       "md5": "c120f272e7d2db07a77ad0a2f7fe96ef",
+       "groesse": 1158360,
+       "w": 2064,
+       "h": 2752,
+       "zustand": "COMPLETE"
+      },
+      {
+       "id": "bcfee9b1-77c8-41f1-a688-9440c69007f7",
+       "name": "02_abo-liste_ipad-13.png",
+       "md5": "26b7281a07b8695e09b40a8af4fae6a5",
+       "groesse": 968401,
+       "w": 2064,
+       "h": 2752,
+       "zustand": "COMPLETE"
+      },
+      {
+       "id": "e63208e8-e68b-401b-bfdb-f3d3fe32cca5",
+       "name": "03_kategoriefilter_ipad-13.png",
+       "md5": "3335ff89fbde3aa6a999a4c483818249",
+       "groesse": 1122385,
+       "w": 2064,
+       "h": 2752,
+       "zustand": "COMPLETE"
+      },
+      {
+       "id": "ae37a692-f3b0-424b-8b59-f4a0430e3d8b",
+       "name": "04_abo-anlegen_ipad-13.png",
+       "md5": "f0aeff33f0cd617ec760e08873a7d097",
+       "groesse": 827127,
+       "w": 2064,
+       "h": 2752,
+       "zustand": "COMPLETE"
+      },
+      {
+       "id": "a860d208-329e-4346-9e29-e25f0d00c97c",
+       "name": "05_erinnerung_ipad-13.png",
+       "md5": "6f93c5c85a2a654f899d60b2e339063d",
+       "groesse": 1139243,
+       "w": 2064,
+       "h": 2752,
+       "zustand": "COMPLETE"
+      },
+      {
+       "id": "9a233591-3905-414f-9bdd-9a655b73f974",
+       "name": "06_kuendigungsschreiben_ipad-13.png",
+       "md5": "4d73baf61366757966b3b3f6d9ad054d",
+       "groesse": 1060498,
+       "w": 2064,
+       "h": 2752,
+       "zustand": "COMPLETE"
+      },
+      {
+       "id": "5dcef8b7-f94d-4989-adb1-8306c457f415",
+       "name": "07_foto-einlesen_ipad-13.png",
+       "md5": "34346744a94084dac379924f96e55e20",
+       "groesse": 985638,
+       "w": 2064,
+       "h": 2752,
+       "zustand": "COMPLETE"
+      }
+     ]
+    },
+    "APP_IPHONE_67": {
+     "id": "8a71d279-c7b9-427d-ba91-73b07e14882d",
+     "bilder": [
+      {
+       "id": "d5a0bdd0-453a-4b17-998d-1a6daa38ab99",
+       "name": "01_uebersicht_iphone-6.9.png",
+       "md5": "65ec6a0a2117f84c9d550a98f1b08fe9",
+       "groesse": 956933,
+       "w": 1320,
+       "h": 2868,
+       "zustand": "COMPLETE"
+      },
+      {
+       "id": "679ab60e-78c8-4aca-a265-84972023ddf0",
+       "name": "02_abo-liste_iphone-6.9.png",
+       "md5": "0b96d283c51e296c5f57db5e3dc6db39",
+       "groesse": 657655,
+       "w": 1320,
+       "h": 2868,
+       "zustand": "COMPLETE"
+      },
+      {
+       "id": "1129f258-c038-4d29-a01f-f1c7a2c96341",
+       "name": "03_kategoriefilter_iphone-6.9.png",
+       "md5": "6f7f7c813b0b75c70ed6692129cf35e3",
+       "groesse": 796749,
+       "w": 1320,
+       "h": 2868,
+       "zustand": "COMPLETE"
+      },
+      {
+       "id": "d65cca7f-87c2-4042-9ee5-8e8a66576d9b",
+       "name": "04_abo-anlegen_iphone-6.9.png",
+       "md5": "8546f10aac03fd6490b7a52f94049460",
+       "groesse": 489727,
+       "w": 1320,
+       "h": 2868,
+       "zustand": "COMPLETE"
+      },
+      {
+       "id": "0e9b4259-0aaf-4899-afd8-eb41babc4ef3",
+       "name": "05_erinnerung_iphone-6.9.png",
+       "md5": "7664e959c712d3aff93f4ebe0b917c69",
+       "groesse": 694117,
+       "w": 1320,
+       "h": 2868,
+       "zustand": "COMPLETE"
+      },
+      {
+       "id": "6318c20d-7324-4022-8d9f-f0c7b8418e09",
+       "name": "06_kuendigungsschreiben-1_iphone-6.9.png",
+       "md5": "3ce6b0a0b1275e5b4b010f0822bab20a",
+       "groesse": 709134,
+       "w": 1320,
+       "h": 2868,
+       "zustand": "COMPLETE"
+      },
+      {
+       "id": "4f974222-193a-43fe-b33e-7df764958ed2",
+       "name": "07_kuendigungsschreiben-2_iphone-6.9.png",
+       "md5": "3647a3d2eb533cc9c43fbe8fa4eea056",
+       "groesse": 702828,
+       "w": 1320,
+       "h": 2868,
+       "zustand": "COMPLETE"
+      },
+      {
+       "id": "9aec2c20-3172-4311-a9c6-ec0533656af2",
+       "name": "08_foto-einlesen_iphone-6.9.png",
+       "md5": "e3c8b82d1a4d3a511e8cad0a2e2e04a3",
+       "groesse": 622135,
+       "w": 1320,
+       "h": 2868,
+       "zustand": "COMPLETE"
+      }
+     ]
+    }
+   }
+  },
+  "fr-FR": {
+   "lokId": "53c4bd1d-342f-4ea2-a672-50573c6346ce",
+   "saetze": {
+    "APP_IPHONE_67": {
+     "id": "2366d735-9076-43c7-b037-720523a63395",
+     "bilder": [
+      {
+       "id": "1c5c70d8-a535-41e8-aa7a-536a0b88fc34",
+       "name": "01_uebersicht_iphone-6.9.png",
+       "md5": "76b3e7b7cfd996bce770f6a7f35aaec7",
+       "groesse": 940532,
+       "w": 1320,
+       "h": 2868,
+       "zustand": "COMPLETE"
+      },
+      {
+       "id": "8157bc70-1470-4a29-859d-fbd3e77516c9",
+       "name": "02_abo-liste_iphone-6.9.png",
+       "md5": "0b7f4bbc4979173f51de74222b1cf270",
+       "groesse": 664861,
+       "w": 1320,
+       "h": 2868,
+       "zustand": "COMPLETE"
+      },
+      {
+       "id": "3663cb1a-daf8-4533-8b05-595d771a9a5d",
+       "name": "03_kategoriefilter_iphone-6.9.png",
+       "md5": "7285bd20130e89e1123b9293cd22c8cc",
+       "groesse": 788610,
+       "w": 1320,
+       "h": 2868,
+       "zustand": "COMPLETE"
+      },
+      {
+       "id": "2f88c1ad-8958-41c4-9522-4d074d7d5671",
+       "name": "04_abo-anlegen_iphone-6.9.png",
+       "md5": "603c0c0cb25a11b8333bfdccae940068",
+       "groesse": 503998,
+       "w": 1320,
+       "h": 2868,
+       "zustand": "COMPLETE"
+      },
+      {
+       "id": "8061737d-f128-4242-b380-27388b51f97a",
+       "name": "05_erinnerung_iphone-6.9.png",
+       "md5": "675062347989ab8ab1c3924a53e28d74",
+       "groesse": 699436,
+       "w": 1320,
+       "h": 2868,
+       "zustand": "COMPLETE"
+      },
+      {
+       "id": "9eed433d-e1d4-424d-8f11-44452a7ffe7f",
+       "name": "06_kuendigungsschreiben-1_iphone-6.9.png",
+       "md5": "05e3dad110e3d5be298b9ff06b60357d",
+       "groesse": 722190,
+       "w": 1320,
+       "h": 2868,
+       "zustand": "COMPLETE"
+      },
+      {
+       "id": "234d8f46-931e-4db7-a527-74b4c2c4a2dd",
+       "name": "07_kuendigungsschreiben-2_iphone-6.9.png",
+       "md5": "cb00cb242519083f7b46c86b36c7745d",
+       "groesse": 723931,
+       "w": 1320,
+       "h": 2868,
+       "zustand": "COMPLETE"
+      },
+      {
+       "id": "e8ec18c8-276b-4d42-9162-8d715c5a99da",
+       "name": "08_foto-einlesen_iphone-6.9.png",
+       "md5": "9c8d04075a23fe8e0b3689772751d8c2",
+       "groesse": 626377,
+       "w": 1320,
+       "h": 2868,
+       "zustand": "COMPLETE"
+      }
+     ]
+    },
+    "APP_IPAD_PRO_3GEN_129": {
+     "id": "549bf842-309b-4f52-a13e-5195af904b4f",
+     "bilder": [
+      {
+       "id": "b1a654fd-976b-4323-ae2d-e093acd0d4ae",
+       "name": "01_uebersicht_ipad-13.png",
+       "md5": "a3b88a78d6b8528b5ae605f7b0f89907",
+       "groesse": 1134627,
+       "w": 2064,
+       "h": 2752,
+       "zustand": "COMPLETE"
+      },
+      {
+       "id": "978ebfc5-a8f4-479c-bcd5-6264ea192d66",
+       "name": "02_abo-liste_ipad-13.png",
+       "md5": "405c6822b05583d57645da42d27c8adb",
+       "groesse": 984733,
+       "w": 2064,
+       "h": 2752,
+       "zustand": "COMPLETE"
+      },
+      {
+       "id": "2a85a3a8-cecb-421b-a178-b64eb3855f42",
+       "name": "03_kategoriefilter_ipad-13.png",
+       "md5": "ca97952e9f940b5f1acbb27cb3db35d0",
+       "groesse": 1118288,
+       "w": 2064,
+       "h": 2752,
+       "zustand": "COMPLETE"
+      },
+      {
+       "id": "8715d0f2-8d11-412e-ab59-5bfc7bc81674",
+       "name": "04_abo-anlegen_ipad-13.png",
+       "md5": "84c65df7aa13d69efb4837de5267d972",
+       "groesse": 798461,
+       "w": 2064,
+       "h": 2752,
+       "zustand": "COMPLETE"
+      },
+      {
+       "id": "736bdf95-ac0f-4a06-91e1-38fd08f4113c",
+       "name": "05_erinnerung_ipad-13.png",
+       "md5": "4a17613174e970f9e48bd519d24cd890",
+       "groesse": 1088036,
+       "w": 2064,
+       "h": 2752,
+       "zustand": "COMPLETE"
+      },
+      {
+       "id": "f29b418d-ae3c-402f-9814-84c90e8895d7",
+       "name": "06_kuendigungsschreiben_ipad-13.png",
+       "md5": "91a9c48ffbbd5a5093f19b6cdbdc315f",
+       "groesse": 1006698,
+       "w": 2064,
+       "h": 2752,
+       "zustand": "COMPLETE"
+      },
+      {
+       "id": "4578a764-5088-4f53-885c-d7b371332070",
+       "name": "07_foto-einlesen_ipad-13.png",
+       "md5": "2429ab937e09f158080a5fecc24f0a5e",
+       "groesse": 925312,
+       "w": 2064,
+       "h": 2752,
+       "zustand": "COMPLETE"
+      }
+     ]
+    }
+   }
+  },
+  "es-ES": {
+   "lokId": "f0a9a83e-1744-4659-a865-24d4bb60fad2",
+   "saetze": {
+    "APP_IPHONE_67": {
+     "id": "5045d0ac-d3fa-4d7f-b7ae-17cd1f94a475",
+     "bilder": [
+      {
+       "id": "36416121-80d0-4f93-898e-03214d592419",
+       "name": "01_uebersicht_iphone-6.9.png",
+       "md5": "9ddaa56b123c6135192be9d8b45c63bb",
+       "groesse": 936823,
+       "w": 1320,
+       "h": 2868,
+       "zustand": "COMPLETE"
+      },
+      {
+       "id": "bebf6b9f-86a0-4cb0-a470-3b2db5e63115",
+       "name": "02_abo-liste_iphone-6.9.png",
+       "md5": "88b75c6d455e3c822c5b4fc0cc8ec455",
+       "groesse": 659550,
+       "w": 1320,
+       "h": 2868,
+       "zustand": "COMPLETE"
+      },
+      {
+       "id": "02209ae5-875d-49a0-8948-520d48568497",
+       "name": "03_kategoriefilter_iphone-6.9.png",
+       "md5": "f20a2ef3d312a2e1813ce1a78b8f4eb1",
+       "groesse": 788401,
+       "w": 1320,
+       "h": 2868,
+       "zustand": "COMPLETE"
+      },
+      {
+       "id": "7df57b7c-133e-44e9-931a-74a2cbaa4734",
+       "name": "04_abo-anlegen_iphone-6.9.png",
+       "md5": "aecd4ef876fdf2c605e0a7f875dee3f7",
+       "groesse": 518481,
+       "w": 1320,
+       "h": 2868,
+       "zustand": "COMPLETE"
+      },
+      {
+       "id": "c280cb37-f1a2-4a55-b18d-ad7016603458",
+       "name": "05_erinnerung_iphone-6.9.png",
+       "md5": "a3ffdfd5294bb5dd727e31311e5c3a20",
+       "groesse": 694791,
+       "w": 1320,
+       "h": 2868,
+       "zustand": "COMPLETE"
+      },
+      {
+       "id": "d64d000f-93d2-4c97-9326-c5ca47a121ef",
+       "name": "06_kuendigungsschreiben-1_iphone-6.9.png",
+       "md5": "70793143279e4d1608d378208413eb1a",
+       "groesse": 705337,
+       "w": 1320,
+       "h": 2868,
+       "zustand": "COMPLETE"
+      },
+      {
+       "id": "78fae92d-7687-4e5c-a63e-7cc3489a5b67",
+       "name": "07_kuendigungsschreiben-2_iphone-6.9.png",
+       "md5": "0841c25227b0edfbf056527f1719170f",
+       "groesse": 695113,
+       "w": 1320,
+       "h": 2868,
+       "zustand": "COMPLETE"
+      },
+      {
+       "id": "2dcdb468-c1bd-4b85-b035-10919eb2a841",
+       "name": "08_foto-einlesen_iphone-6.9.png",
+       "md5": "f808b707126fc807a0e0755a7b9ca6be",
+       "groesse": 609127,
+       "w": 1320,
+       "h": 2868,
+       "zustand": "COMPLETE"
+      }
+     ]
+    },
+    "APP_IPAD_PRO_3GEN_129": {
+     "id": "0a64d005-4d7c-4faf-94f1-58ccd73e4f74",
+     "bilder": [
+      {
+       "id": "763d1a02-99e4-470d-bb39-d86de0422583",
+       "name": "01_uebersicht_ipad-13.png",
+       "md5": "0030c775e28e0ab0078dfb188381b42a",
+       "groesse": 1134103,
+       "w": 2064,
+       "h": 2752,
+       "zustand": "COMPLETE"
+      },
+      {
+       "id": "4b01a473-55b5-45bd-a30e-06db1986ae40",
+       "name": "02_abo-liste_ipad-13.png",
+       "md5": "eb5234389d095c1e5c5224f8bb071cef",
+       "groesse": 954408,
+       "w": 2064,
+       "h": 2752,
+       "zustand": "COMPLETE"
+      },
+      {
+       "id": "215eaada-5ea4-4c7a-afdc-d18ff53164f8",
+       "name": "03_kategoriefilter_ipad-13.png",
+       "md5": "0ff80f42edcd5c77e2c1814c10d8c460",
+       "groesse": 1110732,
+       "w": 2064,
+       "h": 2752,
+       "zustand": "COMPLETE"
+      },
+      {
+       "id": "fd54cdd7-e630-4649-9389-13140268c583",
+       "name": "04_abo-anlegen_ipad-13.png",
+       "md5": "d3504ed645ac8fc141a7435732bc5ee4",
+       "groesse": 817072,
+       "w": 2064,
+       "h": 2752,
+       "zustand": "COMPLETE"
+      },
+      {
+       "id": "fd02a0ce-0e17-4dfc-9542-d6eb8aae7af7",
+       "name": "05_erinnerung_ipad-13.png",
+       "md5": "fe51af318f15369b9303c3f73a327cbe",
+       "groesse": 1123646,
+       "w": 2064,
+       "h": 2752,
+       "zustand": "COMPLETE"
+      },
+      {
+       "id": "4070c397-4972-41af-8357-8fc11d1fa413",
+       "name": "06_kuendigungsschreiben_ipad-13.png",
+       "md5": "4a3462ef5724c01b6e1092e29eb8d04f",
+       "groesse": 1031871,
+       "w": 2064,
+       "h": 2752,
+       "zustand": "COMPLETE"
+      },
+      {
+       "id": "d2f8b6f7-1f87-4762-9280-0b3577af52a2",
+       "name": "07_foto-einlesen_ipad-13.png",
+       "md5": "a9dfcf85ed0ae18cbab5e84896edbd44",
+       "groesse": 962221,
+       "w": 2064,
+       "h": 2752,
+       "zustand": "COMPLETE"
+      }
+     ]
+    }
+   }
+  }
+ }
+}
