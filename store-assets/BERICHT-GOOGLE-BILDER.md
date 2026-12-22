@@ -1,5 +1,7 @@
 # Bericht Google-Play-Bilder 2.1.0 (22.12.2026)
 
+> **Stand nach dem zweiten Durchgang (unten): Bilder hochgeladen und zur Prüfung gesendet.** Der erste Durchgang direkt darunter wurde abgelehnt; dabei wurde nichts übernommen.
+
 **Ergebnis: STOPP bei Schritt 3. Nichts übernommen, nichts zur Prüfung gesendet.** Google hat den Commit mit `changesNotSentForReview=true` abgelehnt. Ich habe ihn nicht ohne den Parameter wiederholt und den Edit verworfen. Die Play Console ist unverändert, auch die gespeicherten Texte 2.1.0.
 
 ## 1. Lesen vorher (Edit verworfen)
@@ -55,3 +57,37 @@ Gegen den gespeicherten Zustand von vorher:
 
 - Die Play Console im Browser, besonders die Einstellung „Verwaltete Veröffentlichung“ und die Liste „noch nicht zur Überprüfung gesendet“: kein Zugang von hier.
 - Ob Google die geschützten Leerzeichen im Französischen beim Speichern selbst umwandelt.
+
+---
+
+# Zweiter Durchgang: hochladen und zur Prüfung senden (22.12.2026, Freigabe Jens)
+
+**Ergebnis: Commit erfolgreich, ohne `changesNotSentForReview`, also zur Prüfung gesendet.** Edit-ID 08320648403499203488, genau ein Versuch. Mit rausgegangen sind laut Freigabe auch die übrigen ungesendeten Änderungen der Console (Produktionsrelease 8 „2.1.0“ und Store-Texte 2.1.0).
+
+**1. Lesen vorher (Edit verworfen)**
+- 9 Store-Einträge, Standardsprache en-US.
+- Texte 2.1.0 in allen 9 Sprachen. fr-FR/fr-CA haben wie bekannt normale statt geschützter Leerzeichen.
+- Tracks im Entwurf:
+  - production „8 (2.1.0)“, versionCode 8
+  - internal „4 (2.1.0-kauftest)“
+  - alpha „1 (1.0)“
+  - beta leer
+
+**2. Hochladen** (gleicher Inhalt wie im ersten Durchgang)
+- Je Sprache 8 Handy-Bilder und die Vorstellungsgrafik, für de-DE dazu je 6 Tablet-Bilder für 7 und 10 Zoll.
+- Jede von Google zurückgegebene Prüfsumme (sha256) stimmte mit der Datei überein.
+- Das Skript bricht vorher ab, wenn nicht genau diese 9 Einträge da sind, die Standardsprache nicht en-US ist oder die Texte nicht 2.1.0 sind.
+- Texte, Icon, Details, Preise, Releases und Tracks hat das Skript nicht verändert; die Tracks hat es nur gelesen.
+
+**3.** validate ohne Fehler; commit ohne Parameter erfolgreich.
+
+**4. Lesen nachher (neuer Edit, verworfen)**, gegen den Zustand direkt vor dem Hochladen:
+- Alle 9 Sprachen: Handy-Bilder, Vorstellungsgrafik und für de-DE die Tablet-Bilder gleich mit den Dateien (Anzahl, Reihenfolge, sha256).
+- Texte unverändert.
+- Icon und übrige Bildarten unverändert.
+- Standardsprache weiter en-US; Kontaktdaten unverändert.
+- Tracks und Releases unverändert.
+
+**Nicht geprüft**
+- Den Prüfstatus in der Play Console („In Prüfung“): Die API zeigt ihn nicht, und einen Zugang zur Console im Browser habe ich nicht. Bitte in der Veröffentlichungsübersicht nachsehen.
+- Wann Google die Prüfung abschließt, und ob die Produktion automatisch oder erst nach Freigabe live geht (Einstellung „Verwaltete Veröffentlichung“).

@@ -6,6 +6,8 @@
 //                                                  Bilder gegen die Dateien; Edit wird verworfen. Schreibt den Zustand nach ZUSTAND_DATEI.
 //   node tools/play-store-bilder.mjs hochladen  -> ein Edit: Bilder ersetzen, validate, commit mit changesNotSentForReview=true
 //                                                  (bricht ab, wenn die Texte nicht 2.1.0 sind; wiederholt nie ohne den Parameter)
+//   node tools/play-store-bilder.mjs senden     -> wie hochladen, aber commit OHNE changesNotSentForReview (geht zur Prüfung, mit allen
+//                                                  übrigen ungesendeten Änderungen der Console); nur ein Versuch
 //   node tools/play-store-bilder.mjs pruefen    -> wie lesen, zusätzlich Vergleich mit dem gespeicherten Zustand von vorher
 import fs from 'fs';
 import path from 'path';
@@ -87,7 +89,9 @@ const BILDTYPEN = ['phoneScreenshots', 'featureGraphic', 'sevenInchScreenshots',
 async function zustand(edit) {
   const details = await rufe('GET', `${API}/edits/${edit}/details`);
   const listings = (await rufe('GET', `${API}/edits/${edit}/listings`)).listings || [];
-  const z = { details, sprachen: {} };
+  // Tracks nur lesen (zum Vergleich vorher/nachher), nie ändern
+  const tracks = (await rufe('GET', `${API}/edits/${edit}/tracks`)).tracks || [];
+  const z = { details, tracks, sprachen: {} };
   for (const l of listings) {
     const bilder = {};
     for (const typ of BILDTYPEN) bilder[typ] = ((await rufe('GET', `${API}/edits/${edit}/listings/${l.language}/${typ}`)).images || []).map((b) => b.sha256);
@@ -160,6 +164,7 @@ try {
       const v = JSON.parse(fs.readFileSync(ZUSTAND_DATEI, 'utf8'));
       const dGleich = JSON.stringify(v.details) === JSON.stringify(z.details);
       console.log('Details (Standardsprache, Kontakt) gegen vorher:', dGleich ? 'unverändert' : `GEÄNDERT ${JSON.stringify(v.details)} -> ${JSON.stringify(z.details)}`);
+      if (v.tracks) console.log('Tracks/Releases gegen vorher:', JSON.stringify(v.tracks) === JSON.stringify(z.tracks) ? 'unverändert' : 'GEÄNDERT (Einzelheiten in der Zustandsdatei)');
       for (const s of new Set([...Object.keys(v.sprachen), ...Object.keys(z.sprachen)])) {
         const a = v.sprachen[s], b = z.sprachen[s];
         if (!a || !b) { console.log(`${s}: Eintrag ${a ? 'verschwunden' : 'neu'}`); continue; }
@@ -172,8 +177,14 @@ try {
     }
     await rufe('DELETE', `${API}/edits/${edit}`);
     console.log('Edit verworfen (nur gelesen).');
-  } else if (modus === 'hochladen') {
+  } else if (modus === 'hochladen' || modus === 'senden') {
     const z = await zustand(edit);
+    const sprachenIst = Object.keys(z.sprachen).sort().join(',');
+    const sprachenSoll = Object.values(ZUORDNUNG).flat().sort().join(',');
+    if (sprachenIst !== sprachenSoll) throw new Error(`Store-Einträge ${sprachenIst}, erwartet ${sprachenSoll}: nichts hochgeladen`);
+    if (z.details.defaultLanguage !== 'en-US') throw new Error(`Standardsprache ${z.details.defaultLanguage}, erwartet en-US: nichts hochgeladen`);
+    console.log('Vorbedingung: 9 Store-Einträge, Standardsprache en-US');
+    if (ZUSTAND_DATEI) { fs.writeFileSync(ZUSTAND_DATEI, JSON.stringify(z, null, 1)); console.log('Zustand vorher gespeichert.'); }
     const tf = vergleicheTexte(z);
     if (tf.length) throw new Error('Texte in der API sind nicht die von 2.1.0, nichts hochgeladen:\n  ' + tf.join('\n  '));
     // Zuerst alle Dateien prüfen, dann erst ändern
@@ -197,12 +208,13 @@ try {
     }
     await rufe('POST', `${API}/edits/${edit}:validate`);
     console.log('validate: ohne Fehler');
-    await rufe('POST', `${API}/edits/${edit}:commit?changesNotSentForReview=true`);
+    // Genau ein Versuch, keine Wiederholung mit anderen Parametern
+    const antwort = await rufe('POST', `${API}/edits/${edit}:commit${modus === 'hochladen' ? '?changesNotSentForReview=true' : ''}`);
     committed = true;
-    console.log('commit (changesNotSentForReview=true): erfolgreich');
+    console.log(`commit (${modus === 'hochladen' ? 'changesNotSentForReview=true' : 'ohne changesNotSentForReview, zur Prüfung'}): erfolgreich, Edit ${antwort.id || ''}`);
   } else {
     await rufe('DELETE', `${API}/edits/${edit}`);
-    console.log('Modus fehlt: lesen | hochladen | pruefen');
+    console.log('Modus fehlt: lesen | hochladen | senden | pruefen');
   }
 } catch (e) {
   console.error('FEHLER:', e.message);
