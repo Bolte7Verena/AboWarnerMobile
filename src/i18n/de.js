@@ -383,7 +383,7 @@ export default {
     'hilfe.titel': 'Hilfe',
     'hilfe.inhalt': `
                 <h3>Was kann die App?</h3>
-                <p>Abo-Warner Pro behält deine Abos und Verträge im Blick: was sie kosten, wann du zahlst und bis wann du kündigen kannst. 7 Tage bevor eine Kündigungsfrist endet, erinnert dich die App mit einer Mitteilung, wenn du Mitteilungen erlaubst. Alle Daten bleiben nur auf deinem Handy.</p>
+                <p>Abo-Warner Pro behält deine Abos und Verträge im Blick: was sie kosten, wann du zahlst und bis wann du kündigen kannst. 7 Tage, bevor eine Kündigungsfrist endet, erinnert dich die App mit einer Mitteilung, wenn du Mitteilungen erlaubst. Alle Daten bleiben nur auf deinem Handy.</p>
 
                 <h3>Wie lege ich ein Abo an?</h3>
                 <ol>
