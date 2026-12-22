@@ -1,0 +1,45 @@
+﻿NAME (14 Zeichen, max. 30)
+Abo-Warner Pro
+
+
+KURZBESCHREIBUNG (76 Zeichen, max. 80)
+Suscripciones y contratos a la vista. Con aviso antes de cada plazo de baja.
+
+
+BESCHREIBUNG (2414 Zeichen, max. 4000)
+Abo-Warner Pro te ayuda a controlar los gastos periódicos y los plazos de cancelación.
+
+Introduces tus suscripciones y contratos o dejas que la app proponga los datos a partir de una foto. La app lo muestra todo en una lista clara, suma los costes y te dice hasta cuándo puedes cancelar.
+
+Qué hace la app:
+
+• Añadir, editar y eliminar suscripciones y contratos
+• Leer desde una foto: la app lee una factura o confirmación de contrato en tu dispositivo y propone los datos que reconoce. Tú los revisas y los guardas. La imagen no se guarda.
+• Resumen de un vistazo: suscripciones activas, coste al mes, coste al año y cuántos plazos son urgentes
+• Cada tarjeta muestra lo que aplica: «Cancelar hasta el …» (en rojo, amarillo o verde, según el tiempo que quede), «Cancela cuando quieras» o «Cancelada, termina el …»
+• Plazo de preaviso en días, semanas o meses, o «Cancela cuando quieras»
+• Periodos de prueba: con fecha de fin y recordatorio 3 días antes
+• Recordatorio 7 días antes de que termine un plazo de cancelación, como notificación local (solo si lo permites)
+• Carta de cancelación: la app crea con tus datos una carta lista para copiar o compartir en PDF
+• La estructura y las fórmulas de la carta se adaptan al idioma y al país de tu dispositivo
+• Opción «Por correo certificado» para añadir una nota en la carta
+• Las suscripciones canceladas siguen visibles hasta el fin del contrato; el último día recibes una notificación (solo si lo permites)
+• Totales en tu moneda principal. Las demás monedas se convierten con tipos de cambio fijos de referencia (aprox.).
+• Buscar y filtrar por categoría
+• Crear y restaurar copias de seguridad
+• Resumen en PDF, solo para leer e imprimir (para restaurar sirve la copia de seguridad)
+• Ayuda en la app con el «?» arriba a la derecha
+• En español, alemán, inglés, francés y portugués
+
+Privacidad:
+
+• La app guarda tus datos solo en tu dispositivo. No transfiere nada ni comparte nada con terceros.
+• Sin cuenta, sin seguimiento, sin publicidad.
+• La app funciona sin conexión a internet.
+
+Conviene saber:
+
+• Las fechas y los plazos se basan en los datos que introduces. Revisa tú mismo los documentos de tus contratos.
+• Al leer desde una foto, algún dato puede reconocerse mal o no reconocerse. Revisa las propuestas.
+• La carta de cancelación es una plantilla. La app no cancela nada por ti ni envía nada por sí sola.
+• La app no ofrece asesoramiento jurídico.

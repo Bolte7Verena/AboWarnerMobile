@@ -1,0 +1,45 @@
+﻿NAME (14 Zeichen, max. 30)
+Abo-Warner Pro
+
+
+KURZBESCHREIBUNG (79 Zeichen, max. 80)
+All subscriptions & contracts in view. Reminders before cancellation deadlines.
+
+
+BESCHREIBUNG (2345 Zeichen, max. 4000)
+Abo-Warner Pro helps you keep track of recurring expenses and cancellation deadlines.
+
+You enter your subscriptions and contracts yourself or let the app suggest the details from a photo. The app shows everything in a clear list, adds up your costs and tells you the date you can cancel by.
+
+What the app does:
+
+• Add, edit and delete subscriptions and contracts
+• Scan from photo: the app reads an invoice or contract confirmation on your device and suggests the details it finds. You check and save them yourself. The image is not saved.
+• Overview at a glance: active subscriptions, cost per month, cost per year and how many deadlines are due
+• Each card shows what applies: “Cancel by …” (in red, yellow or green, depending on how much time is left), “Cancel anytime” or “Canceled, ends …”
+• Notice period in days, weeks or months, or “Cancel anytime”
+• Free trials: with an end date and a reminder 3 days before
+• A reminder 7 days before a cancellation deadline as a local notification (only if you allow it)
+• Cancellation letter: the app creates a ready-made letter from your details that you can copy or share as a PDF
+• The letter’s layout and wording follow your device’s language and country
+• “Send by certified mail” switch for a note in the letter
+• Canceled subscriptions stay visible until the contract ends; on the last day, you get a notification (only if you allow it)
+• Totals in your main currency. Other currencies are converted at fixed reference rates (approx.).
+• Search and filter by category
+• Create and restore backups
+• Overview as PDF, for reading and printing only (use the backup to restore your data)
+• Help in the app via the “?” at the top right
+• In English, German, Spanish, French and Portuguese
+
+Privacy:
+
+• The app stores your data only on your device. It does not transfer anything and does not share anything with third parties.
+• No account, no tracking, no ads.
+• The app works without an internet connection.
+
+Good to know:
+
+• Dates and deadlines are based on the details you enter. Please check your contract documents yourself.
+• When scanning from a photo, details may be read incorrectly or not at all. Please check the suggestions.
+• The cancellation letter is a template. The app does not cancel anything for you and does not send anything by itself.
+• The app does not provide legal advice.

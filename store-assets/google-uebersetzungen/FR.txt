@@ -1,0 +1,45 @@
+﻿NAME (14 Zeichen, max. 30)
+Abo-Warner Pro
+
+
+KURZBESCHREIBUNG (78 Zeichen, max. 80)
+Abonnements et contrats en un coup d’œil. Avec rappel avant la fin du préavis.
+
+
+BESCHREIBUNG (2684 Zeichen, max. 4000)
+Abo-Warner Pro vous aide à garder un œil sur vos dépenses récurrentes et vos délais de résiliation.
+
+Vous saisissez vos abonnements et contrats, ou vous laissez l’application proposer les informations à partir d’une photo. Elle affiche le tout dans une liste claire, additionne les coûts et vous indique jusqu’à quand vous pouvez résilier.
+
+Ce que fait l’application :
+
+• Ajouter, modifier et supprimer des abonnements et des contrats
+• Lire depuis une photo : l’application lit une facture ou une confirmation de contrat sur votre appareil et propose les informations reconnues. Vous les vérifiez et les enregistrez vous-même. L’image n’est pas enregistrée.
+• Vue d’ensemble : abonnements actifs, coût par mois, coût par an et nombre de délais urgents
+• Chaque carte indique ce qui s’applique : « Résilier jusqu’au … » (en rouge, jaune ou vert, selon le temps restant), « Résiliable à tout moment » ou « Résilié, prend fin le … »
+• Préavis en jours, semaines ou mois, ou « Résiliable à tout moment »
+• Périodes d’essai : avec date de fin et rappel 3 jours avant
+• Rappel 7 jours avant la fin d’un délai de résiliation, sous forme de notification locale (uniquement si vous l’autorisez)
+• Lettre de résiliation : l’application rédige à partir de vos données une lettre prête à copier ou à partager en PDF
+• La présentation et les formules de la lettre s’adaptent à la langue et au pays de votre appareil
+• Option « En recommandé » pour ajouter la mention à la lettre
+• Les abonnements résiliés restent visibles jusqu’à la fin du contrat ; le dernier jour, vous recevez une notification (uniquement si vous l’autorisez)
+• Totaux dans votre devise principale. Les autres devises sont converties à des taux de référence fixes (env.).
+• Rechercher et filtrer par catégorie
+• Créer et restaurer des sauvegardes
+• Vue d’ensemble en PDF, uniquement à lire et à imprimer (la sauvegarde sert à restaurer)
+• Aide dans l’application via le « ? » en haut à droite
+• En français, allemand, anglais, espagnol et portugais
+
+Confidentialité :
+
+• L’application enregistre vos données uniquement sur votre appareil. Elle ne transmet rien et ne partage rien avec des tiers.
+• Sans compte, sans suivi, sans publicité.
+• L’application fonctionne sans connexion Internet.
+
+Bon à savoir :
+
+• Les dates et les délais reposent sur vos informations. Veuillez vérifier vous-même vos documents contractuels.
+• Lors de la lecture d’une photo, certaines informations peuvent être mal reconnues ou ne pas l’être. Veuillez vérifier les propositions.
+• La lettre de résiliation est un modèle. L’application ne résilie rien à votre place et n’envoie rien elle-même.
+• L’application ne fournit pas de conseil juridique.
