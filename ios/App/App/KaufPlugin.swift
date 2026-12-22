@@ -1,5 +1,6 @@
 import Foundation
 import StoreKit
+import UIKit
 import Capacitor
 
 /// Kostenlos + Pro (ab 2.1.0): In-App-Kauf "pro_unbegrenzt" direkt über Apples
@@ -36,7 +37,10 @@ public class KaufPlugin: CAPPlugin, CAPBridgedPlugin {
                       transaktion.productID == KaufPlugin.produktID else { continue }
                 await transaktion.finish()
                 let widerrufen = transaktion.revocationDate != nil
-                self?.notifyListeners("kaufGeaendert", data: ["kaufAktiv": !widerrufen, "widerrufen": widerrufen])
+                // retainUntilConsumed: Hört die App-Seite noch nicht zu (gleich nach dem Start,
+                // vor pro.starte()), hält Capacitor die Meldung fest und stellt sie beim ersten
+                // addListener("kaufGeaendert") zu (CAPPlugin.m, sendRetainedArgumentsForEvent).
+                self?.notifyListeners("kaufGeaendert", data: ["kaufAktiv": !widerrufen, "widerrufen": widerrufen], retainUntilConsumed: true)
             }
         }
     }
@@ -107,14 +111,34 @@ public class KaufPlugin: CAPPlugin, CAPBridgedPlugin {
         }
     }
 
+    /// Aktuelles Fenster der App (für Apples Kauf-Bestätigung), sonst nil.
+    @MainActor
+    private func aktuelleSzene() -> UIWindowScene? {
+        if let szene = bridge?.viewController?.view.window?.windowScene {
+            return szene
+        }
+        return UIApplication.shared.connectedScenes
+            .compactMap { $0 as? UIWindowScene }
+            .first { $0.activationState == .foregroundActive }
+    }
+
     @objc func kaufe(_ call: CAPPluginCall) {
-        Task {
+        // Auf dem Hauptthread: Das Fenster darf nur dort abgefragt werden, und
+        // purchase(confirmIn:) ist @MainActor. Die Store-Abfragen warten nur, blockieren nicht.
+        Task { @MainActor in
             do {
                 guard let produkt = try await Product.products(for: [KaufPlugin.produktID]).first else {
                     call.resolve(["ergebnis": "fehler"])
                     return
                 }
-                let ergebnis = try await produkt.purchase()
+                // Ab iOS 17: Kauf-Bestätigung im aktuellen Fenster (Apple: purchase(confirmIn:options:)
+                // mit UIScene). Älteres iOS oder kein Fenster: wie bisher purchase().
+                let ergebnis: Product.PurchaseResult
+                if #available(iOS 17.0, *), let szene = aktuelleSzene() {
+                    ergebnis = try await produkt.purchase(confirmIn: szene)
+                } else {
+                    ergebnis = try await produkt.purchase()
+                }
                 switch ergebnis {
                 case .success(let pruefung):
                     guard case .verified(let transaktion) = pruefung else {
