@@ -1,15 +1,21 @@
-// Google Play: Store-Bilder (Handy-Screenshots + Vorstellungsgrafik) hochladen und Standardsprache setzen.
+// Google Play: Store-Bilder 2.1.0 hochladen (Handy-Screenshots, Vorstellungsgrafik, de-DE zusätzlich Tablet 7 und 10 Zoll).
+// Texte, Icon, Standardsprache, Preise und Releases werden NICHT angefasst.
 // Der Schlüssel liegt NICHT im Projekt: Pfad kommt aus der Umgebungsvariable GOOGLE_PLAY_JSON.
 // Aufruf:
-//   node tools/play-store-bilder.mjs lesen      -> nur lesen (Standardsprache, Store-Einträge, Bildanzahl)
-//   node tools/play-store-bilder.mjs hochladen  -> ein Edit: Bilder ersetzen, defaultLanguage en-US, validate, commit
+//   node tools/play-store-bilder.mjs lesen      -> nur lesen: Standardsprache, Store-Einträge, Texte gegen store-texte-2.1.0.md,
+//                                                  Bilder gegen die Dateien; Edit wird verworfen. Schreibt den Zustand nach ZUSTAND_DATEI.
+//   node tools/play-store-bilder.mjs hochladen  -> ein Edit: Bilder ersetzen, validate, commit mit changesNotSentForReview=true
+//                                                  (bricht ab, wenn die Texte nicht 2.1.0 sind; wiederholt nie ohne den Parameter)
+//   node tools/play-store-bilder.mjs pruefen    -> wie lesen, zusätzlich Vergleich mit dem gespeicherten Zustand von vorher
 import fs from 'fs';
 import path from 'path';
 import crypto from 'crypto';
 
 const PAKET = 'com.abowarner.pro';
-const BILDER = 'G:/AboWarnerMobile/store-screenshots';
-// Ordner -> Store-Einträge
+const BILDER = 'G:/AboWarnerMobile/store-screenshots/2.1.0/google';
+const TEXTE = 'G:/AboWarnerMobile/store-assets/store-texte-2.1.0.md';
+const ZUSTAND_DATEI = process.env.PLAY_ZUSTAND || '';
+// Ordner -> Store-Einträge (Texte genauso: es-419/es-US wie es-ES, fr-CA wie fr-FR, pt-PT wie pt-BR)
 const ZUORDNUNG = {
   'de-DE': ['de-DE'],
   'en-US': ['en-US'],
@@ -17,6 +23,7 @@ const ZUORDNUNG = {
   'fr-FR': ['fr-FR', 'fr-CA'],
   'pt-BR': ['pt-BR', 'pt-PT'],
 };
+const NUR_DE_TABLET = { sevenInchScreenshots: 'tablet-7_2064x2688', tenInchScreenshots: 'tablet-10_2064x2688' };
 const API = `https://androidpublisher.googleapis.com/androidpublisher/v3/applications/${PAKET}`;
 const UPLOAD = `https://androidpublisher.googleapis.com/upload/androidpublisher/v3/applications/${PAKET}`;
 
@@ -24,6 +31,7 @@ const schluesselPfad = process.env.GOOGLE_PLAY_JSON;
 if (!schluesselPfad || !fs.existsSync(schluesselPfad)) { console.error('GOOGLE_PLAY_JSON fehlt oder Datei nicht gefunden'); process.exit(2); }
 const key = JSON.parse(fs.readFileSync(schluesselPfad, 'utf8'));
 
+const sha = (b) => crypto.createHash('sha256').update(b).digest('hex');
 const b64 = (x) => Buffer.from(x).toString('base64url');
 async function token() {
   const jetzt = Math.floor(Date.now() / 1000);
@@ -40,88 +48,164 @@ let T;
 async function rufe(methode, url, body, typ = 'application/json') {
   const r = await fetch(url, { method: methode, headers: { authorization: `Bearer ${T}`, ...(body !== undefined ? { 'content-type': typ } : {}) }, body: body === undefined ? undefined : (typ === 'application/json' ? JSON.stringify(body) : body) });
   const text = await r.text();
-  if (!r.ok) { const e = new Error(`${methode} ${url.replace(API, '').replace(UPLOAD, '[upload]')} -> ${r.status} ${text.slice(0, 400)}`); e.status = r.status; throw e; }
+  if (!r.ok) { const e = new Error(`${methode} ${url.replace(API, '').replace(UPLOAD, '[upload]')} -> ${r.status} ${text.slice(0, 600)}`); e.status = r.status; throw e; }
   return text ? JSON.parse(text) : {};
 }
+
+// Soll-Texte aus store-texte-2.1.0.md: Abschnitt "# Name (code)", darin die text-Blöcke nach den Überschriften
+function sollTexte() {
+  const md = fs.readFileSync(TEXTE, 'utf8').replace(/\r\n/g, '\n');
+  const soll = {};
+  const teile = md.split(/^# .*\(([a-z]{2}-[A-Z]{2})\)\s*$/m);
+  for (let i = 1; i < teile.length; i += 2) {
+    const block = teile[i + 1];
+    const feld = (ueberschrift) => {
+      const m = block.match(new RegExp(`\\*\\*${ueberschrift}[^\\n]*\\n+\`\`\`text\\n([\\s\\S]*?)\\n\`\`\``));
+      if (!m) throw new Error(`${teile[i]}: "${ueberschrift}" nicht gefunden in store-texte-2.1.0.md`);
+      return m[1];
+    };
+    soll[teile[i]] = { title: feld('App-Name'), shortDescription: feld('Kurzbeschreibung'), fullDescription: feld('Beschreibung') };
+  }
+  return soll;
+}
+const quelleFuer = (sprache) => Object.keys(ZUORDNUNG).find((o) => ZUORDNUNG[o].includes(sprache));
+
+function dateien(ordner, unter) {
+  const dir = path.join(BILDER, ordner, unter);
+  return fs.readdirSync(dir).filter((f) => /^\d\d_.*\.png$/.test(f)).sort().map((f) => ({ name: f, pfad: path.join(dir, f), sha256: sha(fs.readFileSync(path.join(dir, f))) }));
+}
+function sollBilder(sprache) {
+  const o = quelleFuer(sprache);
+  const s = { phoneScreenshots: dateien(o, 'handy_1080x1920'), featureGraphic: dateien(o, 'vorstellungsgrafik_1024x500') };
+  if (sprache === 'de-DE') for (const [typ, unter] of Object.entries(NUR_DE_TABLET)) s[typ] = dateien(o, unter);
+  return s;
+}
+const ERWARTET = { phoneScreenshots: 8, featureGraphic: 1, sevenInchScreenshots: 6, tenInchScreenshots: 6 };
+
+const BILDTYPEN = ['phoneScreenshots', 'featureGraphic', 'sevenInchScreenshots', 'tenInchScreenshots', 'icon', 'tvBanner', 'tvScreenshots', 'wearScreenshots'];
 
 async function zustand(edit) {
   const details = await rufe('GET', `${API}/edits/${edit}/details`);
   const listings = (await rufe('GET', `${API}/edits/${edit}/listings`)).listings || [];
-  const zeilen = [];
+  const z = { details, sprachen: {} };
   for (const l of listings) {
-    const p = (await rufe('GET', `${API}/edits/${edit}/listings/${l.language}/phoneScreenshots`)).images || [];
-    const f = (await rufe('GET', `${API}/edits/${edit}/listings/${l.language}/featureGraphic`)).images || [];
-    const i = (await rufe('GET', `${API}/edits/${edit}/listings/${l.language}/icon`)).images || [];
-    zeilen.push(`${l.language.padEnd(6)} Handy-Screenshots: ${p.length}  Vorstellungsgrafik: ${f.length ? 'ja' : 'nein'}  Icon: ${i.length ? 'ja ' + i[0].sha256.slice(0, 12) : 'nein'}`);
+    const bilder = {};
+    for (const typ of BILDTYPEN) bilder[typ] = ((await rufe('GET', `${API}/edits/${edit}/listings/${l.language}/${typ}`)).images || []).map((b) => b.sha256);
+    z.sprachen[l.language] = { title: l.title, shortDescription: l.shortDescription, fullDescription: l.fullDescription, video: l.video || '', bilder };
   }
-  return { details, sprachen: listings.map((l) => l.language), zeilen };
+  return z;
+}
+
+function ersterUnterschied(a = '', b = '') {
+  let i = 0; while (i < a.length && i < b.length && a[i] === b[i]) i++;
+  return `ab Zeichen ${i}: API ${JSON.stringify(a.slice(i, i + 40))} / Datei ${JSON.stringify(b.slice(i, i + 40))} (Längen ${a.length}/${b.length})`;
+}
+
+// Texte gegen store-texte-2.1.0.md; gibt Liste der Abweichungen zurück
+function vergleicheTexte(z) {
+  const soll = sollTexte();
+  const fehler = [];
+  const alle = Object.values(ZUORDNUNG).flat();
+  for (const sprache of alle) {
+    const ist = z.sprachen[sprache];
+    if (!ist) { fehler.push(`${sprache}: kein Store-Eintrag`); console.log(`${sprache.padEnd(6)} FEHLT`); continue; }
+    const s = soll[quelleFuer(sprache)];
+    const teile = [];
+    for (const feld of ['title', 'shortDescription', 'fullDescription']) {
+      if (ist[feld] === s[feld]) teile.push(`${feld} gleich`);
+      // Die API liefert fr-FR/fr-CA mit normalem Leerzeichen, wo die Datei U+00A0 vor ":;?!" hat: sonst Zeichen für Zeichen gleich
+      else if (ist[feld] === s[feld].replace(/\u00a0/g, ' ')) teile.push(`${feld} gleich bis auf ${(s[feld].match(/\u00a0/g) || []).length} geschützte Leerzeichen (API: normales Leerzeichen)`);
+      else { teile.push(`${feld} ANDERS`); fehler.push(`${sprache} ${feld}: ${ersterUnterschied(ist[feld], s[feld])}`); }
+    }
+    console.log(`${sprache.padEnd(6)} Texte (Quelle ${quelleFuer(sprache)}): ${teile.join(', ')}`);
+  }
+  const extra = Object.keys(z.sprachen).filter((s) => !alle.includes(s));
+  if (extra.length) console.log('Weitere Store-Einträge (nicht bearbeitet):', extra.join(', '));
+  return fehler;
+}
+
+function vergleicheBilder(z) {
+  const fehler = [];
+  for (const sprache of Object.values(ZUORDNUNG).flat()) {
+    const ist = z.sprachen[sprache]; if (!ist) continue;
+    const soll = sollBilder(sprache);
+    const teile = [];
+    for (const typ of Object.keys(ERWARTET)) {
+      const s = (soll[typ] || []).map((d) => d.sha256);
+      const i = ist.bilder[typ] || [];
+      const gleich = s.length === i.length && s.every((x, k) => x === i[k]);
+      teile.push(`${typ} ${i.length}${s.length ? (gleich ? ' = Dateien' : ` ≠ Dateien (${s.length})`) : ''}`);
+      if (s.length && !gleich) fehler.push(`${sprache} ${typ}`);
+    }
+    console.log(`${sprache.padEnd(6)} Bilder: ${teile.join(', ')}`);
+  }
+  return fehler;
 }
 
 const modus = process.argv[2];
 T = await token();
 const edit = (await rufe('POST', `${API}/edits`, {})).id;
+let committed = false;
 try {
-  if (modus === 'lesen') {
+  if (modus === 'lesen' || modus === 'pruefen') {
     const z = await zustand(edit);
     console.log('Standardsprache:', z.details.defaultLanguage);
-    console.log('Store-Einträge:', z.sprachen.join(', '));
-    console.log(z.zeilen.join('\n'));
+    console.log('Store-Einträge:', Object.keys(z.sprachen).join(', '));
+    const tf = vergleicheTexte(z);
+    console.log(tf.length ? 'TEXTE WEICHEN AB:\n  ' + tf.join('\n  ') : 'Texte: alle gleich mit store-texte-2.1.0.md');
+    const bf = vergleicheBilder(z);
+    console.log(bf.length ? 'Bilder ungleich Dateien: ' + bf.join(', ') : 'Bilder: alle gleich mit den Dateien (Anzahl, Reihenfolge, sha256)');
+    if (modus === 'lesen' && ZUSTAND_DATEI) { fs.writeFileSync(ZUSTAND_DATEI, JSON.stringify(z, null, 1)); console.log('Zustand gespeichert.'); }
+    if (modus === 'pruefen' && ZUSTAND_DATEI && fs.existsSync(ZUSTAND_DATEI)) {
+      const v = JSON.parse(fs.readFileSync(ZUSTAND_DATEI, 'utf8'));
+      const dGleich = JSON.stringify(v.details) === JSON.stringify(z.details);
+      console.log('Details (Standardsprache, Kontakt) gegen vorher:', dGleich ? 'unverändert' : `GEÄNDERT ${JSON.stringify(v.details)} -> ${JSON.stringify(z.details)}`);
+      for (const s of new Set([...Object.keys(v.sprachen), ...Object.keys(z.sprachen)])) {
+        const a = v.sprachen[s], b = z.sprachen[s];
+        if (!a || !b) { console.log(`${s}: Eintrag ${a ? 'verschwunden' : 'neu'}`); continue; }
+        const texte = ['title', 'shortDescription', 'fullDescription', 'video'].filter((f) => a[f] !== b[f]);
+        const sonst = ['icon', 'tvBanner', 'tvScreenshots', 'wearScreenshots', ...(s === 'de-DE' ? [] : ['sevenInchScreenshots', 'tenInchScreenshots'])]
+          .filter((t) => JSON.stringify(a.bilder[t]) !== JSON.stringify(b.bilder[t]));
+        const neueBilder = Object.keys(ERWARTET).filter((t) => JSON.stringify(a.bilder[t]) !== JSON.stringify(b.bilder[t]));
+        console.log(`${s.padEnd(6)} gegen vorher: Texte ${texte.length ? 'GEÄNDERT ' + texte.join(',') : 'unverändert'}, übrige Bilder (Icon usw.) ${sonst.length ? 'GEÄNDERT ' + sonst.join(',') : 'unverändert'}, Store-Bilder ${neueBilder.length ? 'geändert: ' + neueBilder.join(',') : 'wie vorher'}`);
+      }
+    }
     await rufe('DELETE', `${API}/edits/${edit}`);
     console.log('Edit verworfen (nur gelesen).');
   } else if (modus === 'hochladen') {
-    const vorhanden = new Set(((await rufe('GET', `${API}/edits/${edit}/listings`)).listings || []).map((l) => l.language));
-    const bearbeitet = [];
-    for (const [ordner, ziele] of Object.entries(ZUORDNUNG)) {
-      const dir = path.join(BILDER, ordner);
-      const handy = fs.readdirSync(dir).filter((f) => f.endsWith('_google-handy.png')).sort();
-      const grafik = fs.readdirSync(dir).filter((f) => f.startsWith('00_vorstellungsgrafik_1024x500') && f.endsWith('.png'));
-      if (handy.length !== 8 || grafik.length !== 1) throw new Error(`${ordner}: ${handy.length} Handy-Bilder, ${grafik.length} Grafik (erwartet 8 und 1)`);
-      for (const sprache of ziele) {
-        if (!vorhanden.has(sprache)) { console.log(`${sprache}: kein Store-Eintrag, übersprungen`); continue; }
-        await rufe('DELETE', `${API}/edits/${edit}/listings/${sprache}/phoneScreenshots`);
-        for (const f of handy) await rufe('POST', `${UPLOAD}/edits/${edit}/listings/${sprache}/phoneScreenshots?uploadType=media`, fs.readFileSync(path.join(dir, f)), 'image/png');
-        await rufe('DELETE', `${API}/edits/${edit}/listings/${sprache}/featureGraphic`);
-        await rufe('POST', `${UPLOAD}/edits/${edit}/listings/${sprache}/featureGraphic?uploadType=media`, fs.readFileSync(path.join(dir, grafik[0])), 'image/png');
-        bearbeitet.push(sprache);
-        console.log(`${sprache}: 8 Handy-Bilder + Vorstellungsgrafik aus ${ordner}`);
+    const z = await zustand(edit);
+    const tf = vergleicheTexte(z);
+    if (tf.length) throw new Error('Texte in der API sind nicht die von 2.1.0, nichts hochgeladen:\n  ' + tf.join('\n  '));
+    // Zuerst alle Dateien prüfen, dann erst ändern
+    const plan = {};
+    for (const sprache of Object.values(ZUORDNUNG).flat()) {
+      plan[sprache] = sollBilder(sprache);
+      for (const [typ, n] of Object.entries(ERWARTET)) {
+        if (!plan[sprache][typ]) continue;
+        if (plan[sprache][typ].length !== n) throw new Error(`${sprache} ${typ}: ${plan[sprache][typ].length} Dateien, erwartet ${n}`);
       }
     }
-    // Standardsprache nur, wenn en-US existiert und gerade Bilder bekommen hat
-    if (bearbeitet.includes('en-US')) {
-      // Die Standardsprache braucht ein eigenes High-Res-Icon: das vorhandene de-DE-Icon unverändert übernehmen
-      const ikonen = (await rufe('GET', `${API}/edits/${edit}/listings/de-DE/icon`)).images || [];
-      if (ikonen.length !== 1) throw new Error(`de-DE hat ${ikonen.length} Icons, erwartet 1`);
-      const ik = ikonen[0];
-      let daten = null;
-      for (const u of [ik.url, ik.url + '=s0']) {
-        const r = await fetch(u); if (!r.ok) continue;
-        const b = Buffer.from(await r.arrayBuffer());
-        if (crypto.createHash('sha256').update(b).digest('hex') === ik.sha256) { daten = b; break; }
+    for (const [sprache, bilder] of Object.entries(plan)) {
+      for (const [typ, liste] of Object.entries(bilder)) {
+        await rufe('DELETE', `${API}/edits/${edit}/listings/${sprache}/${typ}`);
+        for (const d of liste) {
+          const r = await rufe('POST', `${UPLOAD}/edits/${edit}/listings/${sprache}/${typ}?uploadType=media`, fs.readFileSync(d.pfad), 'image/png');
+          if (r.image?.sha256 !== d.sha256) throw new Error(`${sprache} ${typ} ${d.name}: Prüfsumme nach Upload weicht ab`);
+        }
       }
-      if (!daten) throw new Error('de-DE-Icon: heruntergeladene Datei passt nicht zur Prüfsumme (sha256), nichts übernommen');
-      const breite = daten.readUInt32BE(16), hoehe = daten.readUInt32BE(20);
-      if (daten.toString('ascii', 1, 4) !== 'PNG' || breite !== 512 || hoehe !== 512) throw new Error(`de-DE-Icon ist kein PNG 512x512 (${breite}x${hoehe})`);
-      console.log(`de-DE-Icon geprüft: PNG ${breite}x${hoehe}, sha256 gleich (${ik.sha256.slice(0, 12)}…)`);
-      await rufe('DELETE', `${API}/edits/${edit}/listings/en-US/icon`);
-      const hoch = await rufe('POST', `${UPLOAD}/edits/${edit}/listings/en-US/icon?uploadType=media`, daten, 'image/png');
-      if (hoch.image?.sha256 !== ik.sha256) throw new Error('en-US-Icon: Prüfsumme nach Upload weicht ab');
-      console.log('en-US-Icon: dieselbe Datei hochgeladen (sha256 gleich)');
-      const d = await rufe('GET', `${API}/edits/${edit}/details`);
-      const neu = { ...d, defaultLanguage: 'en-US' };
-      const r = await rufe('PUT', `${API}/edits/${edit}/details`, neu);
-      const geaendert = Object.keys({ ...d, ...r }).filter((k) => JSON.stringify(d[k]) !== JSON.stringify(r[k]));
-      console.log('Details: geänderte Felder:', geaendert.join(', ') || 'keine');
-    } else console.log('en-US nicht bearbeitet, Standardsprache bleibt');
+      console.log(`${sprache.padEnd(6)} hochgeladen: ${Object.entries(bilder).map(([t, l]) => `${t} ${l.length}`).join(', ')}`);
+    }
     await rufe('POST', `${API}/edits/${edit}:validate`);
     console.log('validate: ohne Fehler');
-    await rufe('POST', `${API}/edits/${edit}:commit`);
-    console.log('commit: erfolgreich');
+    await rufe('POST', `${API}/edits/${edit}:commit?changesNotSentForReview=true`);
+    committed = true;
+    console.log('commit (changesNotSentForReview=true): erfolgreich');
   } else {
     await rufe('DELETE', `${API}/edits/${edit}`);
-    console.log('Modus fehlt: lesen | hochladen');
+    console.log('Modus fehlt: lesen | hochladen | pruefen');
   }
 } catch (e) {
   console.error('FEHLER:', e.message);
-  try { await rufe('DELETE', `${API}/edits/${edit}`); console.error('Edit verworfen, nichts übernommen.'); } catch {}
+  if (!committed) { try { await rufe('DELETE', `${API}/edits/${edit}`); console.error('Edit verworfen, nichts übernommen.'); } catch (e2) { console.error('Verwerfen fehlgeschlagen:', e2.message); } }
   process.exit(1);
 }
