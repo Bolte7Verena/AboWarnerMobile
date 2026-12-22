@@ -40,7 +40,7 @@ export function zeigeFaelligkeitshinweisFallsNoetig(alleAbos) {
         </div>
         <ul class="faelligkeit-toast-liste">
             ${roteAbos.map(({ abo, fristDatum, art }) => `
-                <li class="faelligkeit-toast-item"><strong>${escapeHtml(abo.name)}</strong> — ${escapeHtml(t(art === 'probe' ? 'hinweis.zeileProbe' : 'hinweis.zeile', { datum: formatiereDatum(fristDatum) }))}</li>
+                <li class="faelligkeit-toast-item"><strong>${escapeHtml(abo.name)}</strong> – ${escapeHtml(t(art === 'probe' ? 'hinweis.zeileProbe' : 'hinweis.zeile', { datum: formatiereDatum(fristDatum) }))}</li>
             `).join('')}
         </ul>
     `;
