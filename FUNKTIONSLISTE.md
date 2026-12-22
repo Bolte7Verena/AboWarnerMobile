@@ -4,7 +4,7 @@ Die eine Übersicht für Jens, Kira und Lilly.
 [x] = erledigt, [ ] = offen.
 Lilly hält diese Liste nach jedem erledigten Auftrag aktuell.
 
-Stand: 21.12.2026
+Stand: 22.12.2026
 
 ---
 
@@ -328,8 +328,13 @@ Geprüft im Code von update-2.0.2. Noch nicht in den Stores.
 - [x] Version 2.1.0: Android Store-Build versionCode 5, Kauf-Test-Build versionCode 4 („2.1.0-kauftest“), iOS Build fest 6 (21.12.2026, Prüfung F1/F2)
 - [x] Tests: tests/pro.test.js (alle Tests grün), Browsertest mit nachgebautem Store (43 Prüfungen, 5 Sprachen, 320/360 px), Android-Release lokal gebaut
 - [ ] Datenschutz-Absatz von Kira rechtlich prüfen lassen; Datenschutzseite abo-warner-pro.com nachziehen
-- [ ] Jens: Produkt in App Store Connect und Play Console anlegen (Anleitung im Bericht vom 21.12.2026)
-- [ ] Test auf echtem iPhone (TestFlight) und Android (interner Test) nach Testplan G – Android mit dem Kauf-Test-Build (AWP_KAUF_TEST=ja, Anleitung in PRUEFBERICHT-2.1.0-FIX.md)
+- [x] Play Console: Produkt pro_unbegrenzt angelegt (belegt durch den Kauftest: Preis 4,99 € kam von Google)
+- [ ] Jens: Produkt in App Store Connect anlegen (was dort nötig ist: BERICHT-IOS-KAUF.md, Frage 4)
+- [x] Android-Kauftest auf echtem Gerät bestanden (22.12.2026, Kauf-Test-Build versionCode 4 „2.1.0-kauftest“, interner Test): 3er-Grenze, Preis 4,99 € von Google, Testkauf, Pro nach „Daten löschen“ automatisch wiederhergestellt, Sicherung zurückspielen
+- [ ] Test auf echtem iPhone (TestFlight) nach Testplan G
+- [x] iOS-Kaufprüfung untersucht, nur gelesen, kein Code geändert (BERICHT-IOS-KAUF.md, 22.12.2026): TestFlight-Tester bekommen Pro nicht automatisch; bei Apples App-Prüfung ist es nicht ausgeschlossen
+- [ ] Entscheidung Jens: kleine Änderung in src/pro.js vor dem Einreichen (Vorschlag in BERICHT-IOS-KAUF.md, Frage 3), danach neuer iOS-Build
+- [ ] Review-Screenshot Pro-Fenster mit Preis für App Store Connect (Lilly, nach dem iPhone-Test, vor dem Einreichen)
 - [x] Unabhängige Prüfung (PRUEFBERICHT-2.1.0.md) und Korrekturen (PRUEFBERICHT-2.1.0-FIX.md), 21.12.2026: F1 Kauf-Test-Build für Android (Schalter nur beim Bauen), F2 Codemagic „iOS – Build, Sign & TestFlight“ fest 2.1.0 / Build 6 mit Abbruch, F3 Android nimmt Pro nie über leere Abfragen weg, F4 Hilfe: Android-Bestandskäufer ohne Google-Sicherung an kontakt@appvektor.com mit GPA-Bestellnummer (5 Sprachen), K1 Escape im Pro-Dialog schließt nicht mehr das Formular, K2 abgebrochene Apple-Anmeldung ohne falsche Meldung, K3 Android-Kauf hängt nicht mehr, K5 Grenze in der Hilfe aus dem Code, K6 Danke-Hinweis nur bei Daten aus 2.0.x; neue Tests tests/pro-pruefung.test.js
 - [x] Zweite unabhängige Prüfung (PRUEFBERICHT-2.1.0-RUNDE2.md), 21.12.2026: F1–F4, K1, K2, K3, K5, K6 im Code behoben; kein Release-Blocker. F1 im fertigen Store-Bundle geprüft (Schalter fest aus, Code von Test- und Store-Bundle unterscheidet sich nur in diesem Wert). F2: Codemagic bricht bei Version/Build ≠ 2.1.0 / 6 ab, ohne Paket kein Upload. Entscheidungen Jens: erstattete Android-Käufe behalten Pro; versionCode 4 = Kauf-Test, 5 = Store, iOS fest Build 6
 - [x] Ordner android/app/build von Jens gelöscht (gesperrte Datei vom alten Rechner)
