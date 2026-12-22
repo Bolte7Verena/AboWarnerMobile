@@ -60,7 +60,7 @@ Vor jeder Einreichung auf einem echten iPhone testen, nicht nur im Browser.
 - [x] Auf GitHub gesichert (16.11.2026, siehe Abschnitt „GitHub-Sicherung“)
 
 **Danach**
-- [ ] abo-warner-pro.com auf eigene Adressen je Sprache umbauen (bisher Erkennung + Umschalter ohne eigene Adresse)
+- [x] abo-warner-pro.com auf eigene Adressen je Sprache umbauen (ist live: /de, /en, /es, /fr, /pt; geprüft 22.12.2026)
 
 ---
 
@@ -327,7 +327,13 @@ Geprüft im Code von update-2.0.2. Noch nicht in den Stores.
 - [x] Texte in DE/EN/ES/FR/PT: Dialog, Meldungen, Statuszeile, Hilfe-Abschnitt „Kostenlos oder Pro?“, Datenschutz-Absatz „In-App-Kauf“
 - [x] Version 2.1.0: Android Store-Build versionCode 5, Kauf-Test-Build versionCode 4 („2.1.0-kauftest“), iOS Build fest 6 (21.12.2026, Prüfung F1/F2)
 - [x] Tests: tests/pro.test.js (alle Tests grün), Browsertest mit nachgebautem Store (43 Prüfungen, 5 Sprachen, 320/360 px), Android-Release lokal gebaut
-- [ ] Datenschutz-Absatz von Kira rechtlich prüfen lassen; Datenschutzseite abo-warner-pro.com nachziehen
+- [ ] Datenschutz-Absatz von Kira rechtlich prüfen lassen (App und Webseite, auch die neue Rechtsgrundlage auf der Webseite)
+- [x] Datenschutzseite abo-warner-pro.com um den In-App-Kauf ergänzt, 5 Sprachen (22.12.2026, Zweig datenschutz-2.1.0, Commit 58cb85f, gepusht, NICHT veröffentlicht; BERICHT-DATENSCHUTZ-WEB.md). appvektor.com braucht nichts
+- [x] Paket vc5 untersucht: keine INTERNET-, Standort-, Kamera- oder Foto-Berechtigung; Play Billing 9.2.1 bringt Googles Protokolldienst (CCT) und play-services-location 19.0.0 mit, beide aus der App heraus wirkungslos; Google „Datensicherheit“: weiter „keine Daten erhoben“, Apple: „No, we do not collect data“ (Antworten je Frage im Bericht)
+- [ ] Datenschutz-Abweichung in der App (nur gemeldet): „gespeichert wird nur, ob Pro freigeschaltet ist“ – tatsächlich auch Grund, Danke-Hinweis gezeigt, Anlegedatum
+- [x] Webseiten auf kostenlos + Pro umgestellt, je Zweig kostenlos-pro, gepusht, NICHT veröffentlicht (22.12.2026): abo-warner-pro.com (Startseite, Preiszeile, Abzeichen, FAQ mit 4 neuen Fragen, Titel, Beschreibung, Schema.org Preis 0; echte Marken in Vorschau und Logo-Leiste ersetzt; Commit 6e99bfd, enthält Teil A) und appvektor.com (Produkttext, „Fairer Preis“, „Wer steckt dahinter?“; Commit a2ac286); 5 Sprachen auf 360/390/1280 px geprüft; Vorschaubilder store-assets/webseite-vorschau/
+- [ ] Teil B erst veröffentlichen, wenn der Preis auf 0 steht (Befehle in BERICHT-DATENSCHUTZ-WEB.md, Abschnitt 5)
+- [ ] appvektor.com: App-Bildschirmfoto in der Produktkarte zeigt echte Marken (Netflix, Spotify Premium) – schon live, Verstoß gegen die feste Regel; neues Bild mit neutralen Beispielen nötig (Entscheidung Jens)
 - [x] Play Console: Produkt pro_unbegrenzt angelegt (belegt durch den Kauftest: Preis 4,99 € kam von Google)
 - [ ] Jens: Produkt in App Store Connect anlegen (was dort nötig ist: BERICHT-IOS-KAUF.md, Frage 4)
 - [x] Android-Kauftest auf echtem Gerät bestanden (22.12.2026, Kauf-Test-Build versionCode 4 „2.1.0-kauftest“, interner Test): 3er-Grenze, Preis 4,99 € von Google, Testkauf, Pro nach „Daten löschen“ automatisch wiederhergestellt, Sicherung zurückspielen
@@ -357,7 +363,7 @@ Geprüft im Code von update-2.0.2. Noch nicht in den Stores.
 - [x] Altes Bundle builds/AboWarnerPro-2.1.0-release-vc4.aab (Stand vor den Korrekturen) gelöscht (21.12.2026)
 - [ ] Play Console: Kauf-Test-Release (versionCode 4) nie in die Produktion hochstufen; Produktions-Release mit versionCode 5 neu anlegen (Runde 2, K-R1)
 - [ ] Später: Android-Kauf meldet evtl. „nicht geklappt“, obwohl Kauf noch läuft (beim Kauf-Test beobachten, Runde 2 K-R3); Codemagic-Prüfung für spätere Versionen um „Build größer als 5“ ergänzen (K-R4)
-- [ ] Webseiten („Einmalkauf 4,99 €“): erst zur Umstellung (Store-Texte und Prüfnotiz bei Apple seit 22.12.2026 eingetragen, siehe oben)
+- [x] Webseiten („Einmalkauf 4,99 €“) für die Umstellung vorbereitet (Zweige kostenlos-pro, siehe oben); Store-Texte und Prüfnotiz bei Apple seit 22.12.2026 eingetragen
 - [ ] Preis auf kostenlos erst nach Veröffentlichung von 2.1.0 und vor dem 10.01.2027 (der 10.01. zählt noch als Bestand)
 
 
