@@ -484,7 +484,7 @@ test('Apple: Als bezahlter Build zählt nur eine reine ganze Zahl, nie ein Wert 
     for (const version of ['1.0', '2.0.1', '5.0', '1.', '.5', '3.1']) {
         assert.equal(werteStoreAus('ios', iosBeleg('Production', version, NACH)).bestandGrund, null, `"${version}" nach dem Stichtag`);
     }
-    // Reine ganze Zahlen 1 bis 5 (auch mit Leerzeichen) zählen, 0 nicht über die Grenze hinaus
+    // Reine ganze Zahlen 1 bis 5 (auch mit Leerzeichen) zählen
     for (const version of ['1', '2', '4', '5', ' 5 ']) {
         assert.equal(werteStoreAus('ios', iosBeleg('Production', version, NACH)).bestandGrund, 'beleg', `"${version}" nach dem Stichtag`);
     }
