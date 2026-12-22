@@ -2,6 +2,8 @@
 
 Stand 22.12.2026 · **Nichts veröffentlicht**, nichts bei Google oder Apple eingetragen, vc5 nicht neu gebaut, nichts gemergt.
 
+> **Nachtrag 22.12.2026 (BERICHT-FIX-WEB-APP.md):** Store-Stand ist jetzt **vc6** (builds/AboWarnerPro-2.1.0-release-vc6.aab); vc5 liegt in builds/_alt und wird nicht hochgeladen. In vc6 nachgeprüft: gleiche Berechtigungen (kein INTERNET), gleiche Bibliotheksliste (244 Einträge gleich), gleiche Signatur. Die Antworten für Google und Apple unten gelten unverändert. Die Datenschutzseite ist inzwischen veröffentlicht, ebenso die neutralen Beispiele auf abo-warner-pro.com.
+
 | Projekt | Zweig | Inhalt | Commit |
 |---|---|---|---|
 | abo-warner-pro.com (G:\minimalist-landing-gen-main) | `datenschutz-2.1.0` (von `main` = Live-Stand) | Teil A: Datenschutz, 5 Sprachen | 58cb85f |

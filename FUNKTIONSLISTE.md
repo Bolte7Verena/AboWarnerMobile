@@ -325,26 +325,26 @@ Geprüft im Code von update-2.0.2. Noch nicht in den Stores.
 - [x] Eigene Plugins ohne Fremddienst: iOS StoreKit 2 (ios/App/App/KaufPlugin.swift), Android Google Play Billing 9.2.1 (KaufPlugin.java)
 - [x] Android: Googles Kauf-Bibliothek bringt einen Google-Protokolldienst mit Internet-Berechtigung mit; Entscheidung Jens: Internet-Berechtigung per Manifest entfernt (im fertigen Paket geprüft: kein INTERNET; neu: BILLING, ACCESS_NETWORK_STATE)
 - [x] Texte in DE/EN/ES/FR/PT: Dialog, Meldungen, Statuszeile, Hilfe-Abschnitt „Kostenlos oder Pro?“, Datenschutz-Absatz „In-App-Kauf“
-- [x] Version 2.1.0: Android Store-Build versionCode 5, Kauf-Test-Build versionCode 4 („2.1.0-kauftest“), iOS Build fest 6 (21.12.2026, Prüfung F1/F2)
+- [x] Version 2.1.0: Android Store-Build versionCode 6, Kauf-Test-Build versionCode 5 („2.1.0-kauftest“), iOS Build fest 7 (22.12.2026; vorher 5 / 4 / 6, Prüfung F1/F2)
 - [x] Tests: tests/pro.test.js (alle Tests grün), Browsertest mit nachgebautem Store (43 Prüfungen, 5 Sprachen, 320/360 px), Android-Release lokal gebaut
 - [ ] Datenschutz-Absatz von Kira rechtlich prüfen lassen (App und Webseite, auch die neue Rechtsgrundlage auf der Webseite)
 - [x] Datenschutzseite abo-warner-pro.com um den In-App-Kauf ergänzt, 5 Sprachen (22.12.2026, Zweig datenschutz-2.1.0, Commit 58cb85f, gepusht, NICHT veröffentlicht; BERICHT-DATENSCHUTZ-WEB.md). appvektor.com braucht nichts
 - [x] Paket vc5 untersucht: keine INTERNET-, Standort-, Kamera- oder Foto-Berechtigung; Play Billing 9.2.1 bringt Googles Protokolldienst (CCT) und play-services-location 19.0.0 mit, beide aus der App heraus wirkungslos; Google „Datensicherheit“: weiter „keine Daten erhoben“, Apple: „No, we do not collect data“ (Antworten je Frage im Bericht)
-- [ ] Datenschutz-Abweichung in der App (nur gemeldet): „gespeichert wird nur, ob Pro freigeschaltet ist“ – tatsächlich auch Grund, Danke-Hinweis gezeigt, Anlegedatum
+- [x] Datenschutz in der App, 5 Sprachen (22.12.2026, BERICHT-FIX-WEB-APP.md): „In-App-Kauf“ nennt jetzt den ganzen Stand von Pro (freigeschaltet, Grund, Danke-Hinweis, Anlegedatum), sinngleich zur Webseite; Abschnitt 2 richtiggestellt (Abos in einer Datei, Absender im lokalen Speicher der App); Hilfe gegen den Code geprüft, kein Fehler
 - [x] Webseiten auf kostenlos + Pro umgestellt, je Zweig kostenlos-pro, gepusht, NICHT veröffentlicht (22.12.2026): abo-warner-pro.com (Startseite, Preiszeile, Abzeichen, FAQ mit 4 neuen Fragen, Titel, Beschreibung, Schema.org Preis 0; echte Marken in Vorschau und Logo-Leiste ersetzt; Commit 6e99bfd, enthält Teil A) und appvektor.com (Produkttext, „Fairer Preis“, „Wer steckt dahinter?“; Commit a2ac286); 5 Sprachen auf 360/390/1280 px geprüft; Vorschaubilder store-assets/webseite-vorschau/
 - [ ] Teil B erst veröffentlichen, wenn der Preis auf 0 steht (Befehle in BERICHT-DATENSCHUTZ-WEB.md, Abschnitt 5)
-- [ ] appvektor.com: App-Bildschirmfoto in der Produktkarte zeigt echte Marken (Netflix, Spotify Premium) – schon live, Verstoß gegen die feste Regel; neues Bild mit neutralen Beispielen nötig (Entscheidung Jens)
+- [x] appvektor.com: App-Bild in der Produktkarte durch ein neues Bild mit neutralen Musterdaten ersetzt (gleiches Format 952 × 834 JPEG, tools/webseite-appbild.mjs), live seit 22.12.2026 (Zweig sprachen 6c68fee, auch in kostenlos-pro)
 - [x] Play Console: Produkt pro_unbegrenzt angelegt (belegt durch den Kauftest: Preis 4,99 € kam von Google)
 - [ ] Jens: Produkt in App Store Connect anlegen (was dort nötig ist: BERICHT-IOS-KAUF.md, Frage 4)
 - [x] Android-Kauftest auf echtem Gerät bestanden (22.12.2026, Kauf-Test-Build versionCode 4 „2.1.0-kauftest“, interner Test): 3er-Grenze, Preis 4,99 € von Google, Testkauf, Pro nach „Daten löschen“ automatisch wiederhergestellt, Sicherung zurückspielen
 - [ ] Test auf echtem iPhone (TestFlight) nach Testplan G
 - [x] iOS-Kaufprüfung untersucht, nur gelesen, kein Code geändert (BERICHT-IOS-KAUF.md, 22.12.2026): TestFlight-Tester bekommen Pro nicht automatisch; bei Apples App-Prüfung ist es nicht ausgeschlossen
 - [x] Änderung aus BERICHT-IOS-KAUF.md (Frage 3) von Jens freigegeben und eingebaut: Beleg nur mit Kaufdatum nach 01.01.2026, nicht bei Sandbox/Xcode, ohne lesbares Datum entscheidet der Build; neuer Stichtag 10.01.2027; 8 neue Tests, 404 von 404 grün (22.12.2026, BERICHT-STICHTAG.md)
-- [ ] iOS-Build 6 mit diesem Stand bei Codemagic bauen (noch nicht gebaut)
+- [ ] iOS-Build 7 mit diesem Stand bei Codemagic bauen (noch nicht gebaut; Projekt und Prüfschritt stehen auf 7)
 - [x] Prüfnotiz für Apple (store-assets/pruefnotiz-2.1.0.md, englischer Kasten) in Version 2.1.0 unter „App-Prüfungsinformationen → Notizen“ eingetragen; Kontaktdaten und „Anmeldung erforderlich: nein“ unverändert (22.12.2026)
 - [x] App Store Connect per API (22.12.2026, BERICHT-APPLE-TEXTE.md): vorbereitete Version 2.0.4 in 2.1.0 umbenannt (keine zweite Version), Veröffentlichung von „automatisch“ auf manuell gestellt; Name, Untertitel, Schlüsselwörter, Werbetext, Beschreibung, „Neu in dieser Version“ für de-DE, en-US, es-ES, fr-FR, pt-BR aus store-assets/store-texte-2.1.0.md eingetragen und Zeichen für Zeichen zurückgelesen: alles gleich; Apple hat kein Feld abgelehnt. Weitere Sprachvarianten gibt es dort nicht. Nicht eingereicht, kein Build zugeordnet; Preis, Länder, Hauptsprache, Bilder, TestFlight, In-App-Kauf unverändert
 - [x] Store-Texte 2.1.0 gegen den Code geprüft und nachgezählt: eine Korrektur, en-US „Free trials“ → „Trial periods“ (kein „kostenlos“ in keiner Sprache)
-- [ ] Bei der Einreichung von 2.1.0: Build 6 zuordnen und den In-App-Kauf pro_unbegrenzt mitschicken (bei Apple angelegt, Zustand „bereit zur Einreichung“, nur gelesen 22.12.2026)
+- [ ] Bei der Einreichung von 2.1.0: Build 7 zuordnen und den In-App-Kauf pro_unbegrenzt mitschicken (bei Apple angelegt, Zustand „bereit zur Einreichung“, nur gelesen 22.12.2026)
 - [ ] Google Play: Store-Texte 2.1.0 noch nicht hochgeladen
 - [x] Review-Screenshot Pro-Fenster, englisch: store-assets/apple-review/pro-fenster-en.png (22.12.2026, 1320 × 2868 PNG ohne Alpha, Preis „€4.99“; erstellt mit tools/apple-pruefbild.mjs aus dem fertigen www/ und einem nachgebauten App Store, App unverändert; BERICHT-APPLE-BILD.md). Nach dem iPhone-Test mit dem echten Fenster vergleichen; Hochladen in App Store Connect macht Jens
 - [x] Unabhängige Prüfung (PRUEFBERICHT-2.1.0.md) und Korrekturen (PRUEFBERICHT-2.1.0-FIX.md), 21.12.2026: F1 Kauf-Test-Build für Android (Schalter nur beim Bauen), F2 Codemagic „iOS – Build, Sign & TestFlight“ fest 2.1.0 / Build 6 mit Abbruch, F3 Android nimmt Pro nie über leere Abfragen weg, F4 Hilfe: Android-Bestandskäufer ohne Google-Sicherung an kontakt@appvektor.com mit GPA-Bestellnummer (5 Sprachen), K1 Escape im Pro-Dialog schließt nicht mehr das Formular, K2 abgebrochene Apple-Anmeldung ohne falsche Meldung, K3 Android-Kauf hängt nicht mehr, K5 Grenze in der Hilfe aus dem Code, K6 Danke-Hinweis nur bei Daten aus 2.0.x; neue Tests tests/pro-pruefung.test.js
@@ -361,7 +361,7 @@ Geprüft im Code von update-2.0.2. Noch nicht in den Stores.
 - [x] Android-Bundles gebaut (21.12.2026, Upload-Schlüssel wie 2.0.2, kein INTERNET; nicht hochgeladen): Kauf-Test builds/AboWarnerPro-2.1.0-kauftest-vc4.aab (4 / „2.1.0-kauftest“, nur interner Test), Store builds/AboWarnerPro-2.1.0-release-vc5.aab (5 / „2.1.0“)
 - [x] Store-Bundle vc5 neu gebaut mit Stichtag 10.01.2027 und neuer iPhone-Regel (22.12.2026, zuletzt nach den Korrekturen aus Runde 3: SHA-256 60c822bd…27a0ea; altes vc5 gelöscht; im Bundle geprüft: versionCode 5 / „2.1.0“, Kauf-Test-Schalter aus, neues Datum drin, kein INTERNET, gleiche Signatur; nicht hochgeladen). Das Test-Bundle vc4 ist unverändert und enthält noch den alten Stichtag; im Kauf-Test zählt das Installationsdatum aber nicht
 - [x] Altes Bundle builds/AboWarnerPro-2.1.0-release-vc4.aab (Stand vor den Korrekturen) gelöscht (21.12.2026)
-- [ ] Play Console: Kauf-Test-Release (versionCode 4) nie in die Produktion hochstufen; Produktions-Release mit versionCode 5 neu anlegen (Runde 2, K-R1)
+- [ ] Play Console: Kauf-Test-Release (versionCode 4) nie in die Produktion hochstufen; Produktions-Release mit versionCode 6 neu anlegen (builds/AboWarnerPro-2.1.0-release-vc6.aab; Runde 2, K-R1)
 - [ ] Später: Android-Kauf meldet evtl. „nicht geklappt“, obwohl Kauf noch läuft (beim Kauf-Test beobachten, Runde 2 K-R3); Codemagic-Prüfung für spätere Versionen um „Build größer als 5“ ergänzen (K-R4)
 - [x] Webseiten („Einmalkauf 4,99 €“) für die Umstellung vorbereitet (Zweige kostenlos-pro, siehe oben); Store-Texte und Prüfnotiz bei Apple seit 22.12.2026 eingetragen
 - [ ] Preis auf kostenlos erst nach Veröffentlichung von 2.1.0 und vor dem 10.01.2027 (der 10.01. zählt noch als Bestand)
@@ -425,7 +425,5 @@ Alle Repos privat, Konto Bolte7Verena. Anmeldung über den Git Credential Manage
 ---
 
 ## 7. Ideen für später
-
-- Demo-Daten src/demo-seed.js enthalten echte Markennamen (z. B. „Netflix“): durch neutrale Namen ersetzen (Entscheidung Jens 21.12.2026: später)
 
 - Weitere Sprachen, Märkte Naher Osten und China prüfen

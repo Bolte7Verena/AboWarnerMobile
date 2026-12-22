@@ -8,7 +8,7 @@ Stand: 21.12.2026 · Für Jens und Kira zur Freigabe · Erstellt von Lilly
 
 1. Gratis-Grenze: **3 Einträge** (nicht 2), alle Funktionen.
 2. Pro: unbegrenzt, Einmalkauf, Produkt-ID `pro_unbegrenzt`, nicht verbrauchbar. Preis immer aus dem Store.
-3. Ein gemeinsames Release **2.1.0** (enthält 2.0.3). Android versionCode 4, iOS Build 6. *Nachtrag 21.12.2026 (Prüfung F1/F2):* Android-Store-Build versionCode **5**, versionCode 4 ist der Kauf-Test-Build für den internen Test; iOS Build fest 6 (Codemagic zählt nicht mehr hoch, bricht sonst ab).
+3. Ein gemeinsames Release **2.1.0** (enthält 2.0.3). Android versionCode 4, iOS Build 6. *Nachtrag 21.12.2026 (Prüfung F1/F2):* Android-Store-Build versionCode **5**, versionCode 4 ist der Kauf-Test-Build für den internen Test; iOS Build fest 6 (Codemagic zählt nicht mehr hoch, bricht sonst ab). *Nachtrag 22.12.2026:* Store-Stand jetzt Android versionCode **6** (Kauf-Test wäre 5), iOS Build fest **7**.
 4. Stichtag Bestandskäufer: **10.01.2027** (umgesetzt einschließlich des 10.01. in jeder Zeitzone, Grenze 11.01.2027 12:00 UTC). *Nachtrag 22.12.2026:* vorher 31.01.2027. Geändert, weil gleich nach dem Start von 2.1.0 auf kostenlos umgestellt wird; sonst bekäme jeder, der im Januar kostenlos lädt, Pro geschenkt.
 5. iOS 15 bleibt unterstützt; dort ohne Kaufbeleg wie Pro.
 6. Pro-Status unklar (offline, Store antwortet nicht): wie Pro, nie sperren.
@@ -19,7 +19,7 @@ Stand: 21.12.2026 · Für Jens und Kira zur Freigabe · Erstellt von Lilly
 11. Google Play Billing einbauen, Datenschutz-Angaben prüfen.
 12. Kauf-Knopf: „Unbegrenzt freischalten – [Preis aus dem Store]“.
 13. Bestandskäufer bekommen einmalig einen Danke-Hinweis.
-14. Demo-Markennamen (src/demo-seed.js): Später-Liste.
+14. Demo-Markennamen (src/demo-seed.js): erledigt 22.12.2026, neutrale Namen (Entscheidung Jens, ersetzt „später“).
 15. Keine Fremd-SDKs, nur StoreKit 2 und Google Play Billing direkt.
 16. Alle neuen Texte in DE, EN, ES, FR, PT.
 17. (Nachfrage 21.12.2026) Googles Kauf-Bibliothek bringt einen Google-Protokolldienst mit Internet-Berechtigung mit. Entscheidung: **Internet-Berechtigung bleibt gesperrt** (per Manifest entfernt).
@@ -213,7 +213,7 @@ Jeweils auf iPhone (TestFlight) und Android (interner Test):
 10. **Name:** Die App heißt schon „Abo-Warner Pro“. Soll der Kauf trotzdem „Pro“ heißen („Pro kaufen“)? Alternative: „Unbegrenzt freischalten“.
 11. **Dank-Hinweis für Bestandsnutzer** (einmalig: „Du hast die App gekauft, für dich bleibt alles unbegrenzt“): ja oder nein?
 12. **Technisches Risiko:** iOS-Code kann ich auf diesem Rechner nicht übersetzen; jeder Versuch läuft über Codemagic. Kleine Fehler kosten jeweils einen Lauf.
-13. **Nebenbei gesehen, nicht Teil dieses Auftrags:** `src/demo-seed.js` enthält echte Markennamen (z. B. „Netflix“) als Demo-Einträge. Die Store-Screenshots wurden getrennt mit neutralen Daten gemacht, aber die Datei verstößt gegen die Marken-Regel. Später ändern?
+13. **Nebenbei gesehen, nicht Teil dieses Auftrags:** `src/demo-seed.js` enthält echte Markennamen (z. B. „Netflix“) als Demo-Einträge. Die Store-Screenshots wurden getrennt mit neutralen Daten gemacht, aber die Datei verstößt gegen die Marken-Regel. *Erledigt 22.12.2026 (Entscheidung Jens): neutrale Namen Streaming-Abo, Fitnessstudio, Haftpflichtversicherung, Musik-Abo.*
 
 ---
 

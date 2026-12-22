@@ -115,7 +115,7 @@ So wird getestet:
 - Damit sind prüfbar: Grenze 3, Kauf, Abbruch, ausstehende Zahlung, Wiederherstellen, Kaufbestätigung bei Google (G1, G4–G7, G13).
 - **Diesen Release nie in die Produktion übernehmen** („Release hochstufen“ in der Play Console nicht benutzen).
 
-### B) Store-Build (versionCode 5, für die Produktion)
+### B) Store-Build (versionCode 6, für die Produktion; Stand 22.12.2026, vorher 5)
 Neues Git-Bash-Fenster oder die Variablen ausdrücklich löschen:
 ```
 cd /g/AboWarnerMobile
@@ -125,24 +125,24 @@ node build.mjs
 npx cap sync android
 cd android
 ./gradlew bundleRelease --no-problems-report
-cp app/build/outputs/bundle/release/app-release.aab ../builds/AboWarnerPro-2.1.0-release-vc5.aab
+cp app/build/outputs/bundle/release/app-release.aab ../builds/AboWarnerPro-2.1.0-release-vc6.aab
 ```
 (In PowerShell: `Remove-Item Env:AWP_KAUF_TEST -ErrorAction SilentlyContinue`.)
 
 Kontrolle:
 - **Keine** „ACHTUNG“-Zeile im Protokoll.
-- Play Console zeigt **5 (2.1.0)**.
+- Play Console zeigt **6 (2.1.0)**.
 - Unten in der App steht **kein** gelber Hinweis.
 
-Weil 5 größer als 4 ist, ersetzt der Store-Build auf den Testhandys automatisch den Test-Build.
+Weil 6 größer als 4 und 5 ist, ersetzt der Store-Build auf den Testhandys automatisch den Test-Build. (Seit 22.12.2026 ist `storeVersionCode` 6: ein neuer Kauf-Test-Build bekäme 5. Das alte Store-Bundle vc5 liegt in builds/_alt und wird nicht hochgeladen.)
 
 ### Noch ein Test-Build nötig?
 In `android/app/build.gradle` den Wert `storeVersionCode` um 1 erhöhen (z. B. 6). Dann bekommt der Test-Build 5 und der Store-Build 6. Google nimmt jeden versionCode nur einmal an.
 
 ### iPhone
 - Auf Codemagic den Ablauf **„iOS – Build, Sign & TestFlight“** auf dem Branch `update-2.1.0` starten.
-- Er baut 2.1.0 mit Build 6 oder bricht ab.
-- Ein zweiter Lauf mit Build 6 scheitert bei Apple, weil die Nummer schon vergeben ist. Für einen neuen TestFlight-Build muss die Nummer im Projekt und in den beiden Prüfungen auf 7 gesetzt werden.
+- Er baut 2.1.0 mit Build 7 oder bricht ab (seit 22.12.2026, vorher Build 6).
+- Ein zweiter Lauf mit derselben Nummer scheitert bei Apple, weil die Nummer schon vergeben ist. Für einen neuen TestFlight-Build muss die Nummer im Projekt und in den beiden Prüfungen um 1 erhöht werden.
 
 ## 3. Geprüft
 - **Alle automatischen Tests:** 396 von 396 grün.
