@@ -210,7 +210,7 @@ test('F1 Kauf-Test-Build ist in der App sichtbar gekennzeichnet', () => {
 
 // ---------- F2: feste iOS-Buildnummer ----------
 
-test('F2 Codemagic "iOS – Build, Sign & TestFlight": fest 2.1.0 / Build 6, kein Hochzählen, Abbruch sonst', () => {
+test('F2 Codemagic "iOS – Build, Sign & TestFlight": fest 2.1.0 / Build 7, kein Hochzählen, Abbruch sonst', () => {
     const yaml = lies('codemagic.yaml');
     const start = yaml.indexOf('  ios-app-store:');
     const ende = yaml.indexOf('\n  ios-screenshots:');
@@ -219,14 +219,14 @@ test('F2 Codemagic "iOS – Build, Sign & TestFlight": fest 2.1.0 / Build 6, kei
     assert.match(ablauf, /name: iOS – Build, Sign & TestFlight/);
     assert.doesNotMatch(ablauf, /agvtool/, 'keine Nummer setzen');
     assert.doesNotMatch(ablauf, /get-latest-build-number/, 'kein "letzte + 1"');
-    assert.equal((ablauf.match(/ERWARTET_BUILD="6"/g) || []).length, 2, 'vor dem Bauen und im fertigen Paket');
+    assert.equal((ablauf.match(/ERWARTET_BUILD="7"/g) || []).length, 2, 'vor dem Bauen und im fertigen Paket');
     assert.equal((ablauf.match(/ERWARTET_VERSION="2\.1\.0"/g) || []).length, 2);
     assert.equal((ablauf.match(/exit 1/g) || []).length >= 4, true);
     assert.match(ablauf, /rm -f build\/ios\/ipa\/\*\.ipa/, 'falsches Paket wird gelöscht');
     assert.equal((ablauf.match(/- name: /g) || []).length, 6, 'gleich viele Schritte wie vorher');
     // Projekt passt dazu
     const pbx = lies('ios/App/App.xcodeproj/project.pbxproj');
-    assert.deepEqual([...new Set([...pbx.matchAll(/CURRENT_PROJECT_VERSION = (\d+);/g)].map((m) => m[1]))], ['6']);
+    assert.deepEqual([...new Set([...pbx.matchAll(/CURRENT_PROJECT_VERSION = (\d+);/g)].map((m) => m[1]))], ['7']);
     assert.deepEqual([...new Set([...pbx.matchAll(/MARKETING_VERSION = ([\d.]+);/g)].map((m) => m[1]))], ['2.1.0']);
 });
 
