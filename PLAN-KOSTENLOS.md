@@ -164,10 +164,12 @@ Alle Texte übersetze ich ins Englische, Spanische, Französische und Portugiesi
    - Lizenztester eintragen.
 4. Testen (G).
 5. **2.1.0 einreichen bzw. veröffentlichen, noch kostenpflichtig**, bei Apple zusammen mit dem In-App-Kauf. Prüfnotizen anpassen: Der alte Hinweis „in der App wird nichts verkauft“ gilt nicht mehr.
-6. **Erst wenn 2.1.0 auf beiden Plattformen live ist:** Preis auf kostenlos stellen.
+6. **Feste Reihenfolge für den Preis (Nachtrag 22.12.2026, Prüfung Runde 3, V1):**
+   - Den Preis in einem Store **erst auf 0 stellen, wenn 2.1.0 in genau diesem Store live ist**, und **spätestens am 10.01.2027**.
+   - Grund: Ist der Preis 0, solange noch 2.0.3 im Store ist, wird jeder, der gratis lädt, später Pro (iPhone über „Build 1–5“, beide über „Daten einer älteren Version“). Ist 2.1.0 nach dem 10.01. noch kostenpflichtig, bekommt ein zahlender Neukunde kein Pro.
+   - **Klappt das nicht bis zum 10.01.2027:** neues Datum in `src/pro.js` (`STICHTAG_GRENZE_MS`), neu bauen mit **iOS Build 7** und **Android versionCode 6**, erst dann umstellen.
    - Bei Apple lässt sich die Preisänderung vorab planen.
    - Bei Google ist sie endgültig (siehe C).
-   - In jedem Fall **vor dem Stichtag**.
 7. Danach Store-Texte und Webseiten anpassen (dort steht „Einmalkauf 4,99 €“).
 8. Der offene Google-Punkt „Preise zurückstellen (DE 0,09 €, PL 0,39 PLN)“ erledigt sich mit der Umstellung auf kostenlos. Vorher kurz prüfen, ob diese Preise für die App selbst gelten.
 
