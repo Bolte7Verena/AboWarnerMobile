@@ -3,7 +3,7 @@
 Stand 22.12.2026 · Kira · von Jens freigegeben (22.12.2026). App Store: am 22.12.2026 in Version 2.1.0 eingetragen (nicht eingereicht). Google Play: nicht hochgeladen.
 
 - Die Texte stimmen vor UND nach der Umstellung auf kostenlos. Das Wort „kostenlos“ und Preise stehen bewusst nirgends (Googles Regeln für Store-Einträge).
-- App-Name in beiden Stores gleich. Apple-Suchwörter wiederholen nichts aus Name und Untertitel.
+- App-Name in beiden Stores gleich. Apple-Suchwörter wiederholen kein Wort aus Name und Untertitel in gleicher Form (Einzahlformen wie „abos“ zu „Abo“ oder „subscription“ zu „Subscriptions“ stehen bewusst drin).
 - Beschreibung: neuer Abschnitt zu Pro und geänderte Internet-Zeile, sonst wie 2.0.2.
 
 ---
@@ -89,12 +89,12 @@ Gut zu wissen:
 Du hast nach „Abowarner“ oder „Abo Warner“ gesucht? Dann bist du hier richtig.
 ```
 
-**Was ist neu, Version 2.1.0, beide Stores** (max. 500, hier 240)
+**Was ist neu, Version 2.1.0, beide Stores** (max. 500, hier 239)
 
 ```text
 • Neu: Bis zu 3 Abos oder Verträge ohne Pro, mit allen Funktionen
 • Pro: unbegrenzt viele Einträge, einmal kaufen, kein Abo
-• Du hast die App schon gekauft? Dann hast du Pro automatisch und zahlst nichts noch einmal.
+• Du hast die App schon gekauft? Dann hast du Pro automatisch und zahlst nicht noch einmal.
 • Kleine Verbesserungen
 ```
 
