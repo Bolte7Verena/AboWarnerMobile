@@ -56,7 +56,7 @@ final class AboWarnerProUITests: XCTestCase {
         snapshot("01-Uebersicht")
 
         // Hinweis beim App-Start ("Kündigungsfrist endet bald", seit 2.0.2;
-        // Text = HINWEIS_TITEL in src/benachrichtigungsplan.js) — von Netflix
+        // Text = HINWEIS_TITEL in src/benachrichtigungsplan.js) — vom Streaming-Abo
         // in den Demo-Daten ausgelöst (Kündigung nur noch wenige Tage möglich).
         // Falls er noch sichtbar ist, eigene Aufnahme davon; sonst überspringen
         // wir diesen einen Screen, statt den ganzen Testlauf scheitern zu lassen.

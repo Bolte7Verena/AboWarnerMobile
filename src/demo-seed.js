@@ -16,8 +16,8 @@ const DEMO_ABOS = [
     // Tagen: rote Karte und Hinweis "Kündigungsfrist endet bald" beim Start
     // (siehe faelligkeitshinweis.js / benachrichtigungsplan.js).
     {
-        id: 'demo-netflix',
-        name: 'Netflix',
+        id: 'demo-streaming',
+        name: 'Streaming-Abo',
         kosten: 17.99,
         waehrung: 'EUR',
         turnus: 'Monatlich',
@@ -27,8 +27,8 @@ const DEMO_ABOS = [
     },
     // Gelb: Kündigung möglich bis in 20 Tagen (Zahlung in 50 Tagen, Frist 30).
     {
-        id: 'demo-fitlife',
-        name: 'Fitnessstudio FitLife',
+        id: 'demo-fitness',
+        name: 'Fitnessstudio',
         kosten: 29.99,
         waehrung: 'EUR',
         turnus: 'Monatlich',
@@ -49,12 +49,12 @@ const DEMO_ABOS = [
     },
     // "Gekündigt".
     {
-        id: 'demo-spotify',
-        name: 'Spotify Premium',
+        id: 'demo-musik',
+        name: 'Musik-Abo',
         kosten: 9.99,
         waehrung: 'EUR',
         turnus: 'Monatlich',
-        kategorie: 'Streaming',
+        kategorie: 'Musik',
         naechsteZahlung: inTagen(20),
         kuendigungsfristTage: 30,
         gekuendigt: true
