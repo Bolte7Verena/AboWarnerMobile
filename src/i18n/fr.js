@@ -169,6 +169,7 @@ export default {
     'daten.ersetzenTitel': 'Remplacer les abonnements actuels ?',
     'daten.enthaelt': 'La sauvegarde contient {anzahl}. ',
     'daten.werdenErsetzt': 'Vos {anzahl} actuels seront remplacés.',
+    'daten.werdenErsetzt.eins': 'Votre abonnement actuel sera remplacé.',
     'daten.keineVorhanden': 'Aucun abonnement n’est enregistré pour le moment.',
     'daten.ersetzen': 'Remplacer',
     'daten.abgebrochen': 'Restauration annulée. Rien n’a été modifié.',
@@ -196,8 +197,8 @@ export default {
     'pro.ausstehend': 'Votre achat n’est pas encore finalisé. Dès que le paiement sera confirmé, Pro sera débloqué automatiquement.',
     'pro.fehler': 'L’achat n’a pas abouti. Veuillez réessayer plus tard.',
     'pro.wiederhergestellt': 'Pro a été restauré. Vous pouvez maintenant ajouter des abonnements et des contrats sans limite.',
-    'pro.nichtGefundenIos': 'Aucun achat Pro n’a été trouvé pour ce compte Apple. Êtes-vous connecté avec le même compte Apple que lors de l’achat ?',
-    'pro.nichtGefundenAndroid': 'Aucun achat Pro n’a été trouvé pour ce compte Google. Êtes-vous connecté au Play Store avec le même compte que lors de l’achat ?',
+    'pro.nichtGefundenIos': 'Aucun achat Pro n’a été trouvé pour ce compte Apple. Êtes-vous connecté avec le même compte Apple que lors de l’achat ? Vous aviez acheté l’application avant le passage au nouveau modèle ? Écrivez-nous à kontakt@appvektor.com, nous vous aiderons.',
+    'pro.nichtGefundenAndroid': 'Aucun achat Pro n’a été trouvé pour ce compte Google. Êtes-vous connecté au Play Store avec le même compte que lors de l’achat ? Vous aviez acheté l’application avant le passage au nouveau modèle ? Écrivez-nous à kontakt@appvektor.com, nous vous aiderons.',
     'pro.nichtErreichbarIos': 'Impossible de se connecter à l’App Store. Veuillez réessayer avec une connexion Internet.',
     'pro.nichtErreichbarAndroid': 'Impossible de se connecter à Google Play. Veuillez réessayer avec une connexion Internet.',
     'pro.dankTitel': 'Merci !',
@@ -214,6 +215,7 @@ export default {
     'sicherung.fremd': 'Ce fichier n’est pas une sauvegarde Abo-Warner.',
     'sicherung.keineAbos': 'La sauvegarde ne contient aucun abonnement.',
     'sicherung.beschaedigt': 'La sauvegarde est endommagée : {ungueltig} entrées sur {gesamt} sont incomplètes.',
+    'sicherung.beschaedigt.eins': 'La sauvegarde est endommagée : {ungueltig} entrée sur {gesamt} est incomplète.',
     'sicherung.doppelt': 'La sauvegarde est endommagée (entrées en double).',
 
     // --- Titres du menu Partager et noms de fichier ---
@@ -438,6 +440,7 @@ export default {
                 <p>Si vous aviez l’application avant le passage à ce modèle, vous avez Pro automatiquement. Sur un nouvel iPhone ou après une réinstallation, touchez « Restaurer les achats ».</p>
                 <p>Android : si vous passez à un nouveau téléphone avec la sauvegarde Google, Pro revient normalement automatiquement. Sans sauvegarde Google, l’application ne peut pas savoir que vous l’aviez avant le passage au nouveau modèle. Dans ce cas, écrivez à kontakt@appvektor.com en indiquant le numéro de commande figurant dans la confirmation d’achat de Google Play (il commence par « GPA. »).</p>
                 <p>Si vous avez acheté Pro dans l’application, touchez « Restaurer les achats » sur n’importe quel appareil. Connectez-vous avec le même compte Apple ou Google que lors de l’achat.</p>
+                <p>Vous aviez acheté l’application avant le passage au nouveau modèle et Pro a disparu après une réinstallation ? Écrivez-nous à kontakt@appvektor.com, nous vous aiderons.</p>
 
                 <h3>D’autres questions ?</h3>
                 <p>Touchez « Contact » tout en bas et écrivez-nous.</p>

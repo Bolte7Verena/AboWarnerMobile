@@ -168,6 +168,7 @@ export default {
     'daten.ersetzenTitel': 'Substituir as assinaturas atuais?',
     'daten.enthaelt': 'O backup contém {anzahl}. ',
     'daten.werdenErsetzt': 'Suas {anzahl} atuais serão substituídas.',
+    'daten.werdenErsetzt.eins': 'Sua assinatura atual será substituída.',
     'daten.keineVorhanden': 'No momento não há assinaturas salvas.',
     'daten.ersetzen': 'Substituir',
     'daten.abgebrochen': 'Restauração cancelada. Nada foi alterado.',
@@ -195,8 +196,8 @@ export default {
     'pro.ausstehend': 'Sua compra ainda não foi concluída. Assim que o pagamento for confirmado, o Pro será desbloqueado automaticamente.',
     'pro.fehler': 'A compra não foi concluída. Tente novamente mais tarde.',
     'pro.wiederhergestellt': 'O Pro foi restaurado. Agora você pode adicionar assinaturas e contratos sem limite.',
-    'pro.nichtGefundenIos': 'Nenhuma compra do Pro foi encontrada para esta Conta Apple. Você está conectado com a mesma Conta Apple usada na compra?',
-    'pro.nichtGefundenAndroid': 'Nenhuma compra do Pro foi encontrada para esta Conta do Google. Você está conectado na Play Store com a mesma conta usada na compra?',
+    'pro.nichtGefundenIos': 'Nenhuma compra do Pro foi encontrada para esta Conta Apple. Você está conectado com a mesma Conta Apple usada na compra? Você comprou o app antes da mudança? Escreva para kontakt@appvektor.com e nós vamos ajudar você.',
+    'pro.nichtGefundenAndroid': 'Nenhuma compra do Pro foi encontrada para esta Conta do Google. Você está conectado na Play Store com a mesma conta usada na compra? Você comprou o app antes da mudança? Escreva para kontakt@appvektor.com e nós vamos ajudar você.',
     'pro.nichtErreichbarIos': 'Sem conexão com a App Store. Tente novamente com conexão à internet.',
     'pro.nichtErreichbarAndroid': 'Sem conexão com o Google Play. Tente novamente com conexão à internet.',
     'pro.dankTitel': 'Obrigado!',
@@ -213,6 +214,7 @@ export default {
     'sicherung.fremd': 'Este arquivo não é um backup do Abo-Warner.',
     'sicherung.keineAbos': 'O backup não contém nenhuma assinatura.',
     'sicherung.beschaedigt': 'O backup está danificado: {ungueltig} de {gesamt} registros estão incompletos.',
+    'sicherung.beschaedigt.eins': 'O backup está danificado: {ungueltig} de {gesamt} registros está incompleto.',
     'sicherung.doppelt': 'O backup está danificado (registros duplicados).',
 
     // --- Títulos do menu Compartilhar e nomes de arquivo ---
@@ -284,7 +286,7 @@ export default {
     'pdf.spalteZahlung': 'Próximo pagamento',
     'pdf.spalteKuendigung': 'Cancelar até',
     'pdf.spalteStatus': 'Status',
-    'pdf.jederzeit': 'sempre',
+    'pdf.jederzeit': 'a qualquer momento',
     'pdf.laeuft': 'ativa',
     'pdf.probe': 'Teste até {datum}',
     'pdf.gekuendigtZum': 'cancelada, termina em {datum}',
@@ -437,6 +439,7 @@ export default {
                 <p>Se você já tinha o app antes da mudança para este modelo, já tem o Pro automaticamente. Em um iPhone novo ou depois de reinstalar o app, toque em “Restaurar compras”.</p>
                 <p>Android: se você passar para um celular novo usando o backup do Google, o Pro normalmente volta automaticamente. Sem o backup do Google, o app não consegue saber que você já o tinha antes da mudança. Nesse caso, escreva para kontakt@appvektor.com e informe o número do pedido que está na confirmação de compra do Google Play (ele começa com “GPA.”).</p>
                 <p>Se você comprou o Pro no app, toque em “Restaurar compras” em qualquer aparelho. Entre com a mesma Conta Apple ou Conta do Google usada na compra.</p>
+                <p>Você comprou o app antes da mudança e o Pro sumiu depois de reinstalar? Escreva para kontakt@appvektor.com e nós vamos ajudar você.</p>
 
                 <h3>Ainda tem dúvidas?</h3>
                 <p>Toque em “Contato” no final e escreva para nós.</p>

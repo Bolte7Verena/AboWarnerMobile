@@ -14,7 +14,7 @@
  */
 
 import { Calculator, TURNUS_MONATE, parseBetrag, parseDatumISO, formatiereDatumISO } from './calculator.js';
-import { t } from './i18n.js';
+import { t, tAnzahl } from './i18n.js';
 
 export const MAX_DATEIGROESSE_BYTES = 5 * 1024 * 1024;
 
@@ -118,7 +118,7 @@ export function pruefeSicherung(text) {
     if (ungueltig > 0) {
         return fehler(ungueltig === liste.length
             ? t('sicherung.fremd')
-            : t('sicherung.beschaedigt', { ungueltig, gesamt: liste.length }));
+            : tAnzahl('sicherung.beschaedigt', ungueltig, { ungueltig, gesamt: liste.length }));
     }
 
     const ids = new Set(abos.map((abo) => abo.id));

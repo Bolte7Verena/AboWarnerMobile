@@ -168,6 +168,7 @@ export default {
     'daten.ersetzenTitel': '¿Reemplazar las suscripciones actuales?',
     'daten.enthaelt': 'La copia de seguridad contiene {anzahl}. ',
     'daten.werdenErsetzt': 'Tus {anzahl} actuales se reemplazarán.',
+    'daten.werdenErsetzt.eins': 'Tu suscripción actual se reemplazará.',
     'daten.keineVorhanden': 'En este momento no hay suscripciones guardadas.',
     'daten.ersetzen': 'Reemplazar',
     'daten.abgebrochen': 'Restauración cancelada. No se ha modificado nada.',
@@ -195,8 +196,8 @@ export default {
     'pro.ausstehend': 'Tu compra aún no se ha completado. En cuanto se confirme el pago, Pro se desbloqueará automáticamente.',
     'pro.fehler': 'La compra no se ha podido completar. Inténtalo de nuevo más tarde.',
     'pro.wiederhergestellt': 'Pro se ha restaurado. Ya puedes añadir suscripciones y contratos sin límite.',
-    'pro.nichtGefundenIos': 'No se ha encontrado ninguna compra de Pro para esta cuenta de Apple. ¿Has iniciado sesión con la misma cuenta de Apple que usaste para comprar?',
-    'pro.nichtGefundenAndroid': 'No se ha encontrado ninguna compra de Pro para esta cuenta de Google. ¿Has iniciado sesión en Play Store con la misma cuenta que usaste para comprar?',
+    'pro.nichtGefundenIos': 'No se ha encontrado ninguna compra de Pro para esta cuenta de Apple. ¿Has iniciado sesión con la misma cuenta de Apple que usaste para comprar? ¿Compraste la app antes del cambio? Escríbenos a kontakt@appvektor.com y te ayudamos.',
+    'pro.nichtGefundenAndroid': 'No se ha encontrado ninguna compra de Pro para esta cuenta de Google. ¿Has iniciado sesión en Play Store con la misma cuenta que usaste para comprar? ¿Compraste la app antes del cambio? Escríbenos a kontakt@appvektor.com y te ayudamos.',
     'pro.nichtErreichbarIos': 'No hay conexión con App Store. Inténtalo de nuevo con conexión a internet.',
     'pro.nichtErreichbarAndroid': 'No hay conexión con Google Play. Inténtalo de nuevo con conexión a internet.',
     'pro.dankTitel': '¡Gracias!',
@@ -213,6 +214,7 @@ export default {
     'sicherung.fremd': 'Este archivo no es una copia de seguridad de Abo-Warner.',
     'sicherung.keineAbos': 'La copia de seguridad no contiene suscripciones.',
     'sicherung.beschaedigt': 'La copia de seguridad está dañada: {ungueltig} de {gesamt} entradas están incompletas.',
+    'sicherung.beschaedigt.eins': 'La copia de seguridad está dañada: {ungueltig} de {gesamt} entradas está incompleta.',
     'sicherung.doppelt': 'La copia de seguridad está dañada (entradas duplicadas).',
 
     // --- Títulos del menú Compartir y nombres de archivo ---
@@ -284,7 +286,7 @@ export default {
     'pdf.spalteZahlung': 'Próximo pago',
     'pdf.spalteKuendigung': 'Cancelar hasta',
     'pdf.spalteStatus': 'Estado',
-    'pdf.jederzeit': 'siempre',
+    'pdf.jederzeit': 'en cualquier momento',
     'pdf.laeuft': 'activa',
     'pdf.probe': 'Prueba hasta el {datum}',
     'pdf.gekuendigtZum': 'cancelada, termina el {datum}',
@@ -437,6 +439,7 @@ export default {
                 <p>Si ya tenías la app antes del cambio a este modelo, tienes Pro automáticamente. En un iPhone nuevo o tras reinstalar la app, toca «Restaurar compras».</p>
                 <p>Android: Si pasas a un móvil nuevo con la copia de seguridad de Google, Pro suele volver automáticamente. Sin la copia de seguridad de Google, la app no puede saber que ya la tenías antes del cambio. En ese caso, escribe a kontakt@appvektor.com e indica el número de pedido de la confirmación de compra de Google Play (empieza por «GPA.»).</p>
                 <p>Si compraste Pro en la app, toca «Restaurar compras» en cualquier dispositivo. Inicia sesión con la misma cuenta de Apple o de Google que usaste para comprar.</p>
+                <p>¿Compraste la app antes del cambio y Pro no aparece tras reinstalarla? Escríbenos a kontakt@appvektor.com y te ayudamos.</p>
 
                 <h3>¿Tienes preguntas?</h3>
                 <p>Toca «Contacto» al final de la app y escríbenos.</p>

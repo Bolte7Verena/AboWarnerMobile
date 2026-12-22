@@ -444,7 +444,7 @@ async function stelleSicherungWiederHer(datei) {
         titel: t('daten.ersetzenTitel'),
         text: t('daten.enthaelt', { anzahl: anzahlText(pruefung.abos.length) })
             + (vorhandene.length > 0
-                ? t('daten.werdenErsetzt', { anzahl: anzahlText(vorhandene.length) })
+                ? tAnzahl('daten.werdenErsetzt', vorhandene.length, { anzahl: anzahlText(vorhandene.length) })
                 : t('daten.keineVorhanden')),
         bestaetigenText: t('daten.ersetzen'),
         abbrechenText: t('knopf.abbrechen'),

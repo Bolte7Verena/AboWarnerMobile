@@ -170,6 +170,7 @@ export default {
     'daten.ersetzenTitel': 'Vorhandene Abos ersetzen?',
     'daten.enthaelt': 'Die Sicherung enthält {anzahl}. ',
     'daten.werdenErsetzt': 'Deine aktuellen {anzahl} werden dadurch ersetzt.',
+    'daten.werdenErsetzt.eins': 'Dein aktuelles Abo wird dadurch ersetzt.',
     'daten.keineVorhanden': 'Zurzeit sind keine Abos gespeichert.',
     'daten.ersetzen': 'Ersetzen',
     'daten.abgebrochen': 'Wiederherstellung abgebrochen. Es wurde nichts geändert.',
@@ -197,8 +198,8 @@ export default {
     'pro.ausstehend': 'Dein Kauf ist noch nicht abgeschlossen. Sobald die Zahlung bestätigt ist, wird Pro automatisch freigeschaltet.',
     'pro.fehler': 'Der Kauf hat nicht geklappt. Bitte versuch es später noch einmal.',
     'pro.wiederhergestellt': 'Pro ist wiederhergestellt. Du kannst jetzt unbegrenzt viele Abos und Verträge eintragen.',
-    'pro.nichtGefundenIos': 'Für diesen Apple-Account wurde kein Pro-Kauf gefunden. Bist du mit demselben Apple-Account angemeldet wie beim Kauf?',
-    'pro.nichtGefundenAndroid': 'Für dieses Google-Konto wurde kein Pro-Kauf gefunden. Bist du im Play Store mit demselben Konto angemeldet wie beim Kauf?',
+    'pro.nichtGefundenIos': 'Für diesen Apple-Account wurde kein Pro-Kauf gefunden. Bist du mit demselben Apple-Account angemeldet wie beim Kauf? Hattest du die App schon vor der Umstellung gekauft? Dann schreib uns an kontakt@appvektor.com, wir helfen dir.',
+    'pro.nichtGefundenAndroid': 'Für dieses Google-Konto wurde kein Pro-Kauf gefunden. Bist du im Play Store mit demselben Konto angemeldet wie beim Kauf? Hattest du die App schon vor der Umstellung gekauft? Dann schreib uns an kontakt@appvektor.com, wir helfen dir.',
     'pro.nichtErreichbarIos': 'Keine Verbindung zum App Store. Bitte versuch es mit Internetverbindung noch einmal.',
     'pro.nichtErreichbarAndroid': 'Keine Verbindung zu Google Play. Bitte versuch es mit Internetverbindung noch einmal.',
     'pro.dankTitel': 'Danke!',
@@ -215,6 +216,7 @@ export default {
     'sicherung.fremd': 'Diese Datei ist keine Abo-Warner-Sicherung.',
     'sicherung.keineAbos': 'Die Sicherung enthält keine Abos.',
     'sicherung.beschaedigt': 'Die Sicherung ist beschädigt: {ungueltig} von {gesamt} Einträgen sind unvollständig.',
+    'sicherung.beschaedigt.eins': 'Die Sicherung ist beschädigt: {ungueltig} von {gesamt} Einträgen ist unvollständig.',
     'sicherung.doppelt': 'Die Sicherung ist beschädigt (doppelte Einträge).',
 
     // --- Teilen-Menü (Titel) und Dateinamen ---
@@ -435,6 +437,7 @@ export default {
                 <p>Hattest du die App schon vor der Umstellung auf dieses Modell, hast du Pro automatisch. Auf einem neuen iPhone oder nach dem Neuinstallieren tippst du auf „Käufe wiederherstellen“.</p>
                 <p>Android: Ziehst du mit der Google-Sicherung auf ein neues Handy um, ist Pro normalerweise wieder da. Ohne Google-Sicherung kann die App nicht erkennen, dass du sie schon vor der Umstellung hattest. Schreib dann bitte an kontakt@appvektor.com und gib die Bestellnummer aus der Kaufbestätigung von Google Play an (sie beginnt mit „GPA.“).</p>
                 <p>Hast du Pro in der App gekauft, tippst du auf jedem Gerät auf „Käufe wiederherstellen“. Melde dich dafür mit demselben Apple-Account bzw. Google-Konto an wie beim Kauf.</p>
+                <p>Du hast die App schon vor der Umstellung gekauft und Pro fehlt nach einer Neuinstallation? Schreib uns an kontakt@appvektor.com, wir helfen dir.</p>
 
                 <h3>Noch Fragen?</h3>
                 <p>Tippe ganz unten auf „Kontakt“ und schreib uns.</p>
