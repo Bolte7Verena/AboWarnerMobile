@@ -320,7 +320,7 @@ Geprüft im Code von update-2.0.2. Noch nicht in den Stores.
 - [x] Kostenlos bis 3 Einträge (Abos und Verträge, auch gekündigte), alle Funktionen; ab dem 4. erscheint statt des Formulars der Pro-Dialog; zweite Prüfung beim Speichern (Eingaben bleiben stehen)
 - [x] Pro = Einmalkauf "pro_unbegrenzt" (nicht verbrauchbar), Knopf „Unbegrenzt freischalten – [Preis aus dem Store]“, nie fester Preis im Code
 - [x] „Käufe wiederherstellen“ im Dialog und in der neuen Statuszeile unter „Daten sichern“
-- [x] Bestandskäufer automatisch Pro (Stichtag 31.01.2027 einschließlich): iPhone über Apples Kaufbeleg (Kaufdatum vor Stichtag oder Build 1–5; Testumgebung zählt nicht), Android über das erste Installationsdatum, beide zusätzlich über Daten einer älteren Version beim ersten Start; einmaliger Danke-Hinweis
+- [x] Bestandskäufer automatisch Pro (Stichtag 10.01.2027 einschließlich, vorher 31.01.2027, geändert 22.12.2026): iPhone über Apples Kaufbeleg (Kaufdatum vor Stichtag oder Build 1–5; zählt nicht bei Umgebung Sandbox/Xcode und nicht bei Kaufdatum bis 01.01.2026), Android über das erste Installationsdatum, beide zusätzlich über Daten einer älteren Version beim ersten Start; einmaliger Danke-Hinweis
 - [x] Unklarer Stand (offline, Store antwortet nicht, iOS 15 ohne Beleg) = Pro, nie gesperrt; Kauf bleibt offline erhalten; Entzug nur bei gemeldeter Erstattung (nur Apple meldet das; Android nimmt Pro nie weg, seit Prüfung F3)
 - [x] Eigene Plugins ohne Fremddienst: iOS StoreKit 2 (ios/App/App/KaufPlugin.swift), Android Google Play Billing 9.2.1 (KaufPlugin.java)
 - [x] Android: Googles Kauf-Bibliothek bringt einen Google-Protokolldienst mit Internet-Berechtigung mit; Entscheidung Jens: Internet-Berechtigung per Manifest entfernt (im fertigen Paket geprüft: kein INTERNET; neu: BILLING, ACCESS_NETWORK_STATE)
@@ -333,17 +333,20 @@ Geprüft im Code von update-2.0.2. Noch nicht in den Stores.
 - [x] Android-Kauftest auf echtem Gerät bestanden (22.12.2026, Kauf-Test-Build versionCode 4 „2.1.0-kauftest“, interner Test): 3er-Grenze, Preis 4,99 € von Google, Testkauf, Pro nach „Daten löschen“ automatisch wiederhergestellt, Sicherung zurückspielen
 - [ ] Test auf echtem iPhone (TestFlight) nach Testplan G
 - [x] iOS-Kaufprüfung untersucht, nur gelesen, kein Code geändert (BERICHT-IOS-KAUF.md, 22.12.2026): TestFlight-Tester bekommen Pro nicht automatisch; bei Apples App-Prüfung ist es nicht ausgeschlossen
-- [ ] Entscheidung Jens: kleine Änderung in src/pro.js vor dem Einreichen (Vorschlag in BERICHT-IOS-KAUF.md, Frage 3), danach neuer iOS-Build
+- [x] Änderung aus BERICHT-IOS-KAUF.md (Frage 3) von Jens freigegeben und eingebaut: Beleg nur mit Kaufdatum nach 01.01.2026, nicht bei Sandbox/Xcode, ohne lesbares Datum entscheidet der Build; neuer Stichtag 10.01.2027; 8 neue Tests, 404 von 404 grün (22.12.2026, BERICHT-STICHTAG.md)
+- [ ] iOS-Build 6 mit diesem Stand bei Codemagic bauen (noch nicht gebaut)
+- [ ] Prüfnotiz für Apple (Entwurf store-assets/pruefnotiz-2.1.0.md) von Jens freigeben und beim Einreichen eintragen
 - [ ] Review-Screenshot Pro-Fenster mit Preis für App Store Connect (Lilly, nach dem iPhone-Test, vor dem Einreichen)
 - [x] Unabhängige Prüfung (PRUEFBERICHT-2.1.0.md) und Korrekturen (PRUEFBERICHT-2.1.0-FIX.md), 21.12.2026: F1 Kauf-Test-Build für Android (Schalter nur beim Bauen), F2 Codemagic „iOS – Build, Sign & TestFlight“ fest 2.1.0 / Build 6 mit Abbruch, F3 Android nimmt Pro nie über leere Abfragen weg, F4 Hilfe: Android-Bestandskäufer ohne Google-Sicherung an kontakt@appvektor.com mit GPA-Bestellnummer (5 Sprachen), K1 Escape im Pro-Dialog schließt nicht mehr das Formular, K2 abgebrochene Apple-Anmeldung ohne falsche Meldung, K3 Android-Kauf hängt nicht mehr, K5 Grenze in der Hilfe aus dem Code, K6 Danke-Hinweis nur bei Daten aus 2.0.x; neue Tests tests/pro-pruefung.test.js
 - [x] Zweite unabhängige Prüfung (PRUEFBERICHT-2.1.0-RUNDE2.md), 21.12.2026: F1–F4, K1, K2, K3, K5, K6 im Code behoben; kein Release-Blocker. F1 im fertigen Store-Bundle geprüft (Schalter fest aus, Code von Test- und Store-Bundle unterscheidet sich nur in diesem Wert). F2: Codemagic bricht bei Version/Build ≠ 2.1.0 / 6 ab, ohne Paket kein Upload. Entscheidungen Jens: erstattete Android-Käufe behalten Pro; versionCode 4 = Kauf-Test, 5 = Store, iOS fest Build 6
 - [x] Ordner android/app/build von Jens gelöscht (gesperrte Datei vom alten Rechner)
 - [x] Android-Bundles gebaut (21.12.2026, Upload-Schlüssel wie 2.0.2, kein INTERNET; nicht hochgeladen): Kauf-Test builds/AboWarnerPro-2.1.0-kauftest-vc4.aab (4 / „2.1.0-kauftest“, nur interner Test), Store builds/AboWarnerPro-2.1.0-release-vc5.aab (5 / „2.1.0“)
+- [x] Store-Bundle vc5 neu gebaut mit Stichtag 10.01.2027 und neuer iPhone-Regel (22.12.2026, SHA-256 6632ee53…71559d; altes vc5 gelöscht; im Bundle geprüft: versionCode 5 / „2.1.0“, Kauf-Test-Schalter aus, neues Datum drin, kein INTERNET, gleiche Signatur; nicht hochgeladen). Das Test-Bundle vc4 ist unverändert und enthält noch den alten Stichtag; im Kauf-Test zählt das Installationsdatum aber nicht
 - [x] Altes Bundle builds/AboWarnerPro-2.1.0-release-vc4.aab (Stand vor den Korrekturen) gelöscht (21.12.2026)
 - [ ] Play Console: Kauf-Test-Release (versionCode 4) nie in die Produktion hochstufen; Produktions-Release mit versionCode 5 neu anlegen (Runde 2, K-R1)
 - [ ] Später: Android-Kauf meldet evtl. „nicht geklappt“, obwohl Kauf noch läuft (beim Kauf-Test beobachten, Runde 2 K-R3); Codemagic-Prüfung für spätere Versionen um „Build größer als 5“ ergänzen (K-R4)
 - [ ] Store-Texte, Webseiten („Einmalkauf 4,99 €“), Prüfnotizen für Apple: erst zur Umstellung
-- [ ] Preis auf kostenlos erst nach Veröffentlichung von 2.1.0 und vor dem 31.01.2027
+- [ ] Preis auf kostenlos erst nach Veröffentlichung von 2.1.0 und vor dem 10.01.2027 (der 10.01. zählt noch als Bestand)
 
 
 ## 4. Vor dem Start in den Stores (kein App-Code, nur zur Übersicht)

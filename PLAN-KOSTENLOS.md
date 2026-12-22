@@ -9,7 +9,7 @@ Stand: 21.12.2026 · Für Jens und Kira zur Freigabe · Erstellt von Lilly
 1. Gratis-Grenze: **3 Einträge** (nicht 2), alle Funktionen.
 2. Pro: unbegrenzt, Einmalkauf, Produkt-ID `pro_unbegrenzt`, nicht verbrauchbar. Preis immer aus dem Store.
 3. Ein gemeinsames Release **2.1.0** (enthält 2.0.3). Android versionCode 4, iOS Build 6. *Nachtrag 21.12.2026 (Prüfung F1/F2):* Android-Store-Build versionCode **5**, versionCode 4 ist der Kauf-Test-Build für den internen Test; iOS Build fest 6 (Codemagic zählt nicht mehr hoch, bricht sonst ab).
-4. Stichtag Bestandskäufer: **31.01.2027** (umgesetzt einschließlich des 31.01. in jeder Zeitzone).
+4. Stichtag Bestandskäufer: **10.01.2027** (umgesetzt einschließlich des 10.01. in jeder Zeitzone, Grenze 11.01.2027 12:00 UTC). *Nachtrag 22.12.2026:* vorher 31.01.2027. Geändert, weil gleich nach dem Start von 2.1.0 auf kostenlos umgestellt wird; sonst bekäme jeder, der im Januar kostenlos lädt, Pro geschenkt.
 5. iOS 15 bleibt unterstützt; dort ohne Kaufbeleg wie Pro.
 6. Pro-Status unklar (offline, Store antwortet nicht): wie Pro, nie sperren.
 7. Alle Einträge zählen zur Grenze (Abos und Verträge, auch gekündigte).
@@ -85,6 +85,7 @@ Zusätzlich gibt es eine **lokale Markierung auf dem Gerät**: Beim ersten Start
 
 1. **Kaufbeleg von Apple (AppTransaction):** Er enthält das Datum des ursprünglichen Downloads/Kaufs und die ursprüngliche Buildnummer. Er ist von Apple signiert und wird auf dem Gerät geprüft, es gehen keine Daten an uns.
    - Pro, wenn das Kaufdatum vor dem Stichtag liegt oder die ursprüngliche Buildnummer 5 oder kleiner ist (alle bezahlten Builds).
+   - *Nachtrag 22.12.2026 (BERICHT-IOS-KAUF.md, Freigabe Jens):* Der Beleg zählt nur, wenn das Kaufdatum nach dem 01.01.2026 liegt, und nicht bei der Umgebung „Sandbox“ oder „Xcode“ (sonst schon). Fehlt das Kaufdatum oder ist es unlesbar, entscheidet die Buildnummer.
 2. **Lokale Markierung** zusätzlich.
 3. **Neues Gerät oder Neuinstallation:** Der Kaufbeleg kommt über den Apple-Account zurück. ✅ Sicher, braucht aber einmal Internet.
 4. **⚠️ Testumgebung (TestFlight und Apples Prüfung):** Apple liefert dort immer Build „1.0“ und ein Platzhalter-Datum. Damit sähe jeder Tester und jeder Apple-Prüfer wie ein Bestandsnutzer aus, und der Prüfer fände den Kauf nie. Dafür lehnt Apple Apps ab. Lösung: In Apples Testumgebung wird der Kaufbeleg nicht beachtet, es zählt nur die lokale Markierung.

@@ -4,11 +4,18 @@
  * - Kostenlos: bis zu GRATIS_GRENZE Einträge (Abos und Verträge), alle Funktionen.
  * - Pro: einmaliger In-App-Kauf "pro_unbegrenzt" (nicht verbrauchbar), unbegrenzt
  *   viele Einträge. Der Preis kommt immer aus dem Store, nie aus dem Code.
- * - Bestandskäufer (App vor dem Stichtag 31.01.2027 erhalten) sind automatisch Pro:
+ * - Bestandskäufer (App vor dem Stichtag 10.01.2027 erhalten) sind automatisch Pro:
  *     iPhone:  Apples Kaufbeleg (AppTransaction): ursprüngliches Kaufdatum vor dem
  *              Stichtag oder ursprüngliche Buildnummer <= 5 (alle bezahlten Builds).
- *              In Apples Testumgebung (TestFlight, App-Prüfung) liefert Apple immer
- *              "1.0" und ein Platzhalter-Datum, deshalb zählt der Beleg dort nicht.
+ *              In Apples Testumgebung (TestFlight) liefert Apple immer "1.0" und das
+ *              Datum 01.08.2013. Deshalb zählt der Beleg nicht
+ *              - bei der Umgebung "Sandbox" oder "Xcode" (sonst schon, auch bei einem
+ *                unerwarteten Text: im Zweifel für den Käufer), und
+ *              - wenn das Kaufdatum am oder vor dem 01.01.2026 liegt. So früh kann
+ *                niemand gekauft haben (erstes iOS-Projekt 08/2026, Start 11/2026).
+ *                Das schützt auch die App-Prüfung, falls Apple dort nicht "Sandbox"
+ *                meldet (Bericht BERICHT-IOS-KAUF.md). Der Stand ist dann klar: kostenlos.
+ *              Fehlt das Kaufdatum oder ist es unlesbar, entscheidet die Buildnummer.
  *     Android: erstes Installationsdatum der App auf diesem Gerät vor dem Stichtag.
  *              Ausnahme Kauf-Test-Build (beim Bauen gesetzt, AWP_KAUF_TEST=ja, siehe
  *              android/app/build.gradle): dort zählt das Installationsdatum nicht,
@@ -36,8 +43,12 @@
 
 export const GRATIS_GRENZE = 3;
 export const PRODUKT_ID = 'pro_unbegrenzt';
-// Stichtag 31.01.2027 einschließlich, in jeder Zeitzone: bis 01.02.2027 12:00 UTC.
-export const STICHTAG_GRENZE_MS = Date.UTC(2027, 1, 1, 12, 0, 0);
+// Stichtag 10.01.2027 einschließlich, in jeder Zeitzone: bis 11.01.2027 12:00 UTC.
+export const STICHTAG_GRENZE_MS = Date.UTC(2027, 0, 11, 12, 0, 0);
+// iPhone: Ein Kaufbeleg mit Kaufdatum am oder vor diesem Zeitpunkt ist kein echter Kauf
+// (Apples Testumgebung meldet 01.08.2013). Kaufdatum muss danach liegen.
+export const FRUEHESTES_ECHTES_KAUFDATUM_MS = Date.UTC(2026, 0, 1, 0, 0, 0);
+const TEST_UMGEBUNGEN = ['sandbox', 'xcode'];
 export const LETZTER_BEZAHLTER_IOS_BUILD = 5;
 export const PRO_DATEI = 'pro-status.json';
 export const PRO_SPEICHER_KEY = 'abo-warner:pro-status';
@@ -95,12 +106,20 @@ export function werteStoreAus(plattform, antwort = {}) {
         const beleg = antwort.beleg;
         const belegKlar = antwort.belegStatus === 'ok' && !!beleg && typeof beleg === 'object';
         let bestandGrund = null;
-        if (belegKlar && beleg.umgebung === 'Production') {
-            const datum = Number(beleg.urspruenglichesKaufdatum);
+        const testUmgebung = belegKlar && TEST_UMGEBUNGEN.includes(String(beleg.umgebung ?? '').trim().toLowerCase());
+        if (belegKlar && !testUmgebung) {
+            // Kaufdatum fehlt (null, leer) oder ist unlesbar -> nur die Buildnummer entscheidet.
+            const rohDatum = beleg.urspruenglichesKaufdatum;
+            const datum = rohDatum === null || rohDatum === undefined || rohDatum === '' ? NaN : Number(rohDatum);
+            const datumLesbar = Number.isFinite(datum) && datum > 0;
             const build = buildNummer(beleg.urspruenglicheVersion);
-            const vorStichtag = Number.isFinite(datum) && datum > 0 && datum < STICHTAG_GRENZE_MS;
             const bezahlterBuild = Number.isFinite(build) && build <= LETZTER_BEZAHLTER_IOS_BUILD;
-            if (vorStichtag || bezahlterBuild) bestandGrund = 'beleg';
+            if (datumLesbar) {
+                // Zu früh = Testbeleg: kein Bestand, auch nicht über die Buildnummer.
+                if (datum > FRUEHESTES_ECHTES_KAUFDATUM_MS && (datum < STICHTAG_GRENZE_MS || bezahlterBuild)) bestandGrund = 'beleg';
+            } else if (bezahlterBuild) {
+                bestandGrund = 'beleg';
+            }
         }
         return { bestandGrund, kauf, widerrufen: antwort.widerrufen === true, belegKlar, kaufTest: false };
     }

@@ -7,7 +7,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {
-    GRATIS_GRENZE, PRODUKT_ID, STICHTAG_GRENZE_MS, LETZTER_BEZAHLTER_IOS_BUILD, PRO_DATEI, PRO_SPEICHER_KEY,
+    GRATIS_GRENZE, PRODUKT_ID, STICHTAG_GRENZE_MS, FRUEHESTES_ECHTES_KAUFDATUM_MS, LETZTER_BEZAHLTER_IOS_BUILD, PRO_DATEI, PRO_SPEICHER_KEY,
     darfAnlegen, hatAltdaten, deuteZustand, leererZustand, werteStoreAus, fuehreZusammen, berechnePro, erzeugeProVerwaltung
 } from '../src/pro.js';
 import { SPRACHEN } from '../src/i18n.js';
@@ -23,13 +23,16 @@ test('Feste Werte: Grenze 3, Produkt pro_unbegrenzt, letzter bezahlter iOS-Build
     assert.equal(LETZTER_BEZAHLTER_IOS_BUILD, 5);
 });
 
-test('Stichtag: 31.01.2027 zählt in jeder Zeitzone noch mit, 01.02.2027 nicht mehr', () => {
-    // 31.01.2027 23:59 in Samoa (UTC-11) = 01.02.2027 10:59 UTC
-    assert.ok(Date.UTC(2027, 1, 1, 10, 59) < STICHTAG_GRENZE_MS);
-    // 31.01.2027 23:59 in Berlin
-    assert.ok(Date.UTC(2027, 0, 31, 22, 59) < STICHTAG_GRENZE_MS);
-    // 01.02.2027 14:00 in Berlin = 13:00 UTC
-    assert.ok(Date.UTC(2027, 1, 1, 13, 0) >= STICHTAG_GRENZE_MS);
+test('Stichtag: 10.01.2027 zählt in jeder Zeitzone noch mit, 11.01.2027 nicht mehr', () => {
+    assert.equal(STICHTAG_GRENZE_MS, Date.UTC(2027, 0, 11, 12, 0, 0), 'Grenze 11.01.2027 12:00 UTC');
+    // 10.01.2027 23:59 in Samoa (UTC-11) = 11.01.2027 10:59 UTC
+    assert.ok(Date.UTC(2027, 0, 11, 10, 59) < STICHTAG_GRENZE_MS);
+    // 10.01.2027 23:59 in Berlin
+    assert.ok(Date.UTC(2027, 0, 10, 22, 59) < STICHTAG_GRENZE_MS);
+    // 11.01.2027 14:00 in Berlin = 13:00 UTC
+    assert.ok(Date.UTC(2027, 0, 11, 13, 0) >= STICHTAG_GRENZE_MS);
+    // Früheste echte Kaufzeit iPhone: 01.01.2026
+    assert.equal(FRUEHESTES_ECHTES_KAUFDATUM_MS, Date.UTC(2026, 0, 1));
 });
 
 // ---------- Grenze ----------
@@ -439,3 +442,66 @@ test('Android: Internet-Berechtigung wird im Manifest entfernt', () => {
     assert.match(manifest, /xmlns:tools="http:\/\/schemas\.android\.com\/tools"/);
 });
 
+
+// ---------- Neu 22.12.2026: Stichtag 10.01.2027, Schutz für Apples App-Prüfung ----------
+
+test('Apple: Umgebung "Production", Build "1.0", Datum 01.08.2013 (Testwerte) -> kostenlos, Stand klar', () => {
+    const a = werteStoreAus('ios', iosBeleg('Production', '1.0', 1375340400000));
+    assert.equal(a.bestandGrund, null, 'zu früh: auch Build 1 zählt nicht');
+    assert.equal(a.belegKlar, true, 'klar -> kostenlos, Prüfer sieht den Kauf');
+});
+
+test('Apple: Production, Build 3, gekauft 15.12.2026 -> Pro (Bestand)', () => {
+    assert.equal(werteStoreAus('ios', iosBeleg('Production', '3', Date.UTC(2026, 11, 15))).bestandGrund, 'beleg');
+});
+
+test('Apple: unbekannter Umgebungstext, echtes Datum -> Pro (im Zweifel für den Käufer)', () => {
+    for (const umgebung of ['production', 'PRODUCTION', 'Unbekannt', '', undefined, null]) {
+        assert.equal(werteStoreAus('ios', iosBeleg(umgebung, '9', Date.UTC(2026, 11, 15))).bestandGrund, 'beleg', String(umgebung));
+    }
+    // Sandbox/Xcode in jeder Schreibweise zählen nie, auch mit echtem Datum
+    for (const umgebung of ['Sandbox', 'sandbox', ' Xcode ', 'XCODE']) {
+        assert.equal(werteStoreAus('ios', iosBeleg(umgebung, '3', Date.UTC(2026, 11, 15))).bestandGrund, null, umgebung);
+    }
+});
+
+test('Apple: Kaufdatum fehlt oder unlesbar -> Buildnummer entscheidet', () => {
+    for (const datum of [undefined, null, '', 'abc', NaN, 0, -5]) {
+        assert.equal(werteStoreAus('ios', iosBeleg('Production', '4', datum)).bestandGrund, 'beleg', `Build 4, Datum ${datum}`);
+        assert.equal(werteStoreAus('ios', iosBeleg('Production', '6', datum)).bestandGrund, null, `Build 6, Datum ${datum}`);
+    }
+});
+
+test('Apple: Kaufdatum genau 01.01.2026 00:00 UTC zählt nicht, eine Millisekunde später schon', () => {
+    assert.equal(werteStoreAus('ios', iosBeleg('Production', '9', FRUEHESTES_ECHTES_KAUFDATUM_MS)).bestandGrund, null);
+    assert.equal(werteStoreAus('ios', iosBeleg('Production', '9', FRUEHESTES_ECHTES_KAUFDATUM_MS + 1)).bestandGrund, 'beleg');
+});
+
+test('Stichtag iPhone: gekauft am 10.01.2027 -> Pro, am 12.01.2027 -> kostenlos', async () => {
+    // 10.01.2027 23:59 in Samoa (UTC-11), Berlin mittags und 00:01 in Kiritimati (UTC+14)
+    for (const datum of [Date.UTC(2027, 0, 11, 10, 59), Date.UTC(2027, 0, 10, 11, 0), Date.UTC(2027, 0, 9, 10, 1)]) {
+        const v = await starte('ios', geraet(), fakeStore(iosBeleg('Production', '6', datum)));
+        assert.deepEqual([v.info().pro, v.info().grund], [true, 'bestand'], new Date(datum).toISOString());
+    }
+    for (const datum of [Date.UTC(2027, 0, 12, 0, 0), Date.UTC(2027, 0, 12, 23, 0)]) {
+        const v = await starte('ios', geraet(), fakeStore(iosBeleg('Production', '6', datum)));
+        assert.deepEqual([v.info().pro, v.info().grund], [false, 'kostenlos'], new Date(datum).toISOString());
+    }
+});
+
+test('Stichtag Android: installiert am 10.01.2027 -> Pro, am 12.01.2027 -> kostenlos', async () => {
+    for (const datum of [Date.UTC(2027, 0, 11, 10, 59), Date.UTC(2027, 0, 10, 11, 0), Date.UTC(2027, 0, 9, 10, 1)]) {
+        const v = await starte('android', geraet(), fakeStore({ kaufAktiv: false, ersteInstallation: datum }));
+        assert.deepEqual([v.info().pro, v.info().grund], [true, 'bestand'], new Date(datum).toISOString());
+    }
+    for (const datum of [Date.UTC(2027, 0, 12, 0, 0), Date.UTC(2027, 0, 12, 23, 0)]) {
+        const v = await starte('android', geraet(), fakeStore({ kaufAktiv: false, ersteInstallation: datum }));
+        assert.deepEqual([v.info().pro, v.info().grund], [false, 'kostenlos'], new Date(datum).toISOString());
+    }
+});
+
+test('Apple-Prüfer mit Testwerten unter "Production": ganzer Ablauf kostenlos, 4. Eintrag gesperrt', async () => {
+    const v = await starte('ios', geraet(), fakeStore(iosBeleg('Production', '1.0', 1375340400000)));
+    assert.deepEqual([v.info().pro, v.info().grund], [false, 'kostenlos']);
+    assert.equal(darfAnlegen(v.info().pro, 3), false);
+});

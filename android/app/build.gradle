@@ -14,7 +14,7 @@ if (hatSigningConfig) {
 
 // Kauf-Test-Build (ab 2.1.0): Nur wenn beim Bauen die Umgebungsvariable
 // AWP_KAUF_TEST=ja gesetzt ist, ignoriert die App das erste Installationsdatum
-// (sonst wäre bis zum Stichtag 31.01.2027 jede Android-Installation automatisch
+// (sonst wäre bis zum Stichtag 10.01.2027 jede Android-Installation automatisch
 // Pro und der Kauf im internen Test nicht prüfbar). Im Code steht der Schalter
 // nie fest auf "an". Der Test-Build bekommt einen eigenen, KLEINEREN versionCode
 // und den Namen "2.1.0-kauftest"; der Store-Build (ohne Variable) liegt immer
