@@ -396,10 +396,10 @@ assinatura,gerenciador,cancelar,gastos,lembrete,teste,custos,mensalidade,fatura,
 Gerenciador de assinaturas e contratos: custos e prazos. Sem conta, sem banco.
 ```
 
-**Werbetext, nur App Store** (max. 170, hier 136)
+**Werbetext, nur App Store** (max. 170, hier 141)
 
 ```text
-Todas as suas assinaturas e contratos à vista: custos, prazos de cancelamento e lembretes. Sem conta, sem acesso ao banco, sem anúncios.
+Todas as suas assinaturas e contratos sob controle: custos, prazos de cancelamento e lembretes. Sem conta, sem acesso ao banco, sem anúncios.
 ```
 
 **Beschreibung, beide Stores** (max. 4000, hier 2696)
