@@ -223,7 +223,7 @@ export default {
     'datei.pdf': 'Resumen-suscripciones',
 
     // --- Carta de cancelación: ventana ---
-    'brief.titel': 'Carta de cancelación — {name}',
+    'brief.titel': 'Carta de cancelación – {name}',
     'brief.probeHinweis': 'Tu periodo de prueba termina el <strong>{datum}</strong>. Cancela antes; si no, empezarás a pagar.',
     'brief.jederzeitHinweis': 'Esta suscripción se puede cancelar en cualquier momento. Cancela antes del próximo pago del <strong>{datum}</strong> para que no se cobre nada más.',
     'brief.fristHinweis': 'Para que la cancelación llegue a tiempo, el proveedor debe recibirla a más tardar el <strong>{datum}</strong>.',

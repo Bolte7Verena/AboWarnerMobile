@@ -223,7 +223,7 @@ export default {
     'datei.pdf': 'Visao-geral-assinaturas',
 
     // --- Carta de cancelamento: janela ---
-    'brief.titel': 'Carta de cancelamento — {name}',
+    'brief.titel': 'Carta de cancelamento – {name}',
     'brief.probeHinweis': 'Seu período de teste termina em <strong>{datum}</strong>. Cancele antes, senão a assinatura passa a ser cobrada.',
     'brief.jederzeitHinweis': 'Esta assinatura pode ser cancelada a qualquer momento. Cancele antes do próximo pagamento em <strong>{datum}</strong> para que nada mais seja cobrado.',
     'brief.fristHinweis': 'Para que o cancelamento chegue a tempo, o fornecedor deve recebê-lo até <strong>{datum}</strong>.',

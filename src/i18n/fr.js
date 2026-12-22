@@ -224,7 +224,7 @@ export default {
     'datei.pdf': 'Abonnements-vue-ensemble',
 
     // --- Lettre de résiliation : fenêtre ---
-    'brief.titel': 'Lettre de résiliation — {name}',
+    'brief.titel': 'Lettre de résiliation – {name}',
     'brief.probeHinweis': 'Votre période d’essai se termine le <strong>{datum}</strong>. Résiliez avant, sinon l’abonnement devient payant.',
     'brief.jederzeitHinweis': 'Cet abonnement est résiliable à tout moment. Résiliez avant le prochain paiement du <strong>{datum}</strong> pour ne plus être débité.',
     'brief.fristHinweis': 'Pour que la résiliation prenne effet à temps, le prestataire doit la recevoir au plus tard le <strong>{datum}</strong>.',

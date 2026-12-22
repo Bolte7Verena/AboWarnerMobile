@@ -166,7 +166,7 @@ export default {
     'daten.pdf': 'Overview as PDF',
     'daten.pdfText': 'A list of all your subscriptions, only for reading, printing or sharing. This is not a backup: nothing can be restored from the PDF. To be able to restore your data, please use “Create backup”.',
     'daten.erstellt': 'Backup created: {pfad}',
-    'daten.erstellenFehler': 'Backup failed — please try again.',
+    'daten.erstellenFehler': 'Backup failed – please try again.',
     'daten.zuGross': 'This file is too large to be an Abo-Warner backup. Your existing subscriptions remain unchanged.',
     'daten.nichtLesbar': 'The file could not be read. Your existing subscriptions remain unchanged.',
     'daten.ersetzenTitel': 'Replace existing subscriptions?',
@@ -178,7 +178,7 @@ export default {
     'daten.wiederherstellenFehler': 'Restore failed. Please try again.',
     'daten.wiederhergestellt': 'Backup restored: {anzahl}.',
     'daten.pdfErstellt': 'PDF created: {pfad}',
-    'daten.pdfFehler': 'The PDF could not be created — please try again.',
+    'daten.pdfFehler': 'The PDF could not be created – please try again.',
 
     'pro.freischalten': 'Unlock unlimited',
     'pro.wiederherstellen': 'Restore purchases',
@@ -227,7 +227,7 @@ export default {
     'datei.pdf': 'Subscription-overview',
 
     // --- Cancellation letter: dialog ---
-    'brief.titel': 'Cancellation letter — {name}',
+    'brief.titel': 'Cancellation letter – {name}',
     'brief.probeHinweis': 'Your trial ends on <strong>{datum}</strong>. Cancel before then, otherwise you will be charged.',
     'brief.jederzeitHinweis': 'This subscription can be canceled at any time. Cancel before the next payment on <strong>{datum}</strong> so that nothing more is charged.',
     'brief.fristHinweis': 'For the cancellation to take effect in time, the provider must receive it by <strong>{datum}</strong>.',
@@ -259,9 +259,9 @@ export default {
     'brief.teilen': 'Share as PDF',
     'brief.markieren': 'Mark subscription as canceled',
     'brief.kopiert': 'Copied to clipboard.',
-    'brief.kopierenFehler': 'Copying failed — please select and copy the text manually.',
+    'brief.kopierenFehler': 'Copying failed – please select and copy the text manually.',
     'brief.gespeichert': 'Saved as: {pfad}',
-    'brief.speichernFehler': 'Saving failed — please try again.',
+    'brief.speichernFehler': 'Saving failed – please try again.',
 
     // --- Cancellation letter: text (neutral, no reference to German law) ---
     'brief.platzhalterName': '[Your name]',
@@ -323,7 +323,7 @@ export default {
     'kontakt.schreib': 'Write to us by email:',
     'kontakt.kopieren': 'Copy address',
     'kontakt.kopiert': 'Address copied.',
-    'kontakt.kopierenFehler': 'Copying is not possible — select the address and copy it manually.',
+    'kontakt.kopierenFehler': 'Copying is not possible – select the address and copy it manually.',
     'kontakt.keinMailProgramm': 'If no email app opens, copy the address and write to us from your usual email service.',
     'kontakt.telefon': 'Phone: +49 421 9899 1701',
 

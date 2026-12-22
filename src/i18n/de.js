@@ -164,7 +164,7 @@ export default {
     'daten.pdf': 'Übersicht als PDF',
     'daten.pdfText': 'Eine Liste aller Abos, nur zum Lesen, Ausdrucken oder Weitergeben. Keine Sicherung: Aus der PDF lässt sich nichts wiederherstellen, dafür bitte „Sicherung erstellen“ nutzen.',
     'daten.erstellt': 'Sicherung erstellt: {pfad}',
-    'daten.erstellenFehler': 'Sicherung fehlgeschlagen — bitte erneut versuchen.',
+    'daten.erstellenFehler': 'Sicherung fehlgeschlagen – bitte erneut versuchen.',
     'daten.zuGross': 'Die Datei ist zu groß für eine Abo-Warner-Sicherung. Deine vorhandenen Abos bleiben unverändert.',
     'daten.nichtLesbar': 'Die Datei konnte nicht gelesen werden. Deine vorhandenen Abos bleiben unverändert.',
     'daten.ersetzenTitel': 'Vorhandene Abos ersetzen?',
@@ -176,7 +176,7 @@ export default {
     'daten.wiederherstellenFehler': 'Wiederherstellen fehlgeschlagen. Bitte erneut versuchen.',
     'daten.wiederhergestellt': 'Sicherung wiederhergestellt: {anzahl}.',
     'daten.pdfErstellt': 'PDF erstellt: {pfad}',
-    'daten.pdfFehler': 'PDF konnte nicht erstellt werden — bitte erneut versuchen.',
+    'daten.pdfFehler': 'PDF konnte nicht erstellt werden – bitte erneut versuchen.',
 
     'pro.freischalten': 'Unbegrenzt freischalten',
     'pro.wiederherstellen': 'Käufe wiederherstellen',
@@ -225,7 +225,7 @@ export default {
     'datei.pdf': 'Abo-Uebersicht',
 
     // --- Kündigungsschreiben: Fenster ---
-    'brief.titel': 'Kündigungsschreiben — {name}',
+    'brief.titel': 'Kündigungsschreiben – {name}',
     'brief.probeHinweis': 'Deine Probezeit endet am <strong>{datum}</strong>. Kündige vorher, sonst wird das Abo kostenpflichtig.',
     'brief.jederzeitHinweis': 'Dieses Abo ist jederzeit kündbar. Kündige vor der nächsten Zahlung am <strong>{datum}</strong>, damit nichts mehr abgebucht wird.',
     'brief.fristHinweis': 'Damit die Kündigung rechtzeitig wirkt, muss sie bis zum <strong>{datum}</strong> beim Anbieter sein.',
@@ -257,9 +257,9 @@ export default {
     'brief.teilen': 'Als PDF teilen',
     'brief.markieren': 'Abo als gekündigt markieren',
     'brief.kopiert': 'In die Zwischenablage kopiert.',
-    'brief.kopierenFehler': 'Kopieren fehlgeschlagen — bitte Text manuell markieren und kopieren.',
+    'brief.kopierenFehler': 'Kopieren fehlgeschlagen – bitte Text manuell markieren und kopieren.',
     'brief.gespeichert': 'Gespeichert unter: {pfad}',
-    'brief.speichernFehler': 'Speichern fehlgeschlagen — bitte erneut versuchen.',
+    'brief.speichernFehler': 'Speichern fehlgeschlagen – bitte erneut versuchen.',
 
     // --- Kündigungsschreiben: Text ---
     'brief.platzhalterName': '[Dein Name]',
@@ -321,7 +321,7 @@ export default {
     'kontakt.schreib': 'Schreib uns per E-Mail:',
     'kontakt.kopieren': 'Adresse kopieren',
     'kontakt.kopiert': 'Adresse kopiert.',
-    'kontakt.kopierenFehler': 'Kopieren nicht möglich — markiere die Adresse und kopiere sie manuell.',
+    'kontakt.kopierenFehler': 'Kopieren nicht möglich – markiere die Adresse und kopiere sie manuell.',
     'kontakt.keinMailProgramm': 'Öffnet sich kein Mail-Programm, kopiere die Adresse und schreib uns aus deinem gewohnten Mail-Dienst.',
     'kontakt.telefon': 'Telefon: 0049 421 9899 1701',
 
