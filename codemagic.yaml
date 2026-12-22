@@ -43,6 +43,14 @@ workflows:
           # Bauen; ohne gebautes Paket kann nichts zu Apple hochgeladen werden.
           ERWARTET_VERSION="2.1.0"
           ERWARTET_BUILD="6"
+          # Nur vom Branch update-2.1.0 bauen (CM_BRANCH = gebauter Branch, Codemagic-Doku
+          # "Built-in environment variables"). Auf master zählt ein älterer Ablauf noch hoch.
+          ERWARTET_BRANCH="update-2.1.0"
+          echo "Branch: $CM_BRANCH"
+          if [ "$CM_BRANCH" != "$ERWARTET_BRANCH" ]; then
+            echo "Falscher Branch ($CM_BRANCH), erwartet $ERWARTET_BRANCH. Abbruch." >&2
+            exit 1
+          fi
           PBX=ios/App/App.xcodeproj/project.pbxproj
           VERSIONEN=$(grep "MARKETING_VERSION = " "$PBX" | tr -dc '0-9.\n' | sort -u)
           BUILDS=$(grep "CURRENT_PROJECT_VERSION = " "$PBX" | tr -dc '0-9\n' | sort -u)
