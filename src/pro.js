@@ -16,6 +16,8 @@
  *                Das schützt auch die App-Prüfung, falls Apple dort nicht "Sandbox"
  *                meldet (Bericht BERICHT-IOS-KAUF.md). Der Stand ist dann klar: kostenlos.
  *              Fehlt das Kaufdatum oder ist es unlesbar, entscheidet die Buildnummer.
+ *              Als Buildnummer zählt nur eine reine ganze Zahl ("1" bis "5"); Werte mit
+ *              Punkt ("1.0", "2.1.0") zählen nie als bezahlter Build.
  *     Android: erstes Installationsdatum der App auf diesem Gerät vor dem Stichtag.
  *              Ausnahme Kauf-Test-Build (beim Bauen gesetzt, AWP_KAUF_TEST=ja, siehe
  *              android/app/build.gradle): dort zählt das Installationsdatum nicht,
@@ -89,9 +91,12 @@ export function hatAltdaten(dateinamen = [], speicherSchluessel = []) {
         || speicherSchluessel.some((key) => String(key).startsWith('abo-warner:') && key !== PRO_SPEICHER_KEY);
 }
 
-// Ursprüngliche iOS-Buildnummer ("5", "1.0") -> Zahl vor dem ersten Punkt, sonst NaN.
+// Ursprüngliche iOS-Buildnummer -> Zahl, nur bei einer reinen ganzen Zahl ("5").
+// Werte mit Punkt ("1.0" aus Apples Testumgebung, "2.0.1", "2.1.0") ergeben NaN und
+// zählen nie als bezahlter Build: Eine Versionsnummer wie "2.1.0" ergäbe sonst 2 <= 5,
+// und jeder neue Nutzer wäre für immer Pro. Bisherige Käufer erkennt das Kaufdatum.
 function buildNummer(wert) {
-    const treffer = /^\s*(\d+)(\.\d+)*\s*$/.exec(String(wert ?? ''));
+    const treffer = /^\s*(\d+)\s*$/.exec(String(wert ?? ''));
     return treffer ? Number(treffer[1]) : NaN;
 }
 

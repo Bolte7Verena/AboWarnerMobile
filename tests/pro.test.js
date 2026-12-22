@@ -472,6 +472,38 @@ test('Apple: Kaufdatum fehlt oder unlesbar -> Buildnummer entscheidet', () => {
     }
 });
 
+test('Apple: Als bezahlter Build zählt nur eine reine ganze Zahl, nie ein Wert mit Punkt (Runde 3, K2)', () => {
+    const NACH = Date.UTC(2027, 0, 20, 12, 0, 0);   // nach der Stichtag-Grenze
+    const GEKAUFT = Date.UTC(2026, 11, 15, 12, 0, 0); // 15.12.2026
+    // Vorgaben aus dem Auftrag
+    assert.equal(werteStoreAus('ios', iosBeleg('Production', '2.1.0', NACH)).bestandGrund, null, '"2.1.0" nach dem Stichtag = kostenlos');
+    assert.equal(werteStoreAus('ios', iosBeleg('Production', '2.0.1', GEKAUFT)).bestandGrund, 'beleg', '"2.0.1" gekauft 15.12.2026 = Pro (über das Datum)');
+    assert.equal(werteStoreAus('ios', iosBeleg('Production', '3', NACH)).bestandGrund, 'beleg', '"3" nach dem Stichtag = Pro');
+    assert.equal(werteStoreAus('ios', iosBeleg('Production', '6', NACH)).bestandGrund, null, '"6" nach dem Stichtag = kostenlos');
+    // Weitere Werte mit Punkt nach dem Stichtag: nie bezahlter Build
+    for (const version of ['1.0', '2.0.1', '5.0', '1.', '.5', '3.1']) {
+        assert.equal(werteStoreAus('ios', iosBeleg('Production', version, NACH)).bestandGrund, null, `"${version}" nach dem Stichtag`);
+    }
+    // Reine ganze Zahlen 1 bis 5 (auch mit Leerzeichen) zählen, 0 nicht über die Grenze hinaus
+    for (const version of ['1', '2', '4', '5', ' 5 ']) {
+        assert.equal(werteStoreAus('ios', iosBeleg('Production', version, NACH)).bestandGrund, 'beleg', `"${version}" nach dem Stichtag`);
+    }
+    // Ohne lesbares Datum: "1.0" (Apples Testwert) ist kein bezahlter Build mehr, "4" schon
+    assert.equal(werteStoreAus('ios', iosBeleg('Production', '1.0', undefined)).bestandGrund, null, '"1.0" ohne Datum');
+    assert.equal(werteStoreAus('ios', iosBeleg('Production', '2.1.0', null)).bestandGrund, null, '"2.1.0" ohne Datum');
+    assert.equal(werteStoreAus('ios', iosBeleg('Production', '4', null)).bestandGrund, 'beleg', '"4" ohne Datum');
+    // Kaufdatum vor dem Stichtag: bisherige Käufer weiter Pro, egal was als Version kommt
+    for (const version of ['2.0.1', '2.1.0', '1.0', '6', '', undefined]) {
+        assert.equal(werteStoreAus('ios', iosBeleg('Production', version, GEKAUFT)).bestandGrund, 'beleg', `"${version}" gekauft 15.12.2026`);
+    }
+});
+
+test('Apple: neuer Nutzer mit Version "2.1.0" nach dem Stichtag: ganzer Ablauf kostenlos', async () => {
+    const v = await starte('ios', geraet(), fakeStore(iosBeleg('Production', '2.1.0', Date.UTC(2027, 0, 20, 12, 0, 0))));
+    assert.equal(v.info().pro, false);
+    assert.equal(v.info().grund, 'kostenlos');
+});
+
 test('Apple: Kaufdatum genau 01.01.2026 00:00 UTC zählt nicht, eine Millisekunde später schon', () => {
     assert.equal(werteStoreAus('ios', iosBeleg('Production', '9', FRUEHESTES_ECHTES_KAUFDATUM_MS)).bestandGrund, null);
     assert.equal(werteStoreAus('ios', iosBeleg('Production', '9', FRUEHESTES_ECHTES_KAUFDATUM_MS + 1)).bestandGrund, 'beleg');
