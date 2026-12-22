@@ -140,7 +140,7 @@ test('Datenschutz nennt in beiden Sprachen alle gespeicherten Angaben', () => {
         assert.ok(de.includes(w), `de: ${w}`);
     }
     const en = SPRACHEN.en['datenschutz.inhalt'];
-    for (const w of ['contract number', 'customer number', "provider's address", 'sender details for the cancellation letter', 'stored only locally', 'does not transmit', 'safety copy', 'iCloud Backup', 'Android backup']) {
+    for (const w of ['contract number', 'customer number', 'provider’s address', 'sender details for the cancellation letter', 'stored only locally', 'does not transmit', 'safety copy', 'iCloud Backup', 'Android backup']) {
         assert.ok(en.includes(w), `en: ${w}`);
     }
     for (const [s, kopie] of [['es', 'copia de respaldo'], ['fr', 'copie de sécurité'], ['pt', 'cópia de segurança']]) {
