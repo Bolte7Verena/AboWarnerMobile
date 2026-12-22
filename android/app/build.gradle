@@ -20,7 +20,7 @@ if (hatSigningConfig) {
 // und den Namen "2.1.0-kauftest"; der Store-Build (ohne Variable) liegt immer
 // darüber und ersetzt ihn. Anleitung: PRUEFBERICHT-2.1.0-FIX.md.
 def kaufTest = System.getenv("AWP_KAUF_TEST") == "ja"
-def storeVersionCode = 6
+def storeVersionCode = 7
 if (kaufTest) {
     logger.warn("ACHTUNG: KAUF-TEST-BUILD (AWP_KAUF_TEST=ja): Installationsdatum wird ignoriert. Nur für den internen Test, NIE für die Produktion.")
 }
@@ -35,7 +35,7 @@ android {
         applicationId "com.abowarner.pro"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        // Store-Build 6, Kauf-Test-Build 5 (immer eins darunter).
+        // Store-Build 7, Kauf-Test-Build 6 (immer eins darunter).
         versionCode kaufTest ? storeVersionCode - 1 : storeVersionCode
         versionName kaufTest ? "2.1.0-kauftest" : "2.1.0"
         buildConfigField "boolean", "KAUF_TEST", kaufTest ? "true" : "false"
