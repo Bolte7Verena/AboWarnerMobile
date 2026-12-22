@@ -5,6 +5,8 @@
 //
 // Die App bleibt unverändert: Es läuft das fertige www/ (vorher `npm run build` und `node serve.mjs`, Port 4173).
 // Aufruf: node tools/webseite-appbild.mjs <Zieldatei.jpg>
+// Gestellte Uhr (damit das Bild nicht veraltet): AWP_BILD_HEUTE=JJJJ-MM-TT setzt "heute" für
+// die Musterdaten und für die App im Browser (Date wird nur in dieser Bild-Sitzung verschoben).
 import { spawn } from 'child_process';
 import fs from 'fs';
 import path from 'path';
@@ -14,7 +16,10 @@ const ZIEL = path.resolve(process.argv[2] || 'abowarner-screenshot-liste.jpg');
 const B = 952, H = 834; // Pixel des Bildes
 const MARKEN = /netflix|spotify|disney|youtube|microsoft|amazon|prime video|icloud|dazn|\bsky\b|telekom\b|vodafone|adobe|dropbox|hbo|paramount|deezer|tidal|audible|kindle|xbox|playstation|nintendo|paypal|whatsapp|facebook|instagram|tiktok|notion/gi;
 
-const heute = new Date(); heute.setHours(0, 0, 0, 0);
+const GESTELLT = process.env.AWP_BILD_HEUTE ? new Date(process.env.AWP_BILD_HEUTE + "T12:00:00") : null;
+if (GESTELLT && isNaN(GESTELLT)) throw new Error("AWP_BILD_HEUTE ungültig");
+const VERSATZ = GESTELLT ? GESTELLT.getTime() - Date.now() : 0;
+const heute = new Date(Date.now() + VERSATZ); heute.setHours(0, 0, 0, 0);
 const iso = (t) => { const d = new Date(heute); d.setDate(d.getDate() + t); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 const liste = [
   // Kündigung möglich bis in 5 Tagen -> rot
@@ -46,6 +51,7 @@ try {
   const c = (m, p) => send(m, p, sessionId);
   const ev = async (x) => { const r = await c('Runtime.evaluate', { expression: x, awaitPromise: true, returnByValue: true }); if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description || r.exceptionDetails.text); return r.result.value; };
   await c('Page.enable'); await c('Runtime.enable');
+  if (VERSATZ) await c('Page.addScriptToEvaluateOnNewDocument', { source: `(()=>{const V=${VERSATZ};const D=Date;class G extends D{constructor(...a){if(a.length===0)super(D.now()+V);else super(...a)}static now(){return D.now()+V}}window.Date=G})()` });
   const BREITE = Number(process.env.BREITE || 740);
   await c('Emulation.setDeviceMetricsOverride', { width: BREITE, height: 1400, deviceScaleFactor: 1, mobile: false });
   await c('Emulation.setScrollbarsHidden', { hidden: true });
