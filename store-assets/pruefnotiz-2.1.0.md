@@ -1,7 +1,7 @@
 # Prüfnotiz für Apple, Version 2.1.0 (Entwurf)
 
 Stand: 22.12.2026 · Lilly · Entwurf, von Jens freizugeben.
-Feld in App Store Connect: Version 2.1.0 → „App-Prüfungsinformationen“ → „Notizen“ (höchstens 4000 Zeichen). Der englische Text unten hat etwa 1900 Zeichen.
+Feld in App Store Connect: Version 2.1.0 → „App-Prüfungsinformationen“ → „Notizen“ (höchstens 4000 Zeichen). Der englische Text unten hat etwa 1930 Zeichen.
 Ersetzt den alten Hinweis „in der App wird nichts verkauft“. Der gilt ab 2.1.0 nicht mehr.
 
 Die Knopftexte sind aus `src/i18n/en.js` übernommen, genau so, wie sie in der App stehen.
@@ -30,7 +30,7 @@ Option A (via the limit):
 4. Tap "New subscription" again. Instead of the form, the purchase screen "Unlimited subscriptions with Pro" opens, with the button "Unlock unlimited – [price]", plus "Restore purchases" and "Not now".
 
 Option B (directly):
-Scroll to the bottom of the main screen, to the section "Back up your data". It shows "Free version: X of 3 entries used" with the buttons "Unlock unlimited" and "Restore purchases".
+Scroll to the bottom of the main screen, to the section "Back up your data". It shows "Free version: X of 3 entries used (subscriptions and contracts)." with the buttons "Unlock unlimited" and "Restore purchases".
 
 RESTORE PURCHASES
 "Restore purchases" is always available in the purchase screen and in the "Back up your data" section, as long as Pro is not active.
@@ -67,7 +67,7 @@ Weg A (über die Grenze):
 4. Noch einmal „Neues Abo“ antippen. Statt des Formulars öffnet sich das Kauf-Fenster „Unbegrenzt viele Abos mit Pro“ mit dem Knopf „Unbegrenzt freischalten – [Preis]“, dazu „Käufe wiederherstellen“ und „Nicht jetzt“.
 
 Weg B (direkt):
-Auf der Hauptseite ganz nach unten scrollen, zum Bereich „Daten sichern“. Dort steht „Kostenlose Version: X von 3 Einträgen genutzt“ mit den Knöpfen „Unbegrenzt freischalten“ und „Käufe wiederherstellen“.
+Auf der Hauptseite ganz nach unten scrollen, zum Bereich „Daten sichern“. Dort steht „Kostenlose Version: X von 3 Einträgen genutzt (Abos und Verträge).“ mit den Knöpfen „Unbegrenzt freischalten“ und „Käufe wiederherstellen“.
 
 **Käufe wiederherstellen**
 „Käufe wiederherstellen“ ist immer im Kauf-Fenster und im Bereich „Daten sichern“ zu finden, solange Pro nicht aktiv ist.
