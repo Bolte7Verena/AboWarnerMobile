@@ -26,7 +26,9 @@ Live-Versionen: appvektor.com 71a15701-60b5-47b6-b6ce-db6f38fdd628, abo-warner-p
 ## 2. Android-Bundle vc6
 
 `builds/AboWarnerPro-2.1.0-release-vc6.aab`
-**SHA-256: ef7b9e3df932545262b5ebf3cd26ebf75b0304134f09dd13701ed3dd1e5fbb59**
+**SHA-256 (neu, Runde-6-Fix, 22.12.2026): 73f0892f02613247a10b0a1340b308e730a74271d9dc6222c3ea192812b420c2**
+
+~~SHA-256: ef7b9e3df932545262b5ebf3cd26ebf75b0304134f09dd13701ed3dd1e5fbb59~~ – **ersetzt** (altes vc6 vor dem Runde-6-Fix, liegt als builds/_alt/AboWarnerPro-2.1.0-release-vc6-ERSETZT-ef7b9e3d.aab, nicht hochladen). Siehe BERICHT-RUNDE6-FIX.md.
 
 - versionCode 6, versionName „2.1.0“ (aapt2). „kauftest“ kommt nicht vor, im Bauprotokoll gibt es keine ACHTUNG-Zeile, AWP_KAUF_TEST war nicht gesetzt → Schalter aus.
 - Signatur: dasselbe Zertifikat wie vc5 (SHA-256 19:72:C2:4C:…:22:04:2B).
