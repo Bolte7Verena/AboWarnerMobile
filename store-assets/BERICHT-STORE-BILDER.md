@@ -67,19 +67,19 @@ Das sind 75 Bilder.
 
 ## Vorstellungsgrafiken
 
-Die 5 vorhandenen Grafiken wurden angesehen und unverändert übernommen:
+Die 5 vorhandenen Grafiken wurden angesehen und zunächst unverändert übernommen (am 22.12.2026 abends neu erstellt, siehe „Korrektur 22.12.2026 abends“):
 - de „Alle Abos & Verträge im Blick.“
 - en „All subscriptions & contracts at a glance.“
 - es „Suscripciones y contratos a la vista.“
 - fr „Abonnements et contrats bien en vue.“
-- pt „Assinaturas e contratos à vista.“
+- pt „Assinaturas e contratos à vista.“ (jetzt „Assinaturas e contratos sob controle.“)
 
 Sie enthalten keinen Preis, kein Datum und keine Marke.
 
 ## Hinweise
 
-1. **pt-BR „à vista“:** Das kann im Brasilianischen auch „bar/sofort bezahlt“ bedeuten. Ein Muttersprachler sollte prüfen, ob „em vista“ oder „sob controle“ besser passt. Die Grafik ist unverändert.
-2. **iPad-Bild 03 (Kategoriefilter) aller Sprachen:** Die Fußzeile zeigt „© 2026 AppVektor“. Das ist der eigene Anbietername aus der App, keine Frist; bleibt so, weil am App-Code nichts geändert wird.
+1. **pt-BR „à vista“:** Das kann im Brasilianischen auch „bar/sofort bezahlt“ bedeuten. Ein Muttersprachler sollte prüfen, ob „em vista“ oder „sob controle“ besser passt. **Erledigt am 22.12.2026 abends:** neuer Text „sob controle“, siehe Korrektur unten.
+2. **iPad-Bild 03 (Kategoriefilter) aller Sprachen:** Die Fußzeile zeigt „© 2026 AppVektor“. Das ist der eigene Anbietername aus der App, keine Frist. **Erledigt am 22.12.2026 abends:** Die Fußzeile wird nur bei der Aufnahme ausgeblendet, die App bleibt unverändert.
 3. **Foto-Beispiel en/es/fr/pt:** Es zeigt die Nummern V-778899 / K-45678. Sie sind neutral und unverändert gegenüber den bisherigen Bildern.
 4. **iPhone-Bild 08 und Google-Handy-Bild 08 (Foto einlesen):** Das Formular ist absichtlich nach unten gescrollt, damit die erkannten Felder sichtbar sind. Je nach Sprache ist der Fensterkopf aus dem Bild gescrollt. Das ist kein abgeschnittener Text.
 5. **Google-Tablet-Bilder:** Wie bisher gibt es sie nur für de-DE. Die anderen Sprachen haben im Store keine Tablet-Bilder und bekommen auch jetzt keine.
@@ -246,3 +246,70 @@ Pfade relativ zu `store-screenshots/2.1.0/`.
 | google/pt-BR/handy_1080x1920/07_kuendigungsschreiben-2.png | 1080×1920 | ✅ |
 | google/pt-BR/handy_1080x1920/08_foto-einlesen.png | 1080×1920 | ✅ |
 | google/pt-BR/vorstellungsgrafik_1024x500/01_vorstellungsgrafik.png | 1024×500 | ✅ |
+
+## Korrektur 22.12.2026 abends
+
+Drei Korrekturen, zusammen 10 Bilder. App-Code (`src`, `www`) und Paket vc6 sind unverändert. Nichts hochgeladen, Codemagic nicht gestartet. Alle anderen 122 Bilder sind nicht angefasst.
+
+### 1. Google-Vorstellungsgrafik, alle 5 Sprachen
+
+- **Neues Werkzeug:** `tools/store-bilder/vorstellungsgrafik.mjs` erstellt die Grafik jetzt selbst (Chrome-Canvas, ohne Internet). `ablegen.mjs` kopiert sie nicht mehr. Fehlt sie, meldet es das.
+- **Logo:** Es ist das AWP-Logo aus `src/app-icon.png`, nicht das alte Geldbörsen-Symbol. Es ist rund freigestellt: Schnitt bei Radius 470 von 480, also innerhalb des eigenen Randrings, mit weicher Kante (Antialiasing). Kein eckiger Kasten, kein heller oder ausgefranster Rand. Geprüft in 4-facher Vergrößerung.
+- **Abstand:** Unterzeile zu Name vorher etwa 7 px, jetzt 32 px. Grundlinienabstand vorher 28 px, jetzt 54 px.
+- **Ausrichtung:** Logo und Textblock sind gemeinsam waagerecht und senkrecht mittig.
+- **Rand** (links/rechts/oben/unten, in px): de 89/90/118/118, en 70/70/118/118, es 89/90/118/118, fr 88/89/118/118, pt 89/90/118/118. Nichts ist abgeschnitten; das Werkzeug bricht ab, wenn ein Rand unter 56 px fällt.
+- **Bleibt gleich:**
+  - Hintergrund: Verlauf und Leuchten, aus der alten Grafik nachgemessen.
+  - Farben und Name „Abo-Warner Pro“.
+  - Schrift: Poppins Bold für den Namen, Inter Light für die Unterzeile. Beide liegen mit OFL-Lizenz in `tools/store-bilder/schriften/`.
+  - Die Texte in de, en, es und fr sind wortgleich.
+- **Format:** 1024 × 500, 24-Bit-PNG ohne Alpha (Farbtyp 2). Vom Werkzeug geprüft.
+
+### 2. pt-BR-Text
+
+- Neu: „Assinaturas e contratos sob controle.“ (vorher „à vista“).
+- **Fundstellen „à vista“** (nur gemeldet, nichts geändert):
+  - `store-assets/store-texte-2.1.0.md` Zeile 402, pt-BR-Werbetext (nur App Store): „Todas as suas assinaturas e contratos **à vista**: custos, prazos de cancelamento e lembretes. …“
+    Laut FUNKTIONSLISTE wurde dieser Werbetext bereits in App Store Connect (pt-BR) eingetragen. Er steht dort also wahrscheinlich auch. Nicht in App Store Connect nachgesehen.
+  - Portugiesische App-Texte `src/i18n/pt.js`: keine Fundstelle.
+  - Zeile 222 der Store-Texte enthält das spanische „a la vista“. Das ist kein Portugiesisch und gehört nicht zu dieser Frage.
+
+### 3. iPad-Bild 03_kategoriefilter, alle 5 Sprachen
+
+- `tools/store-bilder/lauf.mjs` blendet die Fußzeile „© 2026 AppVektor“ nur für diese eine Aufnahme aus (`visibility: hidden`) und danach wieder ein. Die App selbst ist unverändert.
+- Neu aufgenommen mit gestellter Uhr 27.12.2027, 2064 × 2752, Farbtyp 2.
+- Gegenüber dem alten Bild unterscheiden sich nur die Zeilen der Fußzeile (Pixelvergleich, alle 5 Sprachen). Alles andere ist gleich.
+- **„2026“ in den anderen Bildern:** Im Code der App gibt es zwei sichtbare Stellen mit „2026“.
+  - Die Fußzeile.
+  - Der Währungshinweis im Sprachdialog. Diesen Dialog öffnet keine Aufnahme.
+
+  Alle Daten in den Bildern werden aus der gestellten Uhr berechnet (2027/2028). Beim Ansehen aller 132 Bilder in der ersten Runde stand „2026“ nur in der Fußzeile der 5 iPad-Bilder 03. Jetzt steht in keinem der 132 Bilder mehr „2026“, soweit Ansehen und Code-Prüfung das zeigen.
+
+### Ersetzte Dateien (10)
+
+| Datei | Größe | Angesehen |
+|---|---|---|
+| google/de-DE/vorstellungsgrafik_1024x500/01_vorstellungsgrafik.png | 1024×500 | ✅ |
+| google/en-US/vorstellungsgrafik_1024x500/01_vorstellungsgrafik.png | 1024×500 | ✅ |
+| google/es-ES/vorstellungsgrafik_1024x500/01_vorstellungsgrafik.png | 1024×500 | ✅ |
+| google/fr-FR/vorstellungsgrafik_1024x500/01_vorstellungsgrafik.png | 1024×500 | ✅ |
+| google/pt-BR/vorstellungsgrafik_1024x500/01_vorstellungsgrafik.png | 1024×500 | ✅ |
+| apple/de-DE/ipad-13_2064x2752/03_kategoriefilter.png | 2064×2752 | ✅ |
+| apple/en-US/ipad-13_2064x2752/03_kategoriefilter.png | 2064×2752 | ✅ |
+| apple/es-ES/ipad-13_2064x2752/03_kategoriefilter.png | 2064×2752 | ✅ |
+| apple/fr-FR/ipad-13_2064x2752/03_kategoriefilter.png | 2064×2752 | ✅ |
+| apple/pt-BR/ipad-13_2064x2752/03_kategoriefilter.png | 2064×2752 | ✅ |
+
+Jedes der 10 Bilder wurde einzeln in voller Größe angesehen. Es gab keinen Fehler.
+
+### Nicht geprüft / Einschränkungen
+
+- **Schrift und Hintergrund sind nachgebaut,** nicht aus der Originalvorlage: Das Werkzeug, mit dem die alte Grafik entstand, ist nicht auffindbar.
+  - Die Schriften wurden durch Vermessen bestimmt.
+  - Verlauf und Leuchten sind nachgemessen.
+  - Im Bild sieht es gleich aus, ist aber nicht pixelgleich zur alten Grafik.
+- **Kein Muttersprachler** hat „sob controle“ geprüft. Der Ausdruck ist aus der App bekannt („Tudo sob controle“).
+- **„2026“ in den 132 Bildern** wurde nicht per Texterkennung geprüft (kein OCR-Werkzeug auf dem Rechner), sondern durch Ansehen und Code-Prüfung, siehe oben.
+- **Unklare Abweichungen beim iPad-Neulauf:** Drei andere iPad-Bilder kamen byte-verschieden heraus (es 05_erinnerung, pt 02_abo-liste, pt 05_erinnerung). Die Ursache ist unklar und wurde nicht weiter untersucht. Diese Bilder wurden **nicht** verwendet; die alten bleiben.
+- **Nichts hochgeladen.** Ob Google und Apple die Dateien annehmen, zeigt sich erst beim Hochladen.
+- **Die Bilder liegen nur lokal.** `store-screenshots/` ist nicht eingecheckt.

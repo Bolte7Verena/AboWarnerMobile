@@ -2,14 +2,13 @@
 //   <ziel>/apple/<sprache>/<gerät>/NN_motiv.png   und   <ziel>/google/<sprache>/<gerät>/NN_motiv.png
 // Reihenfolge = Store-Reihenfolge (Apple per API gelesen, Google aus den hochgeladenen Sätzen).
 // Google-Tablets (7 und 10 Zoll, nur de-DE wie bisher): iPad-13-Bild ohne Statusleiste (oben 64 px), 2064×2688.
-// Vorstellungsgrafik: unverändert aus store-screenshots/<sprache>/00_vorstellungsgrafik_1024x500.png (keine Daten darin).
+// Vorstellungsgrafik: nicht hier, sondern mit tools/store-bilder/vorstellungsgrafik.mjs (seit 22.12.2026).
 // Aufruf: node tools/store-bilder/ablegen.mjs <lauf-ordner> <ziel-ordner>
 import fs from 'fs';
 import path from 'path';
 import zlib from 'zlib';
 
 const [LAUF, ZIEL] = process.argv.slice(2);
-const BASIS = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Z]:)/, '$1')), '../../store-screenshots');
 const SPR = { de: 'de-DE', en: 'en-US', es: 'es-ES', fr: 'fr-FR', pt: 'pt-BR' };
 const TELEFON = ['01_uebersicht', '02_abo-liste', 'kategoriefilter', '03_abo-anlegen', '04_erinnerung', '05_kuendigungsschreiben-1', '06_kuendigungsschreiben-2', '07_foto-einlesen'];
 const IPAD = ['01_uebersicht', '02_abo-liste', 'kategoriefilter', '03_abo-anlegen', '04_erinnerung', '05_kuendigungsschreiben', '06_foto-einlesen'];
@@ -57,7 +56,9 @@ for (const [s, z] of Object.entries(SPR)) {
   satz(path.join(LAUF, 'apple', s, 'ipad_13_2064x2752'), IPAD, path.join(ZIEL, 'apple', z, 'ipad-13_2064x2752'));
   satz(path.join(LAUF, 'google-play', s), TELEFON, path.join(ZIEL, 'google', z, 'handy_1080x1920'));
   if (s === 'de') for (const t of ['tablet-7_2064x2688', 'tablet-10_2064x2688']) satz(path.join(LAUF, 'apple', s, 'ipad_13_2064x2752'), TABLET, path.join(ZIEL, 'google', z, t), (b) => obenAbschneiden(b, 64));
-  lege(path.join(ZIEL, 'google', z, 'vorstellungsgrafik_1024x500', '01_vorstellungsgrafik.png'), fs.readFileSync(path.join(BASIS, z, '00_vorstellungsgrafik_1024x500.png')));
+  // Vorstellungsgrafik nur anlegen, wenn sie fehlt: sie kommt seit 22.12.2026 aus vorstellungsgrafik.mjs und darf nicht überschrieben werden.
+  const vg = path.join(ZIEL, 'google', z, 'vorstellungsgrafik_1024x500', '01_vorstellungsgrafik.png');
+  if (!fs.existsSync(vg)) console.log('FEHLT: ' + vg + ' – mit node tools/store-bilder/vorstellungsgrafik.mjs ' + ZIEL + ' erstellen');
 }
 // Prüfung: Größe, Farbtyp (24 Bit ohne Alpha)
 const SOLL = { 'iphone-6.9_1320x2868': [1320, 2868], 'ipad-13_2064x2752': [2064, 2752], handy_1080x1920: [1080, 1920], 'tablet-7_2064x2688': [2064, 2688], 'tablet-10_2064x2688': [2064, 2688], vorstellungsgrafik_1024x500: [1024, 500] };

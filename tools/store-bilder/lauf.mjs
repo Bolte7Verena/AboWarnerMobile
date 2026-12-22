@@ -233,7 +233,10 @@ for (const spr of nurSpr) for (const g of GR) {
   if (process.env.MIT_FILTER) {
     await lade(); await toastWeg();
     await ev(`document.querySelector('.filter-chip[data-kategorie="Streaming"]').click()`); await warte(300);
+    // Fußzeile („© <Jahr> AppVektor“) nur für diese Aufnahme ausblenden (iPad zeigt sie, sonst steht dort ein Jahr). Platz bleibt, nichts verrutscht. Die App bleibt unverändert.
+    await ev(`(()=>{const f=document.querySelector('.site-footer');if(f)f.style.visibility='hidden';return !!f})()`);
     await scrolleZu('.filter-chips', 16); await unterkanteSauber(false, false, '.filter-chips'); await foto('kategoriefilter.png');
+    await ev(`(()=>{const f=document.querySelector('.site-footer');if(f)f.style.visibility='';})()`);
   }
   // 4 Erinnerung (Hinweis beim App-Start)
   await lade(); await scrolleZu('#stats-grid', 16); if (process.env.MIT_FILTER) await unterkanteSauber(false, true, '#stats-grid'); await foto('04_erinnerung.png'); await toastWeg();
