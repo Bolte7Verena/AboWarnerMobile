@@ -26,7 +26,9 @@ Live-Versionen: appvektor.com 71a15701-60b5-47b6-b6ce-db6f38fdd628, abo-warner-p
 ## 2. Android-Bundle vc6
 
 `builds/AboWarnerPro-2.1.0-release-vc6.aab`
-**SHA-256 (neu, Runde-6-Fix, 22.12.2026): 73f0892f02613247a10b0a1340b308e730a74271d9dc6222c3ea192812b420c2**
+**SHA-256 (neu, Runde-7-Fix, 22.12.2026): a043d7319e2078dc0db19184efbc5a79527c01c1dd25370ba1d321113247672b**
+
+~~SHA-256: 73f0892f02613247a10b0a1340b308e730a74271d9dc6222c3ea192812b420c2~~ – **ersetzt** (vc6 vom Runde-6-Fix, liegt als builds/_alt/AboWarnerPro-2.1.0-release-vc6-ERSETZT-73f0892f.aab, nicht hochladen). Siehe BERICHT-RUNDE7-FIX.md.
 
 ~~SHA-256: ef7b9e3df932545262b5ebf3cd26ebf75b0304134f09dd13701ed3dd1e5fbb59~~ – **ersetzt** (altes vc6 vor dem Runde-6-Fix, liegt als builds/_alt/AboWarnerPro-2.1.0-release-vc6-ERSETZT-ef7b9e3d.aab, nicht hochladen). Siehe BERICHT-RUNDE6-FIX.md.
 
