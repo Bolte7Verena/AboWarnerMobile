@@ -37,7 +37,12 @@ function zeichneStatus() {
     bereich.hidden = info.grund === 'web';
     const textEl = document.getElementById('pro-status-text');
     let text = '';
-    if (info.grund === 'kostenlos') text = t('pro.statusKostenlos', { anzahl: anzahlEintraege, grenze: GRATIS_GRENZE });
+    // Über der Grenze (z. B. Sicherung eingespielt oder Kauf erstattet) kein "5 von 3".
+    if (info.grund === 'kostenlos') {
+        text = anzahlEintraege > GRATIS_GRENZE
+            ? t('pro.statusUeberGrenze', { anzahl: anzahlEintraege })
+            : t('pro.statusKostenlos', { anzahl: anzahlEintraege, grenze: GRATIS_GRENZE });
+    }
     else if (info.grund === 'bestand' || info.grund === 'kauf') text = t('pro.statusPro');
     textEl.textContent = text;
     textEl.hidden = !text;

@@ -202,7 +202,10 @@ function erzeugeStatusPill(abo, tageBisZahlung) {
         return `<span class="abo-status-pill">${escapeHtml(text)}</span>`;
     }
     if (!abo.gekuendigt) {
-        return `<span class="abo-status-pill">${tAnzahl('karte.tageBisZahlung', tageBisZahlung, { tage: tageBisZahlung, frist: fristText(abo) })}</span>`;
+        const text = tageBisZahlung === 0
+            ? t('karte.zahlungHeute', { frist: fristText(abo) })
+            : tAnzahl('karte.tageBisZahlung', tageBisZahlung, { tage: tageBisZahlung, frist: fristText(abo) });
+        return `<span class="abo-status-pill">${text}</span>`;
     }
     if (istGekuendigtLaufend(abo)) {
         const tage = berechneTageBisZahlung(parseDatumISO(abo.gekuendigtZum));
@@ -440,15 +443,17 @@ async function stelleSicherungWiederHer(datei) {
     }
 
     const vorhandene = await window.api.loadAbos();
+    // Ohne vorhandene Abos geht nichts verloren: nicht "ersetzen" fragen und kein roter Knopf.
+    const ersetzt = vorhandene.length > 0;
     const bestaetigt = await frageBestaetigung({
-        titel: t('daten.ersetzenTitel'),
+        titel: t(ersetzt ? 'daten.ersetzenTitel' : 'daten.wiederherstellenTitel'),
         text: t('daten.enthaelt', { anzahl: anzahlText(pruefung.abos.length) })
-            + (vorhandene.length > 0
+            + (ersetzt
                 ? tAnzahl('daten.werdenErsetzt', vorhandene.length, { anzahl: anzahlText(vorhandene.length) })
                 : t('daten.keineVorhanden')),
-        bestaetigenText: t('daten.ersetzen'),
+        bestaetigenText: t(ersetzt ? 'daten.ersetzen' : 'daten.wiederherstellenKnopf'),
         abbrechenText: t('knopf.abbrechen'),
-        gefaehrlich: true
+        gefaehrlich: ersetzt
     });
     if (!bestaetigt) {
         zeigeDatenStatus(t('daten.abgebrochen'));
