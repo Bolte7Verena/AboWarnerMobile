@@ -37,11 +37,27 @@ public class KaufPlugin: CAPPlugin, CAPBridgedPlugin {
                       transaktion.productID == KaufPlugin.produktID else { continue }
                 await transaktion.finish()
                 let widerrufen = transaktion.revocationDate != nil
-                // retainUntilConsumed: Hört die App-Seite noch nicht zu (gleich nach dem Start,
-                // vor pro.starte()), hält Capacitor die Meldung fest und stellt sie beim ersten
-                // addListener("kaufGeaendert") zu (CAPPlugin.m, sendRetainedArgumentsForEvent).
-                self?.notifyListeners("kaufGeaendert", data: ["kaufAktiv": !widerrufen, "widerrufen": widerrufen], retainUntilConsumed: true)
+                self?.meldeKaufGeaendert(["kaufAktiv": !widerrufen, "widerrufen": widerrufen])
             }
+        }
+    }
+
+    /// Ereignis "kaufGeaendert" an die App-Seite.
+    /// retainUntilConsumed: Hört die App-Seite noch nicht zu (gleich nach dem Start,
+    /// vor pro.starte()), hält Capacitor die Meldung fest und stellt sie beim ersten
+    /// addListener("kaufGeaendert") zu (CAPPlugin.m, sendRetainedArgumentsForEvent).
+    /// Gesendet wird auf Capacitors Warteschlange "bridge" (CapacitorBridge.swift,
+    /// dispatchQueue), auf der auch addListener läuft: So greifen Meldung und Anmelden
+    /// nie gleichzeitig auf Capacitors Listen zu (Prüfung Runde 4, K-R4-1).
+    /// Ist die Bridge keine CapacitorBridge, wird wie bisher direkt gesendet, damit
+    /// keine Meldung verloren geht.
+    private func meldeKaufGeaendert(_ daten: [String: Any]) {
+        if let warteschlange = (self.bridge as? CapacitorBridge)?.dispatchQueue {
+            warteschlange.async { [weak self] in
+                self?.notifyListeners("kaufGeaendert", data: daten, retainUntilConsumed: true)
+            }
+        } else {
+            notifyListeners("kaufGeaendert", data: daten, retainUntilConsumed: true)
         }
     }
 
