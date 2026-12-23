@@ -187,6 +187,8 @@ try {
             await bild(`${k}-4-hilfe-offen`);
             await ev(`document.getElementById('btn-hilfe-schliessen').click()`);
             // 4. Kein Mailprogramm -> Meldung mit Teilen-Menü
+            // Ab Fix 1 (Fund 8) wird bei leerer Liste nichts gesichert: dafür ein Eintrag.
+            await ev(`window.api.ersetzeAlleAbos(${JSON.stringify(EINTRAEGE(false).slice(0, 1))})`);
             await ev(`window.__antwort.mail = 'kein'; document.getElementById('btn-sicherung-mail').click()`);
             await warte(400);
             pruefe(`${k} Mail: ohne Mailprogramm Meldung`, await ev(`!!document.querySelector('.bestaetigung-overlay')`));
