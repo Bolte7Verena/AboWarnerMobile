@@ -881,7 +881,7 @@ html.grosse-schrift :is(input, textarea, select, .modal-letter-textarea, .abo-pr
 html.grosse-schrift .input-control { padding-left: min(0.75rem, 2.5vw); padding-right: min(0.75rem, 2.5vw); }
 html.grosse-schrift .date-input { padding-right: min(2.25rem, 8vw); }
 html.grosse-schrift .date-input-icon { right: min(0.75rem, 2vw); width: min(1rem, 4.5vw); height: min(1rem, 4.5vw); }
-html.grosse-schrift .select-control { padding-right: min(2rem, 7vw); background-position: right min(0.6rem, 2vw) center; background-size: min(1rem, 4.5vw); }
+html.grosse-schrift .select-control { padding-right: min(2rem, 7vw); background-position: right min(0.6rem, 2vw) center; background-size: min(1rem, 4.5vw); font-size: min(var(--rem-text), 5vw); }
 html.grosse-schrift .frist-eingabe .frist-anzahl { flex-basis: min(5.5rem, 24vw); }
 html.grosse-schrift .form-row { flex-direction: column; align-items: stretch; }
 

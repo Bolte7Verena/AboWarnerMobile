@@ -26,8 +26,14 @@ export const WOERTER = [
     'Kün|di|gungs|schrei|ben',
     'Test|zeit|raum',
     'wie|der|her|stel|len',
+    'Kün|di|gungs|be|stä|ti|gung', 'Ver|trags|be|stä|ti|gung', 'Ein|gangs|be|stä|ti|gung',
+    'wie|der|her|ge|stellt', 'Wie|der|her|stel|lung', 'wie|der|her|zu|stel|len',
+    'Da|ten|schutz|an|fra|gen', 'Da|ten|schutz|be|stim|mun|gen', 'Da|ten|ver|ar|bei|tung',
+    'Te|le|kom|mu|ni|ka|ti|on', 'In|ter|net|ver|bin|dung', 'Be|wer|tungs|fens|ter',
     // Portugiesisch
     'can|ce|la|men|to',
+    // Spanisch
+    'Te|le|co|mu|ni|ca|cio|nes',
 ];
 
 const AUSLASSEN = 'input, textarea, select, option, script, style, [data-ohne-trennung]';
