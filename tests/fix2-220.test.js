@@ -203,3 +203,36 @@ test('Fund 10: EN Hilfe „no one, including us, can bring your subscriptions ba
     assert.doesNotMatch(h, /not even us/);
     assert.match(h, /no one, including us, can bring your subscriptions back: they were stored only on your phone\./);
 });
+
+// ---------- Fund 17: UTF-16 ohne BOM mit Leerraum vor der Klammer ----------
+
+import { pruefeSicherung, dekodiereDatei } from '../src/sicherung.js';
+
+const alsUtf16 = (text, be) => new Uint8Array([...text].flatMap((z) => {
+    const c = z.charCodeAt(0); return be ? [c >> 8, c & 255] : [c & 255, c >> 8];
+}));
+
+test('Fund 17: UTF-16 ohne BOM wird auch nach Leerzeichen, Tab oder Zeilenumbruch erkannt', () => {
+    const abo = { id: 'abo_1', name: 'Fitnessstudio Ü – sehr langer Name mit Umlauten äöüß', kosten: 1234567.89, waehrung: 'EUR', turnus: 'Monatlich', kategorie: 'Sport', naechsteZahlung: '2028-02-29', kuendigungsfristTage: 30 };
+    const json = JSON.stringify([abo], null, 2);
+    setzeSprache('de');
+    for (const vorne of ['', ' ', '\r\n', '\n\t  ', '\r\n\r\n']) {
+        for (const be of [false, true]) {
+            const r = pruefeSicherung(dekodiereDatei(alsUtf16(vorne + json, be)));
+            assert.ok(r.ok, `${JSON.stringify(vorne)} ${be ? 'BE' : 'LE'}: ${r.meldung}`);
+            assert.equal(r.abos[0].name, abo.name);
+            assert.equal(r.abos[0].naechsteZahlung, '2028-02-29');
+        }
+        // auch ein Objekt mit "abos"
+        const obj = JSON.stringify({ app: 'abo-warner-pro', version: 2, abos: [abo], ersparnis: [] });
+        assert.ok(pruefeSicherung(dekodiereDatei(alsUtf16(vorne + obj, false))).ok);
+    }
+    // UTF-8 mit Leerraum davor bleibt UTF-8
+    assert.ok(pruefeSicherung(dekodiereDatei(new TextEncoder().encode('\r\n  ' + json))).ok);
+    // nur Leerraum in UTF-16 oder leere Datei: verständliche Ablehnung, kein Absturz
+    assert.equal(pruefeSicherung(dekodiereDatei(alsUtf16('  \r\n', false))).ok, false);
+    assert.equal(pruefeSicherung(dekodiereDatei(new Uint8Array(0))).ok, false);
+    assert.equal(pruefeSicherung(dekodiereDatei(new Uint8Array([0x20]))).ok, false);
+    // UTF-16, aber kein JSON: abgelehnt
+    assert.equal(pruefeSicherung(dekodiereDatei(alsUtf16('  Hallo', false))).ok, false);
+});

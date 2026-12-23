@@ -109,15 +109,19 @@ export function sicherungsInhalt(abos, archiv) {
 // Bytes einer gewählten Datei -> Text (ab 2.2.0). Die Sicherung schreibt immer UTF-8.
 // Kam sie über ein Mailprogramm, einen Editor oder einen anderen Rechner, kann sie
 // anders kodiert sein: UTF-8 mit/ohne BOM, UTF-16 (mit BOM oder erkennbar am
-// ersten Zeichen "[" bzw. "{") oder Windows-1252 (wenn kein gültiges UTF-8).
+// ersten Zeichen "[" bzw. "{", auch nach Leerraum) oder Windows-1252 (wenn kein gültiges UTF-8).
 export function dekodiereDatei(bytes) {
     const b = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
     const utf16 = (art, start) => new TextDecoder(art).decode(b.subarray(start));
     if (b[0] === 0xFF && b[1] === 0xFE) return utf16('utf-16le', 2);
     if (b[0] === 0xFE && b[1] === 0xFF) return utf16('utf-16be', 2);
     const klammer = (x) => x === 0x5B || x === 0x7B;
-    if (b.length >= 2 && klammer(b[0]) && b[1] === 0) return utf16('utf-16le', 0);
-    if (b.length >= 2 && b[0] === 0 && klammer(b[1])) return utf16('utf-16be', 0);
+    // UTF-16 ohne BOM: Leerraum (Leerzeichen, Tab, Zeilenumbruch) vor der Klammer überspringen.
+    const leer = (x) => x === 0x20 || x === 0x09 || x === 0x0A || x === 0x0D;
+    let le = 0; while (le + 1 < b.length && leer(b[le]) && b[le + 1] === 0) le += 2;
+    if (le + 1 < b.length && klammer(b[le]) && b[le + 1] === 0) return utf16('utf-16le', 0);
+    let be = 0; while (be + 1 < b.length && b[be] === 0 && leer(b[be + 1])) be += 2;
+    if (be + 1 < b.length && b[be] === 0 && klammer(b[be + 1])) return utf16('utf-16be', 0);
     try {
         return new TextDecoder('utf-8', { fatal: true }).decode(b);
     } catch (error) {
