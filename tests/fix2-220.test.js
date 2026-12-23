@@ -145,3 +145,53 @@ test('Fund 7: Datenschutz FR „stockage local“, ES/FR/PT „frecuencia/fréqu
 test('Fund 8: PT „Ainda não há nada para fazer backup.“', () => {
     assert.equal(SPRACHEN.pt['daten.nichtsZuSichern'], 'Ainda não há nada para fazer backup. Adicione primeiro uma entrada.');
 });
+
+// ---------- Fund 9: Hilfe in kurzen Schritten ----------
+
+const hilfeFragen = (lang) => SPRACHEN[lang]['hilfe.inhalt'].split(/<details/).slice(1);
+const hilfeSchritte = (frage) => [...frage.matchAll(/<(li|p)>([\s\S]*?)<\/\1>/g)]
+    .map((x) => x[2].replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim());
+function hilfeSaetze(text) {
+    // Punkte in Zitaten („…“, “…”, «…») und Abkürzungen beenden keinen Satz.
+    let s = text.replace(/„[^“]*“|“[^”]*”|«[^»]*»/g, (m) => m.replace(/[.!?]/g, '§'));
+    s = s.replace(/z\.B\.|bzw\.|e\.g\.|p\. ej\.|p\. ex\.|ca\./g, (m) => m.replace(/\./g, '§'));
+    return s.split(/(?<=[.!?])\s+/).filter((x) => /\p{L}/u.test(x));
+}
+const woerter = (satz) => satz.split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w)).length;
+
+test('Fund 9: Hilfe: höchstens 4 Schritte je Antwort, je Schritt höchstens 2 kurze Sätze, keine Semikolons', () => {
+    for (const lang of LANG) {
+        const grenze = lang === 'de' || lang === 'en' ? 22 : 24;
+        const fragen = hilfeFragen(lang);
+        assert.equal(fragen.length, 12, lang);
+        fragen.forEach((f, i) => {
+            const schritte = hilfeSchritte(f);
+            assert.ok(schritte.length <= 4, `${lang} F${i + 1}: ${schritte.length} Schritte`);
+            schritte.forEach((s, j) => {
+                assert.ok(!s.includes(';'), `${lang} F${i + 1}.${j + 1} Semikolon`);
+                const z = hilfeSaetze(s);
+                assert.ok(z.length <= 2, `${lang} F${i + 1}.${j + 1}: ${z.length} Sätze`);
+                for (const satz of z) assert.ok(woerter(satz) <= grenze, `${lang} F${i + 1}.${j + 1}: ${woerter(satz)} Wörter`);
+            });
+        });
+    }
+});
+
+test('Fund 9: Hilfe: kein Inhalt verloren, alle Sprachen gleich aufgebaut', () => {
+    const de = hilfeFragen('de').map((f) => hilfeSchritte(f).length);
+    for (const lang of LANG) {
+        const h = SPRACHEN[lang]['hilfe.inhalt'];
+        assert.deepEqual(hilfeFragen(lang).map((f) => hilfeSchritte(f).length), de, lang);
+        assert.equal(h.split('kontakt@appvektor.com').length - 1, 2, lang);
+        for (const muss of ['GPA.', '{grenze}', '14', ' 7 ', '60', 'hilfe-punkt rot', 'hilfe-punkt grau']) assert.ok(h.includes(muss), `${lang}: ${muss}`);
+    }
+    // Beispiele aus den umgeschriebenen Schritten
+    const h = (l) => SPRACHEN[l]['hilfe.inhalt'];
+    assert.match(h('de'), /denn die App verschickt nichts\./);
+    assert.match(h('en'), /since the app sends nothing itself\./);
+    assert.match(h('es'), /porque la app no envía nada por sí misma\./);
+    assert.match(h('fr'), /car l’application n’envoie rien elle-même\./);
+    assert.match(h('pt'), /pois o app não envia nada sozinho\./);
+    assert.match(h('de'), /Kauf vor der Umstellung/);
+    assert.match(h('en'), /purchase from before the switch/);
+});

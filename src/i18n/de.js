@@ -512,7 +512,7 @@ export default {
                             <li>Trag die Kündigungsfrist aus deinem Vertrag ein: Zahl und Tage, Wochen oder Monate. Oder wähl „Jederzeit kündbar“.</li>
                             <li>Tippe auf „Abo speichern“. Ändern kannst du alles später mit „Bearbeiten“ auf der Karte.</li>
                         </ol>
-                        <p>Schneller geht es mit „Per Foto einlesen“: Fotografiere eine Rechnung oder Vertragsbestätigung, oder wähl einen Screenshot. Die App schlägt die erkannten Angaben vor, du prüfst sie; das Bild wird nur auf deinem Handy gelesen und nicht gespeichert.</p>
+                        <p>Schneller geht es mit „Per Foto einlesen“: Fotografiere eine Rechnung oder Vertragsbestätigung, oder wähl einen Screenshot. Die App liest das Bild nur auf deinem Handy, speichert es nicht und schlägt die erkannten Angaben zum Prüfen vor.</p>
                     </div>
                 </details>
 
@@ -522,7 +522,7 @@ export default {
                         <ol>
                             <li>Tippe auf der Karte auf „Kündigen“.</li>
                             <li>Die App schreibt dir ein fertiges Kündigungsschreiben. Deinen Namen und deine Anschrift trägst du nur einmal ein.</li>
-                            <li>Kopiere das Schreiben oder teile es als PDF und schick es an den Anbieter. Am besten mit Nachweis, z.B. per E-Mail mit Eingangsbestätigung oder Einschreiben; die App verschickt nichts selbst.</li>
+                            <li>Kopiere das Schreiben oder teile es als PDF und schick es selbst an den Anbieter, denn die App verschickt nichts. Am besten mit Nachweis, z.B. per E-Mail mit Eingangsbestätigung oder Einschreiben.</li>
                             <li>Tippe auf „Abo als gekündigt markieren“ und wähle das Vertragsende. Bis dahin bleibt das Abo in der Liste, denn so lange zahlst du noch.</li>
                         </ol>
                     </div>
@@ -532,22 +532,22 @@ export default {
                     <summary>Wann erinnert mich die App?</summary>
                     <div class="hilfe-antwort">
                         <ul>
-                            <li><strong>Kündigungsfrist:</strong> 7 Tage, bevor sie endet, mit einer Mitteilung und beim Öffnen der App; die Karte wird dann rot. Bei „Jederzeit kündbar“ erinnert die App nicht an eine Frist.</li>
+                            <li><strong>Kündigungsfrist:</strong> 7 Tage, bevor sie endet, mit einer Mitteilung und beim Öffnen der App, und die Karte wird dann rot. Bei „Jederzeit kündbar“ erinnert die App nicht an eine Frist.</li>
                             <li><strong>Probeabo:</strong> 3 Tage, bevor die Probezeit endet, auch bei „Jederzeit kündbar“. <strong>Gekündigtes Abo:</strong> am letzten Tag: „… endet heute.“</li>
                             <li><strong>Sicherung:</strong> beim Öffnen der App, wenn deine letzte Sicherung 60 Tage alt ist und du seitdem etwas geändert hast. Ist keine Sicherung vermerkt, 60 Tage nach dem ersten Eintrag.</li>
                         </ul>
-                        <p>Mitteilungen kommen nur, wenn du sie erlaubst. Nach einer Kündigung fragt die App nach 14 Tagen, ob die Bestätigung da ist; mehr dazu unter „Was passiert nach dem Kündigen?“.</p>
+                        <p>Mitteilungen kommen nur, wenn du sie erlaubst. Nach einer Kündigung fragt die App nach 14 Tagen, ob die Bestätigung da ist (mehr dazu unter „Was passiert nach dem Kündigen?“).</p>
                     </div>
                 </details>
 
                 <details class="hilfe-frage">
                     <summary>Kostenlos oder Pro?</summary>
                     <div class="hilfe-antwort">
-                        <p>Bis zu {grenze} Abos oder Verträge sind kostenlos, mit allen Funktionen; für mehr gibt es Pro, einen einmaligen Kauf, kein Abo. „Unbegrenzt freischalten“ und „Käufe wiederherstellen“ findest du ganz unten unter „Daten sichern“.</p>
+                        <p>Bis zu {grenze} Abos oder Verträge sind kostenlos, mit allen Funktionen, und für mehr gibt es Pro, einen einmaligen Kauf, kein Abo. „Unbegrenzt freischalten“ und „Käufe wiederherstellen“ findest du ganz unten unter „Daten sichern“.</p>
                         <ul>
                             <li><strong>Pro in der App gekauft:</strong> Tippe auf jedem Gerät auf „Käufe wiederherstellen“. Melde dich dafür mit demselben Apple-Account bzw. Google-Konto an wie beim Kauf.</li>
                             <li><strong>App schon vor der Umstellung gehabt:</strong> Du hast Pro automatisch, auf einem neuen iPhone oder nach dem Neuinstallieren über „Käufe wiederherstellen“. Fehlt Pro trotzdem, schreib uns an kontakt@appvektor.com, wir helfen dir.</li>
-                            <li><strong>Android:</strong> Mit Google-Sicherung ist Pro auf dem neuen Handy meist wieder da; sonst erkennt die App nicht, dass du sie vor der Umstellung hattest. Schreib dann bitte an kontakt@appvektor.com, mit der Bestellnummer aus der Kaufbestätigung von Google Play (sie beginnt mit „GPA.“).</li>
+                            <li><strong>Android:</strong> Mit Google-Sicherung ist Pro auf dem neuen Handy meist wieder da, sonst erkennt die App deinen Kauf vor der Umstellung nicht. Schreib dann bitte an kontakt@appvektor.com, mit der Bestellnummer aus der Kaufbestätigung von Google Play (sie beginnt mit „GPA.“).</li>
                         </ul>
                     </div>
                 </details>
@@ -556,7 +556,7 @@ export default {
                     <summary>Was passiert nach dem Kündigen?</summary>
                     <div class="hilfe-antwort">
                         <ul>
-                            <li><strong>Bestätigung:</strong> 14 Tage nach „Abo als gekündigt markieren“ fragt die App beim Öffnen und per Mitteilung (wenn erlaubt), ob die Kündigungsbestätigung da ist. „Ja“ setzt auf der Karte den Haken „Bestätigung erhalten“, „Später“ fragt in 7 Tagen wieder.</li>
+                            <li><strong>Bestätigung:</strong> 14 Tage nach „Abo als gekündigt markieren“ fragt die App beim Öffnen und per Mitteilung (wenn erlaubt) nach der Kündigungsbestätigung. „Ja“ setzt auf der Karte den Haken „Bestätigung erhalten“, „Später“ fragt in 7 Tagen wieder.</li>
                             <li><strong>Keine Bestätigung bekommen:</strong> Tippe auf „Nein“, dann schreibt dir die App ein fertiges Schreiben, das Bestätigung und Vertragsende anfordert. In 14 Tagen fragt sie noch einmal.</li>
                             <li><strong>Ersparnis:</strong> Unter den Summen steht, wie viel du durch deine Kündigungen im Jahr sparst (die Jahreskosten der gekündigten Abos). Läuft ein gekündigter Vertrag noch, steht dort, wie viel du weniger zahlst, sobald alle beendet sind.</li>
                             <li><strong>Doch nicht gekündigt:</strong> Tippe auf „Bearbeiten“ und dann auf „Kündigung zurücknehmen“. Den Haken „Bestätigung erhalten“ kannst du auf der Karte jederzeit setzen oder wegnehmen.</li>
@@ -578,7 +578,7 @@ export default {
                     <summary>Was bedeuten Rot, Gelb und Grün?</summary>
                     <div class="hilfe-antwort">
                         <ul class="hilfe-farben">
-                            <li><span class="hilfe-punkt rot" aria-hidden="true"></span><strong>Rot:</strong> Nur noch 7 Tage oder weniger bis zum Kündigungsdatum; zu Beginn dieser 7 Tage kommt eine Mitteilung. Jetzt handeln, wenn du das Abo nicht mehr willst.</li>
+                            <li><span class="hilfe-punkt rot" aria-hidden="true"></span><strong>Rot:</strong> Nur noch 7 Tage oder weniger bis zum Kündigungsdatum, und zu Beginn dieser 7 Tage kommt eine Mitteilung. Jetzt handeln, wenn du das Abo nicht mehr willst.</li>
                             <li><span class="hilfe-punkt gelb" aria-hidden="true"></span><strong>Gelb:</strong> Noch höchstens 30 Tage Zeit.</li>
                             <li><span class="hilfe-punkt gruen" aria-hidden="true"></span><strong>Grün:</strong> Noch mehr als 30 Tage Zeit, oder das Abo ist jederzeit kündbar.</li>
                             <li><span class="hilfe-punkt grau" aria-hidden="true"></span><strong>Graues Etikett „Gekündigt zum …“:</strong> Bis zu diesem Datum bleibt die Karte an ihrem Platz, denn so lange zahlst du noch. Danach wird sie blasser und rutscht ans Ende der Liste.</li>

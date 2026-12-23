@@ -490,7 +490,7 @@ export default {
                     <div class="hilfe-antwort">
                         <p>Suas assinaturas ficam apenas neste celular: se você apagar o app ou perder o celular, elas se perdem. Bem no final, em “Proteger seus dados”, você encontra:</p>
                         <ul>
-                            <li><strong>Backup por e-mail:</strong> passa o backup como anexo para o seu app de e-mail; envie para você mesmo. O arquivo contém os dados dos seus contratos e depois fica na sua caixa de e-mail.</li>
+                            <li><strong>Backup por e-mail:</strong> passa o backup como anexo para o seu app de e-mail, para você enviar para você mesmo. O arquivo contém os dados dos seus contratos e depois fica na sua caixa de e-mail.</li>
                             <li><strong>Criar backup:</strong> salva todas as assinaturas em um arquivo (terminado em .json), por exemplo, na sua nuvem. <strong>Restaurar backup</strong> carrega esse arquivo de novo, por exemplo, em um celular novo, e substitui as assinaturas do celular.</li>
                             <li><strong>Visão geral em PDF:</strong> apenas para ler, imprimir ou compartilhar. Não é um backup: não é possível restaurar nada a partir do PDF.</li>
                         </ul>
@@ -514,7 +514,7 @@ export default {
                             <li>Informe o prazo de aviso prévio do seu contrato: um número e dias, semanas ou meses. Ou escolha “Cancele quando quiser”.</li>
                             <li>Toque em “Salvar assinatura”. Você pode alterar tudo depois com “Editar” no cartão.</li>
                         </ol>
-                        <p>É mais rápido com “Ler de uma foto”: tire uma foto de uma fatura ou confirmação de contrato, ou escolha uma captura de tela. O app sugere os dados que reconhece e você os confere; a imagem é lida apenas no seu celular e não é salva.</p>
+                        <p>É mais rápido com “Ler de uma foto”: tire uma foto de uma fatura ou confirmação de contrato, ou escolha uma captura de tela. O app lê a imagem apenas no seu celular, não a salva e sugere os dados que reconhece para você conferir.</p>
                     </div>
                 </details>
 
@@ -524,7 +524,7 @@ export default {
                         <ol>
                             <li>Toque em “Cancelar contrato” no cartão.</li>
                             <li>O app escreve para você uma carta de cancelamento pronta. Seu nome e seu endereço você só precisa informar uma vez.</li>
-                            <li>Copie a carta ou compartilhe-a em PDF e envie-a ao fornecedor. De preferência com comprovante, por exemplo, e-mail com confirmação de recebimento ou carta registrada; o app não envia nada sozinho.</li>
+                            <li>Copie a carta ou compartilhe-a em PDF e envie-a você mesmo ao fornecedor, pois o app não envia nada sozinho. De preferência com comprovante, por exemplo, e-mail com confirmação de recebimento ou carta registrada.</li>
                             <li>Toque em “Marcar assinatura como cancelada” e escolha o fim do contrato. Até lá, a assinatura fica na lista, porque você ainda paga.</li>
                         </ol>
                     </div>
@@ -534,22 +534,22 @@ export default {
                     <summary>Quando o app me avisa?</summary>
                     <div class="hilfe-antwort">
                         <ul>
-                            <li><strong>Prazo de cancelamento:</strong> 7 dias antes de terminar, com uma notificação e ao abrir o app; o cartão fica vermelho. Com “Cancele quando quiser”, o app não lembra você de nenhum prazo.</li>
+                            <li><strong>Prazo de cancelamento:</strong> 7 dias antes de terminar, com uma notificação e ao abrir o app, e o cartão fica vermelho. Com “Cancele quando quiser”, o app não lembra você de nenhum prazo.</li>
                             <li><strong>Período de teste:</strong> 3 dias antes de o teste terminar, também com “Cancele quando quiser”. <strong>Assinatura cancelada:</strong> no último dia: “… termina hoje.”</li>
                             <li><strong>Backup:</strong> ao abrir o app, se o seu último backup tiver 60 dias e você tiver alterado algo desde então. Se nenhum backup estiver registrado, 60 dias depois do seu primeiro cadastro.</li>
                         </ul>
-                        <p>As notificações só aparecem se você permitir. Depois de um cancelamento, o app pergunta após 14 dias se a confirmação chegou; veja “O que acontece depois de cancelar?”.</p>
+                        <p>As notificações só aparecem se você permitir. Depois de um cancelamento, o app pergunta após 14 dias se a confirmação chegou (veja “O que acontece depois de cancelar?”).</p>
                     </div>
                 </details>
 
                 <details class="hilfe-frage">
                     <summary>Grátis ou Pro?</summary>
                     <div class="hilfe-antwort">
-                        <p>Até {grenze} assinaturas ou contratos são grátis, com todas as funções; para mais, existe o Pro, uma compra única, não uma assinatura. “Desbloquear sem limite” e “Restaurar compras” ficam bem no final, em “Proteger seus dados”.</p>
+                        <p>Até {grenze} assinaturas ou contratos são grátis, com todas as funções, e para mais existe o Pro, uma compra única, não uma assinatura. “Desbloquear sem limite” e “Restaurar compras” ficam bem no final, em “Proteger seus dados”.</p>
                         <ul>
                             <li><strong>Comprou o Pro no app:</strong> toque em “Restaurar compras” em qualquer aparelho. Entre com a mesma Conta Apple ou Conta do Google usada na compra.</li>
                             <li><strong>Já tinha o app antes da mudança:</strong> você tem o Pro automaticamente, em um iPhone novo ou depois de reinstalar via “Restaurar compras”. Se mesmo assim ele faltar, escreva para kontakt@appvektor.com e nós vamos ajudar você.</li>
-                            <li><strong>Android:</strong> com backup do Google, o Pro costuma voltar no celular novo; senão, o app não sabe que você o tinha antes da mudança. Nesse caso, escreva para kontakt@appvektor.com com o número do pedido da confirmação de compra do Google Play (ele começa com “GPA.”).</li>
+                            <li><strong>Android:</strong> com backup do Google, o Pro costuma voltar no celular novo, senão o app não sabe que você o tinha antes da mudança. Nesse caso, escreva para kontakt@appvektor.com com o número do pedido da confirmação de compra do Google Play (ele começa com “GPA.”).</li>
                         </ul>
                     </div>
                 </details>
@@ -558,7 +558,7 @@ export default {
                     <summary>O que acontece depois de cancelar?</summary>
                     <div class="hilfe-antwort">
                         <ul>
-                            <li><strong>Confirmação:</strong> 14 dias depois de “Marcar assinatura como cancelada”, o app pergunta ao abrir se a confirmação chegou, com uma notificação se você permitir. “Sim” coloca no cartão a marcação “Confirmação recebida”; “Mais tarde” pergunta de novo daqui a 7 dias.</li>
+                            <li><strong>Confirmação:</strong> 14 dias depois de “Marcar assinatura como cancelada”, o app pergunta ao abrir se a confirmação chegou, com uma notificação se você permitir. “Sim” coloca no cartão a marcação “Confirmação recebida” e “Mais tarde” pergunta de novo daqui a 7 dias.</li>
                             <li><strong>Sem confirmação:</strong> toque em “Não” e o app escreve uma carta pronta para você pedir a confirmação e a data de término do contrato. Daqui a 14 dias ele pergunta de novo.</li>
                             <li><strong>Economia:</strong> abaixo dos totais, você vê quanto economiza por ano com os seus cancelamentos (o custo anual das assinaturas canceladas). Se um contrato cancelado ainda estiver em andamento, você vê quanto vai pagar a menos quando todos tiverem terminado.</li>
                             <li><strong>Se desistir de cancelar:</strong> toque em “Editar” e depois em “Desfazer cancelamento”. Você pode marcar ou desmarcar “Confirmação recebida” no cartão a qualquer momento.</li>
@@ -570,7 +570,7 @@ export default {
                     <summary>O que significa o prazo de aviso prévio?</summary>
                     <div class="hilfe-antwort">
                         <p>O prazo de aviso prévio indica com quanta antecedência ao próximo pagamento o seu cancelamento precisa chegar ao fornecedor. Você o encontra no seu contrato.</p>
-                        <p>Informe-o como está escrito lá: digite o número e escolha ao lado dias, semanas ou meses; para “3 meses”, escolha 3 e “Meses”. O app calcula com meses reais do calendário e mostra em cada cartão “Cancelar até …”, depois a próxima possibilidade.</p>
+                        <p>Informe-o como está escrito lá: digite o número e escolha ao lado dias, semanas ou meses (para “3 meses”, 3 e “Meses”). O app calcula com meses reais do calendário e mostra em cada cartão “Cancelar até …”, depois a próxima possibilidade.</p>
                         <p>Se a assinatura pode ser cancelada a qualquer momento (por exemplo, muitos serviços de streaming), escolha “Cancele quando quiser” em vez de um número. O cartão fica verde e o app só avisa sobre o fim de um período de teste.</p>
                         <p>Se você não sabe o prazo, consulte seu contrato em vez de escolher “Cancele quando quiser”.</p>
                     </div>
@@ -580,7 +580,7 @@ export default {
                     <summary>O que significam vermelho, amarelo e verde?</summary>
                     <div class="hilfe-antwort">
                         <ul class="hilfe-farben">
-                            <li><span class="hilfe-punkt rot" aria-hidden="true"></span><strong>Vermelho:</strong> faltam 7 dias ou menos para a data-limite de cancelamento; no início desses 7 dias você recebe uma notificação. Aja agora se não quiser mais a assinatura.</li>
+                            <li><span class="hilfe-punkt rot" aria-hidden="true"></span><strong>Vermelho:</strong> faltam 7 dias ou menos para a data-limite de cancelamento, e no início desses 7 dias você recebe uma notificação. Aja agora se não quiser mais a assinatura.</li>
                             <li><span class="hilfe-punkt gelb" aria-hidden="true"></span><strong>Amarelo:</strong> faltam 30 dias ou menos.</li>
                             <li><span class="hilfe-punkt gruen" aria-hidden="true"></span><strong>Verde:</strong> faltam mais de 30 dias, ou a assinatura pode ser cancelada a qualquer momento.</li>
                             <li><span class="hilfe-punkt grau" aria-hidden="true"></span><strong>Etiqueta cinza “Cancelada, termina em …”:</strong> até essa data, o cartão fica no lugar de sempre, porque você ainda paga. Depois, ele fica mais claro e vai para o final da lista.</li>

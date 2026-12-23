@@ -490,7 +490,7 @@ export default {
                     <div class="hilfe-antwort">
                         <p>Tus suscripciones solo están en este móvil: si borras la app o pierdes el móvil, desaparecen. Abajo del todo, en «Proteger tus datos», encontrarás:</p>
                         <ul>
-                            <li><strong>Enviar copia por correo:</strong> pasa la copia de seguridad como adjunto a tu app de correo; envíatela a ti mismo. El archivo contiene los datos de tus contratos y después queda en tu buzón.</li>
+                            <li><strong>Enviar copia por correo:</strong> pasa la copia de seguridad como adjunto a tu app de correo para enviártela a ti mismo. El archivo contiene los datos de tus contratos y después queda en tu buzón.</li>
                             <li><strong>Crear copia de seguridad:</strong> guarda todas las suscripciones en un archivo (termina en .json), p. ej. en tu nube. <strong>Restaurar copia de seguridad</strong> vuelve a cargarlo, p. ej. en un móvil nuevo, y reemplaza las suscripciones del móvil.</li>
                             <li><strong>Resumen en PDF:</strong> solo para leer, imprimir o compartir. No es una copia de seguridad: con el PDF no se puede restaurar nada.</li>
                         </ul>
@@ -514,7 +514,7 @@ export default {
                             <li>Introduce el plazo de preaviso de tu contrato: un número y días, semanas o meses. O elige «Cancela cuando quieras».</li>
                             <li>Toca «Guardar suscripción». Puedes cambiarlo todo más tarde con «Editar» en la tarjeta.</li>
                         </ol>
-                        <p>Es más rápido con «Leer desde una foto»: fotografía una factura o una confirmación del contrato, o elige una captura de pantalla. La app te propone los datos que reconoce y tú los revisas; la imagen solo se lee en tu móvil y no se guarda.</p>
+                        <p>Es más rápido con «Leer desde una foto»: fotografía una factura o una confirmación del contrato, o elige una captura de pantalla. La app lee la imagen solo en tu móvil, no la guarda y te propone los datos que reconoce para que los revises.</p>
                     </div>
                 </details>
 
@@ -524,7 +524,7 @@ export default {
                         <ol>
                             <li>Toca «Cancelar contrato» en la tarjeta.</li>
                             <li>La app te prepara una carta de cancelación lista para enviar. Tu nombre y tu dirección solo tienes que introducirlos una vez.</li>
-                            <li>Copia la carta o compártela como PDF y envíasela al proveedor. Mejor con justificante, p. ej. un correo con acuse de recibo o una carta certificada; la app no envía nada por sí misma.</li>
+                            <li>Copia la carta o compártela como PDF y envíasela tú al proveedor, porque la app no envía nada por sí misma. Mejor con justificante, p. ej. un correo con acuse de recibo o una carta certificada.</li>
                             <li>Toca «Marcar suscripción como cancelada» y elige el fin del contrato. Hasta entonces, la suscripción se queda en la lista, porque sigues pagando.</li>
                         </ol>
                     </div>
@@ -534,22 +534,22 @@ export default {
                     <summary>¿Cuándo me avisa la app?</summary>
                     <div class="hilfe-antwort">
                         <ul>
-                            <li><strong>Plazo de cancelación:</strong> 7 días antes de que termine, con una notificación y al abrir la app; la tarjeta se pone en rojo. Con «Cancela cuando quieras», la app no te avisa de ningún plazo.</li>
+                            <li><strong>Plazo de cancelación:</strong> 7 días antes de que termine, con una notificación y al abrir la app, y la tarjeta se pone en rojo. Con «Cancela cuando quieras», la app no te avisa de ningún plazo.</li>
                             <li><strong>Periodo de prueba:</strong> 3 días antes de que termine, también con «Cancela cuando quieras». <strong>Suscripción cancelada:</strong> el último día: «… termina hoy.»</li>
                             <li><strong>Copia de seguridad:</strong> al abrir la app, si tu última copia tiene 60 días y has cambiado algo desde entonces. Si no consta ninguna copia, 60 días después de tu primera entrada.</li>
                         </ul>
-                        <p>Las notificaciones solo llegan si las permites. Después de una cancelación, la app pregunta a los 14 días si ha llegado la confirmación; más información en «¿Qué pasa después de cancelar?».</p>
+                        <p>Las notificaciones solo llegan si las permites. Después de una cancelación, la app pregunta a los 14 días si ha llegado la confirmación (ver «¿Qué pasa después de cancelar?»).</p>
                     </div>
                 </details>
 
                 <details class="hilfe-frage">
                     <summary>¿Gratis o Pro?</summary>
                     <div class="hilfe-antwort">
-                        <p>Hasta {grenze} suscripciones o contratos son gratis, con todas las funciones; para más, está Pro, un pago único, no una suscripción. «Desbloquear sin límite» y «Restaurar compras» están abajo del todo, en «Proteger tus datos».</p>
+                        <p>Hasta {grenze} suscripciones o contratos son gratis, con todas las funciones, y para más está Pro, un pago único, no una suscripción. «Desbloquear sin límite» y «Restaurar compras» están abajo del todo, en «Proteger tus datos».</p>
                         <ul>
                             <li><strong>Compraste Pro en la app:</strong> toca «Restaurar compras» en cualquier dispositivo. Inicia sesión con la misma cuenta de Apple o de Google que usaste para comprar.</li>
                             <li><strong>Ya tenías la app antes del cambio:</strong> tienes Pro automáticamente, en un iPhone nuevo o tras reinstalar con «Restaurar compras». Si aun así no aparece, escríbenos a kontakt@appvektor.com y te ayudamos.</li>
-                            <li><strong>Android:</strong> con la copia de Google, Pro suele volver en otro móvil; si no, la app no sabe que la tenías antes del cambio. Escribe entonces a kontakt@appvektor.com con el número de pedido de la confirmación de compra de Google Play (empieza por «GPA.»).</li>
+                            <li><strong>Android:</strong> con la copia de Google, Pro suele volver en otro móvil, si no, la app no sabe que la tenías antes del cambio. Escribe entonces a kontakt@appvektor.com con el número de pedido de la confirmación de compra de Google Play (empieza por «GPA.»).</li>
                         </ul>
                     </div>
                 </details>
@@ -558,7 +558,7 @@ export default {
                     <summary>¿Qué pasa después de cancelar?</summary>
                     <div class="hilfe-antwort">
                         <ul>
-                            <li><strong>Confirmación:</strong> 14 días después de «Marcar suscripción como cancelada», la app pregunta si llegó la confirmación, al abrirla y con notificación si la permites. «Sí» pone en la tarjeta la marca «Confirmación recibida»; «Más tarde» vuelve a preguntar dentro de 7 días.</li>
+                            <li><strong>Confirmación:</strong> 14 días después de «Marcar suscripción como cancelada», la app pregunta si llegó la confirmación, al abrirla y con notificación si la permites. «Sí» pone en la tarjeta la marca «Confirmación recibida» y «Más tarde» vuelve a preguntar dentro de 7 días.</li>
                             <li><strong>Sin confirmación:</strong> toca «No» y la app te escribe una carta lista para pedir la confirmación y la fecha de fin del contrato. Dentro de 14 días vuelve a preguntar.</li>
                             <li><strong>Ahorro:</strong> debajo de los totales ves cuánto ahorras al año con tus cancelaciones (el coste anual de las suscripciones canceladas). Si un contrato cancelado sigue en curso, ves cuánto pagarás de menos cuando todos hayan terminado.</li>
                             <li><strong>Si al final no cancelas:</strong> toca «Editar» y después «Anular la cancelación». La marca «Confirmación recibida» la puedes poner o quitar en la tarjeta cuando quieras.</li>
@@ -570,7 +570,7 @@ export default {
                     <summary>¿Qué significa el plazo de preaviso?</summary>
                     <div class="hilfe-antwort">
                         <p>El plazo de preaviso indica con cuánta antelación al próximo pago debe llegar tu cancelación al proveedor. Lo encontrarás en tu contrato.</p>
-                        <p>Introdúcelo tal como aparece allí: escribe el número y elige al lado días, semanas o meses; para «3 meses», elige 3 y «Meses». La app calcula con meses de calendario reales y muestra en cada tarjeta «Cancelar hasta el …», después la siguiente posibilidad.</p>
+                        <p>Introdúcelo tal como aparece allí: escribe el número y elige al lado días, semanas o meses (para «3 meses», 3 y «Meses»). La app calcula con meses de calendario reales y muestra en cada tarjeta «Cancelar hasta el …», después la siguiente posibilidad.</p>
                         <p>Si la suscripción se puede cancelar en cualquier momento (p. ej. muchos servicios de streaming), elige «Cancela cuando quieras» en lugar de un número. La tarjeta se queda en verde y la app solo te avisa del fin de un periodo de prueba.</p>
                         <p>Si no conoces el plazo, consulta tu contrato en lugar de elegir «Cancela cuando quieras».</p>
                     </div>
@@ -580,7 +580,7 @@ export default {
                     <summary>¿Qué significan el rojo, el amarillo y el verde?</summary>
                     <div class="hilfe-antwort">
                         <ul class="hilfe-farben">
-                            <li><span class="hilfe-punkt rot" aria-hidden="true"></span><strong>Rojo:</strong> quedan 7 días o menos hasta la fecha límite de cancelación; al inicio de estos 7 días recibirás una notificación. Actúa ahora si ya no quieres la suscripción.</li>
+                            <li><span class="hilfe-punkt rot" aria-hidden="true"></span><strong>Rojo:</strong> quedan 7 días o menos hasta la fecha límite de cancelación, y al inicio de estos 7 días recibirás una notificación. Actúa ahora si ya no quieres la suscripción.</li>
                             <li><span class="hilfe-punkt gelb" aria-hidden="true"></span><strong>Amarillo:</strong> quedan 30 días o menos.</li>
                             <li><span class="hilfe-punkt gruen" aria-hidden="true"></span><strong>Verde:</strong> quedan más de 30 días, o se puede cancelar siempre.</li>
                             <li><span class="hilfe-punkt grau" aria-hidden="true"></span><strong>Etiqueta gris «Cancelada, termina el …»:</strong> hasta esa fecha, la tarjeta se queda en su sitio habitual, porque sigues pagando. Después se vuelve más pálida y pasa al final de la lista.</li>

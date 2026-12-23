@@ -491,7 +491,7 @@ export default {
                     <div class="hilfe-antwort">
                         <p>Vos abonnements sont uniquement sur ce téléphone : si vous supprimez l’application ou perdez votre téléphone, ils sont perdus. Tout en bas, sous « Sauvegarder vos données », vous trouverez :</p>
                         <ul>
-                            <li><strong>Sauvegarder par e-mail :</strong> transmet la sauvegarde en pièce jointe à votre messagerie ; envoyez-la-vous. Le fichier contient les données de vos contrats et se trouve ensuite dans votre boîte mail.</li>
+                            <li><strong>Sauvegarder par e-mail :</strong> transmet la sauvegarde en pièce jointe à votre messagerie pour que vous vous l’envoyiez. Le fichier contient les données de vos contrats et se trouve ensuite dans votre boîte mail.</li>
                             <li><strong>Créer une sauvegarde :</strong> enregistre tous les abonnements dans un fichier (extension .json), p. ex. dans votre cloud. <strong>Restaurer une sauvegarde</strong> le recharge, p. ex. sur un nouveau téléphone, et remplace les abonnements du téléphone.</li>
                             <li><strong>Vue d’ensemble en PDF :</strong> uniquement à lire, imprimer ou partager. Ce n’est pas une sauvegarde : rien ne peut être restauré à partir du PDF.</li>
                         </ul>
@@ -515,7 +515,7 @@ export default {
                             <li>Saisissez le délai de préavis de votre contrat : un nombre et jours, semaines ou mois. Ou choisissez « Résiliable à tout moment ».</li>
                             <li>Touchez « Enregistrer l’abonnement ». Vous pouvez tout modifier plus tard avec « Modifier » sur la carte.</li>
                         </ol>
-                        <p>C’est plus rapide avec « Lire depuis une photo » : photographiez une facture ou une confirmation de contrat, ou choisissez une capture d’écran. L’application propose les informations reconnues, vous les vérifiez ; l’image est lue uniquement sur votre téléphone et n’est pas enregistrée.</p>
+                        <p>C’est plus rapide avec « Lire depuis une photo » : photographiez une facture ou une confirmation de contrat, ou choisissez une capture d’écran. L’application lit l’image uniquement sur votre téléphone, ne l’enregistre pas et propose les informations reconnues pour que vous les vérifiiez.</p>
                     </div>
                 </details>
 
@@ -525,7 +525,7 @@ export default {
                         <ol>
                             <li>Touchez « Résilier » sur la carte.</li>
                             <li>L’application vous rédige une lettre de résiliation prête à l’emploi. Vous ne saisissez votre nom et votre adresse qu’une seule fois.</li>
-                            <li>Copiez la lettre ou partagez-la en PDF et envoyez-la au prestataire. Idéalement avec une preuve, p. ex. un e-mail avec accusé de réception ou une lettre recommandée ; l’application n’envoie rien elle-même.</li>
+                            <li>Copiez la lettre ou partagez-la en PDF et envoyez-la vous-même au prestataire, car l’application n’envoie rien elle-même. Idéalement avec une preuve, p. ex. un e-mail avec accusé de réception ou une lettre recommandée.</li>
                             <li>Touchez « Marquer l’abonnement comme résilié » et choisissez la fin du contrat. Jusque-là, l’abonnement reste dans la liste, car vous payez encore.</li>
                         </ol>
                     </div>
@@ -535,22 +535,22 @@ export default {
                     <summary>Quand l’application me prévient-elle ?</summary>
                     <div class="hilfe-antwort">
                         <ul>
-                            <li><strong>Délai de résiliation :</strong> 7 jours avant sa fin, par une notification et à l’ouverture de l’application ; la carte devient alors rouge. Avec « Résiliable à tout moment », l’application ne vous rappelle aucun délai.</li>
+                            <li><strong>Délai de résiliation :</strong> 7 jours avant sa fin, par une notification et à l’ouverture de l’application, et la carte devient alors rouge. Avec « Résiliable à tout moment », l’application ne vous rappelle aucun délai.</li>
                             <li><strong>Période d’essai :</strong> 3 jours avant la fin de l’essai, aussi avec « Résiliable à tout moment ». <strong>Abonnement résilié :</strong> le dernier jour : « … prend fin aujourd’hui. »</li>
                             <li><strong>Sauvegarde :</strong> à l’ouverture de l’application, si votre dernière sauvegarde remonte à 60 jours et que vous avez modifié quelque chose depuis. Si aucune sauvegarde n’est connue, 60 jours après votre première entrée.</li>
                         </ul>
-                        <p>Les notifications n’apparaissent que si vous les autorisez. Après une résiliation, l’application vous demande au bout de 14 jours si la confirmation est arrivée ; voir « Que se passe-t-il après la résiliation ? ».</p>
+                        <p>Les notifications n’apparaissent que si vous les autorisez. Après une résiliation, l’application vous demande au bout de 14 jours si la confirmation est arrivée (voir « Que se passe-t-il après la résiliation ? »).</p>
                     </div>
                 </details>
 
                 <details class="hilfe-frage">
                     <summary>Gratuit ou Pro ?</summary>
                     <div class="hilfe-antwort">
-                        <p>Jusqu’à {grenze} abonnements ou contrats sont gratuits, avec toutes les fonctions ; au-delà, il y a Pro, un achat unique, pas un abonnement. « Débloquer sans limite » et « Restaurer les achats » se trouvent tout en bas, sous « Sauvegarder vos données ».</p>
+                        <p>Jusqu’à {grenze} abonnements ou contrats sont gratuits, avec toutes les fonctions, et au-delà, il y a Pro, un achat unique, pas un abonnement. « Débloquer sans limite » et « Restaurer les achats » se trouvent tout en bas, sous « Sauvegarder vos données ».</p>
                         <ul>
                             <li><strong>Pro acheté dans l’application :</strong> touchez « Restaurer les achats » sur n’importe quel appareil. Connectez-vous avec le même compte Apple ou Google que lors de l’achat.</li>
                             <li><strong>Application obtenue avant le passage à ce modèle :</strong> vous avez Pro automatiquement, sur un nouvel iPhone ou après une réinstallation via « Restaurer les achats ». S’il manque encore, écrivez-nous à kontakt@appvektor.com, nous vous aiderons.</li>
-                            <li><strong>Android :</strong> avec la sauvegarde Google, Pro revient normalement sur le nouveau téléphone ; sinon, l’application ignore que vous l’aviez avant le passage au nouveau modèle. Écrivez alors à kontakt@appvektor.com avec le numéro de commande de la confirmation d’achat de Google Play (il commence par « GPA. »).</li>
+                            <li><strong>Android :</strong> avec la sauvegarde Google, Pro revient normalement sur le nouveau téléphone, sinon l’application ignore que vous l’aviez avant le passage au nouveau modèle. Écrivez alors à kontakt@appvektor.com avec le numéro de commande de la confirmation d’achat de Google Play (il commence par « GPA. »).</li>
                         </ul>
                     </div>
                 </details>
@@ -559,7 +559,7 @@ export default {
                     <summary>Que se passe-t-il après la résiliation ?</summary>
                     <div class="hilfe-antwort">
                         <ul>
-                            <li><strong>Confirmation :</strong> 14 jours après « Marquer l’abonnement comme résilié », l’application vous demande à l’ouverture si la confirmation est arrivée, avec une notification si vous l’autorisez. « Oui » ajoute la coche « Confirmation reçue » sur la carte ; « Plus tard » repose la question dans 7 jours.</li>
+                            <li><strong>Confirmation :</strong> 14 jours après « Marquer l’abonnement comme résilié », l’application vous demande à l’ouverture si la confirmation est arrivée, avec une notification si vous l’autorisez. « Oui » ajoute la coche « Confirmation reçue » sur la carte et « Plus tard » repose la question dans 7 jours.</li>
                             <li><strong>Pas de confirmation :</strong> touchez « Non » et l’application rédige un courrier prêt à l’emploi pour demander la confirmation et la date de fin du contrat. Elle repose la question dans 14 jours.</li>
                             <li><strong>Économies :</strong> sous les totaux, vous voyez combien vos résiliations vous font économiser par an (le coût annuel des abonnements résiliés). Si un contrat résilié court encore, vous voyez combien vous paierez en moins une fois tous les contrats terminés.</li>
                             <li><strong>Finalement pas résilié :</strong> touchez « Modifier », puis « Revenir sur la résiliation ». Vous pouvez cocher ou décocher « Confirmation reçue » sur la carte à tout moment.</li>
@@ -571,7 +571,7 @@ export default {
                     <summary>Que signifie le délai de préavis ?</summary>
                     <div class="hilfe-antwort">
                         <p>Le délai de préavis indique combien de temps avant le prochain paiement votre résiliation doit parvenir au prestataire. Vous le trouverez dans votre contrat.</p>
-                        <p>Saisissez-le tel qu’il y figure : tapez le nombre et choisissez à côté jours, semaines ou mois ; pour « 3 mois », choisissez 3 et « Mois ». L’application calcule avec de vrais mois calendaires et affiche « Résilier jusqu’au … » sur chaque carte, puis la possibilité suivante.</p>
+                        <p>Saisissez-le tel qu’il y figure : tapez le nombre et choisissez à côté jours, semaines ou mois (pour « 3 mois », 3 et « Mois »). L’application calcule avec de vrais mois calendaires et affiche « Résilier jusqu’au … » sur chaque carte, puis la possibilité suivante.</p>
                         <p>Si l’abonnement est résiliable à tout moment (p. ex. de nombreux services de streaming), choisissez « Résiliable à tout moment » au lieu d’un nombre. La carte reste alors verte et l’application ne vous avertit plus qu’à la fin d’une période d’essai.</p>
                         <p>Si vous ne connaissez pas le délai, consultez votre contrat au lieu de choisir « Résiliable à tout moment ».</p>
                     </div>
@@ -581,7 +581,7 @@ export default {
                     <summary>Que signifient le rouge, le jaune et le vert ?</summary>
                     <div class="hilfe-antwort">
                         <ul class="hilfe-farben">
-                            <li><span class="hilfe-punkt rot" aria-hidden="true"></span><strong>Rouge :</strong> 7 jours ou moins avant la date limite de résiliation ; au début de ces 7 jours, vous recevez une notification. Agissez maintenant si vous ne voulez plus de l’abonnement.</li>
+                            <li><span class="hilfe-punkt rot" aria-hidden="true"></span><strong>Rouge :</strong> 7 jours ou moins avant la date limite de résiliation, et au début de ces 7 jours, vous recevez une notification. Agissez maintenant si vous ne voulez plus de l’abonnement.</li>
                             <li><span class="hilfe-punkt gelb" aria-hidden="true"></span><strong>Jaune :</strong> 30 jours ou moins restants.</li>
                             <li><span class="hilfe-punkt gruen" aria-hidden="true"></span><strong>Vert :</strong> plus de 30 jours restants, ou résiliable à tout moment.</li>
                             <li><span class="hilfe-punkt grau" aria-hidden="true"></span><strong>Étiquette grise « Résilié, prend fin le … » :</strong> jusqu’à cette date, la carte reste à sa place habituelle, car vous payez encore. Ensuite, elle s’estompe et passe en fin de liste.</li>
