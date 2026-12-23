@@ -389,7 +389,7 @@ export default {
     'kontakt.kopieren': 'Adresse kopieren',
     'kontakt.kopiert': 'Adresse kopiert.',
     'kontakt.kopierenFehler': 'Kopieren nicht möglich – markiere die Adresse und kopiere sie manuell.',
-    'kontakt.keinMailProgramm': 'Öffnet sich kein Mail-Programm, kopiere die Adresse und schreib uns aus deinem gewohnten Mail-Dienst.',
+    'kontakt.keinMailProgramm': 'Öffnet sich kein Mailprogramm, kopiere die Adresse und schreib uns aus deinem gewohnten Mail-Dienst.',
     'kontakt.telefon': 'Telefon: 0049 421 9899 1701',
 
     'datenschutz.inhalt': `
