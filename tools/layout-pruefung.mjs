@@ -7,16 +7,17 @@
 // Geprüft wird:
 //  - Seite breiter als der Bildschirm, Elemente ragen links/rechts heraus
 //  - abgeschnittener Text (overflow hidden/clip, auch "…")
-//  - Datums- und Auswahlfelder, deren Inhalt nicht ganz zu sehen ist
+//  - Datums- und Auswahlfelder, deren Inhalt nicht ganz zu sehen ist, und Platzhalter leerer Felder
 //  - Knöpfe, Bilder und Felder, die sich gegenseitig überdecken
-//  - Wörter, die mitten im Wort umbrechen (ohne weiches Trennzeichen). Dafür wird die
+//  - Wörter und Zahlen (ab 3 Zeichen), die mitten im Wort umbrechen, außer an einem weichen
+//    Trennzeichen (Chrome meldet den Trennstrich am Zeichen danach). Dafür wird die
 //    automatische Silbentrennung kurz abgeschaltet: Sie hängt vom Gerät ab, auf dem
 //    schlechtesten Gerät gibt es sie nicht.
 // Rückgabe: Liste der Funde (leer = in Ordnung).
 export function layoutPruefung(breite) {
     return `(() => {
     const w = ${Number(breite)}, aus = [];
-    const sichtbar = (el) => { if (el.closest('[hidden]') || el.closest('script,style,svg,template')) return false; const r = el.getBoundingClientRect(); if (!r.width || !r.height) return false; const s = getComputedStyle(el); return s.visibility !== 'hidden' && s.display !== 'none' && Number(s.opacity) > 0.01; };
+    const sichtbar = (el) => { if (el.closest('[hidden]') || el.closest('script,style,svg,template')) return false; const zu = el.closest('details:not([open])'); if (zu && zu !== el && !el.closest('summary')) return false; const r = el.getBoundingClientRect(); if (!r.width || !r.height) return false; const s = getComputedStyle(el); return s.visibility !== 'hidden' && s.display !== 'none' && Number(s.opacity) > 0.01; };
     const name = (el) => (typeof el.className === 'string' && el.className.trim() ? el.className.trim().split(/\\s+/).slice(0, 2).join('.') : el.tagName.toLowerCase()) + (el.id ? '#' + el.id : '');
     const scrollt = (el) => { for (let p = el.parentElement; p && p !== document.documentElement; p = p.parentElement) { const s = getComputedStyle(p); if (/(auto|scroll)/.test(s.overflowX) && p.clientWidth < w) return true; } return false; };
     if (document.documentElement.scrollWidth > w + 0.5) aus.push('Seite breiter als Bildschirm: ' + document.documentElement.scrollWidth + ' > ' + w);
@@ -37,6 +38,14 @@ export function layoutPruefung(breite) {
         const platz = el.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight);
         if (leinwand.measureText(text).width > platz + 1) aus.push('Feld abgeschnitten: ' + name(el) + ' "' + text + '"');
     }
+    // Platzhalter leerer Eingabefelder: ganz zu lesen?
+    for (const el of alle.filter((e) => e.matches('input[placeholder]:not([type=hidden]), textarea[placeholder]'))) {
+        if (el.value || !el.placeholder || el.tagName === 'TEXTAREA') continue;
+        const s = getComputedStyle(el), sp = getComputedStyle(el, '::placeholder');
+        leinwand.font = sp.font || s.font;
+        const platz = el.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight);
+        if (leinwand.measureText(el.placeholder).width > platz + 1) aus.push('Platzhalter abgeschnitten: ' + name(el) + ' "' + el.placeholder + '"');
+    }
     // Überdeckung: Knöpfe, Links, Bilder und Felder derselben Ebene dürfen sich nicht überlappen.
     const ebene = (el) => el.closest('.modal-overlay, .faelligkeit-toast, .site-header') || document.body;
     const teile = alle.filter((e) => e.matches('button, a[href], img, input:not([type=hidden]), select, textarea, summary, .brand-icon') && e.getBoundingClientRect().width > 2);
@@ -48,9 +57,11 @@ export function layoutPruefung(breite) {
         if (x > 2 && y > 2) aus.push('überdeckt: ' + name(a) + ' / ' + name(b));
     }
     // Wörter mitten im Wort umbrochen (ohne Silbentrennung des Geräts).
-    const stil = document.createElement('style');
-    stil.textContent = '*{hyphens:manual!important;-webkit-hyphens:manual!important}';
-    document.head.appendChild(stil);
+    // Als erzeugtes Stylesheet (adoptedStyleSheets): Ein <style>-Element würde die
+    // Content-Security-Policy der App (style-src 'self') blockieren.
+    const stil = new CSSStyleSheet();
+    stil.replaceSync('*{hyphens:manual!important;-webkit-hyphens:manual!important}');
+    document.adoptedStyleSheets = [...document.adoptedStyleSheets, stil];
     const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
     const range = document.createRange();
     let n;
@@ -59,7 +70,7 @@ export function layoutPruefung(breite) {
         if (!p || p.closest('textarea, input, select, option, script, style, svg, [hidden]') || !sichtbar(p)) continue;
         // Eingaben der Nutzer (Name des Eintrags): nur Wörter bis 14 Buchstaben, längere dürfen notfalls umbrechen.
         const nutzer = !!p.closest('.abo-name, .nachfrage-name');
-        const re = /[\\p{L}\\u00AD]{4,}/gu;
+        const re = /[\\p{L}\\p{N}\\u00AD]{3,}/gu;
         let m;
         while ((m = re.exec(n.data))) {
             const wort = m[0];
@@ -72,12 +83,12 @@ export function layoutPruefung(breite) {
                 range.setStart(n, m.index + i); range.setEnd(n, m.index + i + 1);
                 const z = [...range.getClientRects()].find((x) => x.width > 0);
                 if (!z) continue;
-                if (vorher !== null && z.top > vorher + 2) { if (wort[i - 1] !== '\\u00AD') aus.push('Wort zerbrochen: ' + wort.replace(/\\u00AD/g, '') + ' (' + name(p) + ')'); break; }
+                if (vorher !== null && z.top > vorher + 2) { if (!wort.slice(Math.max(0, i - 2), i + 1).includes('\\u00AD')) aus.push('Wort zerbrochen: ' + wort.replace(/\\u00AD/g, '') + ' (' + name(p) + ')'); break; }
                 vorher = z.top;
             }
         }
     }
-    stil.remove();
+    document.adoptedStyleSheets = document.adoptedStyleSheets.filter((s) => s !== stil);
     return [...new Set(aus)].slice(0, 15);
 })()`;
 }
