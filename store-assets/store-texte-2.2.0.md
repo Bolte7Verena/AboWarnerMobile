@@ -333,7 +333,7 @@ Gestion des abonnements et contrats : coûts, préavis, rappels. Sans compte.
 Tous vos abonnements et contrats en un coup d’œil : coûts, délais de résiliation et rappels. Sans compte, sans accès bancaire, sans publicité.
 ```
 
-**Beschreibung, beide Stores** (max. 4000, hier 3683)
+**Beschreibung, beide Stores** (max. 4000, hier 3689)
 
 ```text
 Abo-Warner Pro vous aide à garder un œil sur vos dépenses récurrentes et vos délais de résiliation.
@@ -360,7 +360,7 @@ Ce que fait l’application :
 • Option « En recommandé » pour ajouter la mention à la lettre
 • Les abonnements résiliés restent visibles jusqu’à la fin du contrat ; le dernier jour, vous recevez une notification (uniquement si vous l’autorisez)
 • Confirmation suivie : 14 jours après la résiliation, l’application vous demande si la confirmation est arrivée. Sinon, elle rédige pour vous un courrier de relance prêt à l’emploi.
-• Coche « Confirmation reçue » sur chaque entrée ; une résiliation peut être annulée à tout moment
+• Coche « Confirmation reçue » sur chaque entrée ; vous pouvez revenir sur une résiliation à tout moment
 • Économies : l’application indique combien vos résiliations vous font économiser par an, à partir de la fin du contrat
 • Totaux dans votre devise principale. Les autres devises sont converties à des taux de référence fixes (env.).
 • Rechercher et filtrer par catégorie
@@ -384,12 +384,12 @@ Bon à savoir :
 • L’application ne fournit pas de conseil juridique.
 ```
 
-**Was ist neu, Version 2.2.0, beide Stores** (max. 500, hier 403)
+**Was ist neu, Version 2.2.0, beide Stores** (max. 500, hier 407)
 
 ```text
 • Demande 14 jours après une résiliation si la confirmation est arrivée, avec un courrier de relance prêt à l’emploi
 • Indique combien vos résiliations vous font économiser par an
-• Annuler une résiliation et coche « Confirmation reçue »
+• Revenir sur une résiliation et coche « Confirmation reçue »
 • Sauvegarde par e-mail et rappel des sauvegardes anciennes
 • Aide sous forme de questions et réponses
 • Petites améliorations, aussi avec une grande taille de texte
