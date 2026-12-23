@@ -4,7 +4,7 @@ Die eine Übersicht für Jens, Kira und Lilly.
 [x] = erledigt, [ ] = offen.
 Lilly hält diese Liste nach jedem erledigten Auftrag aktuell.
 
-Stand: 22.12.2026
+Stand: 23.12.2026
 
 ---
 
@@ -380,7 +380,8 @@ Geprüft im Code von update-2.0.2. Noch nicht in den Stores.
   - Google: Versuch 22.12.2026 (store-assets/BERICHT-GOOGLE-BILDER.md, tools/play-store-bilder.mjs Modi lesen/hochladen/pruefen): 9 Sprachen hochgeladen, validate ohne Fehler, **Commit mit changesNotSentForReview=true von Google abgelehnt** („Changes are sent for review automatically…“), Edit verworfen, nicht ohne Parameter wiederholt. Nachgelesen: Bilder, Texte 2.1.0, Icon, Standardsprache en-US unverändert, also **noch alte Bilder in Google Play**. Offen: in der Play Console „Verwaltete Veröffentlichung“ ansehen.
   - Google: **hochgeladen und zur Prüfung gesendet** 22.12.2026 (Freigabe Jens, BERICHT-GOOGLE-BILDER.md zweiter Durchgang): 9 Sprachen je 8 Handy-Bilder + Vorstellungsgrafik, de-DE 6 + 6 Tablet; validate ohne Fehler, Commit ohne changesNotSentForReview erfolgreich (Edit 08320648403499203488), damit auch Produktionsrelease 8 (2.1.0) und Store-Texte 2.1.0 zur Prüfung. Nachgelesen: Bilder = Dateien (sha256), Texte, Icon, Standardsprache en-US, Tracks unverändert. Prüfstatus in der Console nicht gesehen. Hinweis fr-FR/fr-CA: API liefert normale statt geschützte Leerzeichen vor „:;?!“ (26 Stellen), Ursache unklar.
   - Apple: **hochgeladen, nicht eingereicht** 22.12.2026 (store-assets/BERICHT-APPLE-BILDER.md, tools/apple-store-bilder.mjs): Version 2.1.0 iOS (PREPARE_FOR_SUBMISSION), 5 Sprachen je 8 iPhone 6.9" (APP_IPHONE_67) + 7 iPad 13" (APP_IPAD_PRO_3GEN_129) = 75 Bilder ersetzt, alle COMPLETE, Reihenfolge und MD5 gleich den Dateien, keine alten übrig; Zustand vorher/nachher in store-assets/apple-zustand/. Einreichen offen (iPhone-Build 7, Test auf echtem iPhone).
-- [ ] Google Play: Länderpreise für pro_unbegrenzt angleichen (ES/FR 5,99 € statt 4,99 €; USA/Brasilien anders als im App Store) – macht Jens in der Play Console (Runde 6, F2)
+- [x] Google Play: Länderpreise für pro_unbegrenzt Spanien/Frankreich angeglichen – laut Jens erledigt (Meldung 23.12.2026; Runde 6, F2)
+- [ ] Google Play: USA/Brasilien weichen beim Preis von pro_unbegrenzt vom App Store ab (Runde 6, F2) – angleichen oder so lassen? Entscheidung Jens
 - [ ] Entscheidung Jens: Markenliste der Foto-Erkennung (src/texterkennung-anbieter.js, texterkennung-auswertung.js) bleibt? Sie erkennt Anbieter auf Rechnungen und wird nie als Beispiel gezeigt; ersetzen würde die Erkennung verschlechtern
 - [ ] Altes Archiv store-screenshots/_alt-2026-11-22 enthält Bilder mit echten Marken (z. B. Microsoft 365, Disney+); nicht eingecheckt, nicht in den Stores; löschen?
 - [x] Altes Bundle builds/AboWarnerPro-2.1.0-release-vc4.aab (Stand vor den Korrekturen) gelöscht (21.12.2026)
@@ -388,6 +389,21 @@ Geprüft im Code von update-2.0.2. Noch nicht in den Stores.
 - [ ] Später: Android-Kauf meldet evtl. „nicht geklappt“, obwohl Kauf noch läuft (beim Kauf-Test beobachten, Runde 2 K-R3); Codemagic-Prüfung für spätere Versionen um „Build größer als 5“ ergänzen (K-R4)
 - [x] Webseiten („Einmalkauf 4,99 €“) für die Umstellung vorbereitet (Zweige kostenlos-pro, siehe oben); Store-Texte und Prüfnotiz bei Apple seit 22.12.2026 eingetragen
 - [ ] Preis auf kostenlos erst nach Veröffentlichung von 2.1.0 und vor dem 10.01.2027 (der 10.01. zählt noch als Bestand)
+
+**Update 2.2.0 – Auftrag 1 (Zweig update-2.2.0 vom Stand update-2.1.0, 23.12.2026; Bericht store-assets/BERICHT-2.2.0-AUFTRAG1.md; keine Versionsnummer geändert, kein Store-Paket, nichts hochgeladen)**
+- [x] Hilfe-Knopf mit Wort („Hilfe“/„Help“/„Ayuda“/„Aide“/„Ajuda“), bei 320 px in allen 5 Sprachen einzeilig, App-Name nicht gekürzt
+- [x] Hilfe als Fragenliste zum Aufklappen, höchstens 4 Schritte je Antwort: neues Handy, Daten weg, sichern, was eintragen, wie eintragen, kündigen, wann erinnert, kostenlos oder Pro (mit Bestandskäufer-Hinweis kontakt@appvektor.com); danach Frist, Farben, Währung; nichts verloren
+- [x] Leere Liste beim ersten Start: „Was kostet dich regelmäßig Geld?“, Beispiele Miete, Strom, Handy, Versicherung, Fitnessstudio, Streaming (keine Marken), „Kein Bankzugang, kein Internet: Alles bleibt auf deinem Handy.“, Knopf öffnet nur das Formular; keine Beispieldaten
+- [x] „Per E-Mail sichern“: normale Sicherungsdatei als Anhang ans Mailprogramm, Betreff und Text mit Anleitung zum Wiederherstellen; App verschickt nichts selbst; keine neue Berechtigung (Android nur <queries> mailto, INTERNET bleibt entfernt); ohne Mailprogramm Meldung + Teilen-Menü; Hinweis auf Vertragsdaten im Postfach
+- [x] „Letzte Sicherung: heute/gestern/vor X Tagen (per E-Mail/als Datei)“; Abbruch, Entwurf, Fehler zählen nicht
+- [x] Erinnerung beim Start: letzte Sicherung ab 60 Tagen und seitdem geändert, oder nie gesichert 60 Tage nach erstem Eintrag; „Später“ = 14 Tage Ruhe; nie zusammen mit dem Fristen-Hinweis (Fristen gehen vor)
+- [x] Wiederherstellen aus der Mail-Datei auch bei geändertem Namen/Typ (.txt, UTF-16, Windows-1252); Dateiauswahl nicht mehr auf .json beschränkt; alte Sicherungen weiter lesbar
+- [x] Datenschutz in der App (5 Sprachen) um „Sichern (freiwillig)“ und Postfach ergänzt
+- [x] Geprüft: 444 von 444 Tests, Browserprüfung 389 von 389 (tools/pruefen-220.mjs; 5 Sprachen × 320/360/390 px, große Schrift 200 %), alle Bilder angesehen; dabei behoben: Kopf Spanisch 320 px, Überläufe bei großer Schrift; Android-Plugin kompiliert
+- [ ] Auf echtem Handy prüfen: echte Mail-Apps (Android, iPhone), Abbruch-Erkennung Android, iPhone ohne Mail-Konto, Wiederherstellen aus heruntergeladenem Anhang, TalkBack/VoiceOver, Systemschriftgröße (iPhone folgt ihr evtl. nicht)
+- [ ] iPhone-Plugin MailSicherungPlugin.swift noch nicht kompiliert (kein Xcode hier) – nächster Codemagic-Build
+- [ ] Webseiten (nicht verändert): abo-warner-pro.com Datenschutz (Teilen-Absatz, gespeicherte Daten, Speicherdauer) und Funktionstexte um „Per E-Mail sichern“ ergänzen, 5 Sprachen; Einzelheiten im Bericht Abschnitt 4
+- [ ] Auftrag 2 für 2.2.0 offen; danach Versionsnummer, Store-Paket, „Neu in dieser Version“
 
 
 ## 4. Vor dem Start in den Stores (kein App-Code, nur zur Übersicht)
