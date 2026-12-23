@@ -205,7 +205,7 @@ export default {
     'mail.betreff': 'Abo-Warner Pro : Sauvegarde du {datum}',
     'mail.auswahl': 'Choisir une messagerie',
     'mail.text': 'Vous trouverez en pièce jointe votre sauvegarde d’Abo-Warner Pro ({anzahl}, état au {datum}).\n\nPour la restaurer, p. ex. sur un nouveau téléphone :\n1. Téléchargez le fichier joint à cet e-mail et enregistrez-le sur le téléphone (p. ex. dans « Fichiers » ou « Téléchargements »).\n2. Ouvrez Abo-Warner Pro et, tout en bas, sous « Sauvegarder vos données », touchez « Restaurer une sauvegarde ».\n3. Choisissez le fichier enregistré.\n\nAttention : la restauration remplace les abonnements du téléphone par ceux de la sauvegarde.\n\nLe fichier contient les données de vos contrats. Conservez bien cet e-mail et ne le transférez pas.',
-    'erinnerung.altTitel': 'Votre dernière sauvegarde date de {anzahl} jours',
+    'erinnerung.altTitel': 'Votre dernière sauvegarde remonte à {anzahl} jours',
     'erinnerung.altText': 'Vous avez modifié quelque chose depuis. Sauvegardez vos abonnements pour ne rien perdre en cas de perte ou de changement de téléphone.',
     'erinnerung.nieTitel': 'Vos abonnements ne sont pas encore sauvegardés',
     'erinnerung.nieText': 'Depuis {anzahl} jours, ils sont enregistrés uniquement sur ce téléphone. Sauvegardez-les pour ne rien perdre en cas de perte ou de changement de téléphone.',
@@ -539,7 +539,7 @@ export default {
                             <li><strong>Délai de résiliation :</strong> 7 jours avant sa fin, par une notification et à l’ouverture de l’application. La carte devient alors rouge.</li>
                             <li><strong>Période d’essai :</strong> 3 jours avant la fin de l’essai.</li>
                             <li><strong>Abonnement résilié :</strong> le dernier jour : « … prend fin aujourd’hui. »</li>
-                            <li><strong>Sauvegarde :</strong> à l’ouverture de l’application, si votre dernière sauvegarde date de 60 jours et que vous avez modifié quelque chose depuis. Si vous n’avez jamais sauvegardé, 60 jours après votre première entrée.</li>
+                            <li><strong>Sauvegarde :</strong> à l’ouverture de l’application, si votre dernière sauvegarde remonte à 60 jours et que vous avez modifié quelque chose depuis. Si vous n’avez jamais sauvegardé, 60 jours après votre première entrée.</li>
                         </ul>
                         <p>Les notifications n’apparaissent que si vous les autorisez. Avec « Résiliable à tout moment », l’application ne vous rappelle aucun délai, seulement la fin d’une période d’essai.</p>
                         <p>Après une résiliation, l’application vous demande au bout de 14 jours si la confirmation est arrivée. Voir « Que se passe-t-il après la résiliation ? ».</p>
