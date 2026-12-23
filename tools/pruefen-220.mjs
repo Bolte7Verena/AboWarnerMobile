@@ -72,6 +72,9 @@ ws.onmessage = (e) => {
 };
 const send = (method, params = {}, sessionId) => new Promise((a, b) => { const id = ++n; const tm = setTimeout(() => { pend.delete(id); b(new Error('Zeit ' + method)); }, 60000); pend.set(id, [(x) => { clearTimeout(tm); a(x); }, (e) => { clearTimeout(tm); b(e); }]); ws.send(JSON.stringify({ id, method, params, sessionId })); });
 const warte = (ms) => new Promise((r) => setTimeout(r, ms));
+// Zeitpunkt vor N Kalendertagen, gleiche Uhrzeit (nicht N × 24 h: über die Zeitumstellung läge das
+// kurz vor Mitternacht einen Kalendertag daneben, die App zählt Kalendertage).
+const vorKalendertagen = (tage) => { const d = new Date(); d.setDate(d.getDate() - tage); return d.getTime(); };
 
 const ergebnisse = [];
 let fehlerAnzahl = 0;
@@ -197,7 +200,7 @@ try {
             await ev(`document.querySelector('.bestaetigung-abbrechen-btn').click()`);
             await warte(200);
             // 5. Einträge + Erinnerung (letzte Sicherung 70 Tage alt, danach geändert)
-            const alt = Date.now() - 70 * 86400000;
+            const alt = vorKalendertagen(70);
             await frisch(lang, `localStorage.setItem('abo-warner:sicherungsstand', JSON.stringify({ letzteSicherung: ${alt}, weg: 'mail', letzteAenderung: ${alt + 86400000}, ersterEintrag: ${alt - 86400000} }));`);
             await ev(`window.api.ersetzeAlleAbos(${JSON.stringify(EINTRAEGE(false))}).then(() => localStorage.setItem('abo-warner:sicherungsstand', JSON.stringify({ letzteSicherung: ${alt}, weg: 'mail', letzteAenderung: ${alt + 86400000}, ersterEintrag: ${alt - 86400000} })))`);
             await lade(lang);
@@ -297,7 +300,7 @@ try {
     // Fristen gehen vor: rote Frist + alte Sicherung -> nur Fristen-Hinweis
     await plattform('android');
     await frisch('de');
-    const sehrAlt = Date.now() - 100 * 86400000;
+    const sehrAlt = vorKalendertagen(100);
     await ev(`window.api.ersetzeAlleAbos(${JSON.stringify(EINTRAEGE(true))}).then(() => localStorage.setItem('abo-warner:sicherungsstand', JSON.stringify({ letzteSicherung: ${sehrAlt}, weg: 'datei', letzteAenderung: ${sehrAlt + 1000}, ersterEintrag: ${sehrAlt - 1000} })))`);
     await lade('de');
     pruefe('Fristen gehen vor: Fristen-Hinweis da', await ev(`!!document.querySelector('.faelligkeit-toast:not(.sicherung-toast)')`));
@@ -305,7 +308,7 @@ try {
     await bild('de-360-7-fristen-vor');
     // nie gesichert, erster Eintrag 61 Tage her
     await frisch('de');
-    const erster = Date.now() - 61 * 86400000;
+    const erster = vorKalendertagen(61);
     await ev(`window.api.ersetzeAlleAbos(${JSON.stringify(EINTRAEGE(false))}).then(() => localStorage.setItem('abo-warner:sicherungsstand', JSON.stringify({ letzteAenderung: ${erster}, ersterEintrag: ${erster} })))`);
     await lade('de');
     pruefe('Nie gesichert: Erinnerung nach 61 Tagen', /Keine Sicherung vermerkt/.test(await text('.sicherung-toast h2')) && !/noch nicht gesichert|nur auf diesem Handy/i.test(await text('.sicherung-toast')), await text('.sicherung-toast h2'));
@@ -316,7 +319,7 @@ try {
     pruefe('Erinnerung: Knopf sichert per Mail, Hinweis weg', (await ev(`JSON.parse(localStorage.getItem('abo-warner:sicherungsstand')).weg`)) === 'mail' && !(await ev(`!!document.querySelector('.sicherung-toast')`)));
     // 59 Tage: keine
     await frisch('de');
-    const fast = Date.now() - 59 * 86400000;
+    const fast = vorKalendertagen(59);
     await ev(`window.api.ersetzeAlleAbos(${JSON.stringify(EINTRAEGE(false))}).then(() => localStorage.setItem('abo-warner:sicherungsstand', JSON.stringify({ letzteAenderung: ${fast}, ersterEintrag: ${fast} })))`);
     await lade('de');
     pruefe('Nie gesichert, 59 Tage: keine Erinnerung', !(await ev(`!!document.querySelector('.sicherung-toast')`)));
