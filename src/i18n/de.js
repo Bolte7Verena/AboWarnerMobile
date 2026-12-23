@@ -196,7 +196,7 @@ export default {
     'daten.letzteHeute': 'Letzte Sicherung: heute',
     'daten.letzteGestern': 'Letzte Sicherung: gestern',
     'daten.letzteTage': 'Letzte Sicherung: vor {anzahl} Tagen',
-    'daten.letzteNie': 'Noch keine Sicherung auf diesem Gerät.',
+    'daten.letzteNie': 'Auf diesem Gerät ist keine Sicherung vermerkt.',
     'daten.wegMail': '(per E-Mail)',
     'daten.wegDatei': '(als Datei)',
     'daten.mailUebergeben': 'Sicherung an dein Mailprogramm übergeben. Ob die Mail verschickt ist, siehst du dort im Ordner „Gesendet“.',
@@ -210,8 +210,8 @@ export default {
     'mail.text': 'Im Anhang ist deine Sicherung aus Abo-Warner Pro ({anzahl}, Stand {datum}).\n\nSo stellst du sie wieder her, z.B. auf einem neuen Handy:\n1. Lade die angehängte Datei aus dieser Mail herunter und speichere sie auf dem Handy (z.B. in „Dateien“ oder „Downloads“).\n2. Öffne Abo-Warner Pro und tippe ganz unten unter „Daten sichern“ auf „Sicherung wiederherstellen“.\n3. Wähle die gespeicherte Datei aus.\n\nAchtung: Beim Wiederherstellen werden die Abos auf dem Handy durch die Sicherung ersetzt.\n\nDie Datei enthält deine Vertragsdaten. Bewahre diese Mail gut auf und leite sie nicht weiter.',
     'erinnerung.altTitel': 'Deine letzte Sicherung ist {anzahl} Tage alt',
     'erinnerung.altText': 'Seitdem hast du etwas geändert. Sichere deine Abos, damit bei Verlust oder Handywechsel nichts verloren geht.',
-    'erinnerung.nieTitel': 'Deine Abos sind noch nicht gesichert',
-    'erinnerung.nieText': 'Sie liegen seit {anzahl} Tagen nur auf diesem Handy. Sichere sie, damit bei Verlust oder Handywechsel nichts verloren geht.',
+    'erinnerung.nieTitel': 'Keine Sicherung vermerkt',
+    'erinnerung.nieText': 'Die App weiß nicht, ob du deine Abos schon gesichert hast. Sichere sie, damit bei Verlust oder Handywechsel nichts verloren geht.',
     'erinnerung.spaeter': 'Später',
 
     'pro.freischalten': 'Unbegrenzt freischalten',
@@ -534,7 +534,7 @@ export default {
                         <ul>
                             <li><strong>Kündigungsfrist:</strong> 7 Tage, bevor sie endet, mit einer Mitteilung und beim Öffnen der App; die Karte wird dann rot. Bei „Jederzeit kündbar“ erinnert die App nicht an eine Frist.</li>
                             <li><strong>Probeabo:</strong> 3 Tage, bevor die Probezeit endet, auch bei „Jederzeit kündbar“. <strong>Gekündigtes Abo:</strong> am letzten Tag: „… endet heute.“</li>
-                            <li><strong>Sicherung:</strong> beim Öffnen der App, wenn deine letzte Sicherung 60 Tage alt ist und du seitdem etwas geändert hast. Hast du noch nie gesichert, 60 Tage nach dem ersten Eintrag.</li>
+                            <li><strong>Sicherung:</strong> beim Öffnen der App, wenn deine letzte Sicherung 60 Tage alt ist und du seitdem etwas geändert hast. Ist keine Sicherung vermerkt, 60 Tage nach dem ersten Eintrag.</li>
                         </ul>
                         <p>Mitteilungen kommen nur, wenn du sie erlaubst. Nach einer Kündigung fragt die App nach 14 Tagen, ob die Bestätigung da ist; mehr dazu unter „Was passiert nach dem Kündigen?“.</p>
                     </div>

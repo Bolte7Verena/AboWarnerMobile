@@ -194,7 +194,7 @@ export default {
     'daten.letzteHeute': 'Última copia: hoy',
     'daten.letzteGestern': 'Última copia: ayer',
     'daten.letzteTage': 'Última copia: hace {anzahl} días',
-    'daten.letzteNie': 'Aún no hay ninguna copia en este dispositivo.',
+    'daten.letzteNie': 'En este dispositivo no consta ninguna copia de seguridad.',
     'daten.wegMail': '(por correo)',
     'daten.wegDatei': '(como archivo)',
     'daten.mailUebergeben': 'Copia entregada a tu app de correo. En la carpeta «Enviados» verás si se ha enviado el correo.',
@@ -208,8 +208,8 @@ export default {
     'mail.text': 'Adjunta va tu copia de seguridad de Abo-Warner Pro ({anzahl}, a fecha de {datum}).\n\nAsí la restauras, p. ej. en un móvil nuevo:\n1. Descarga el archivo adjunto de este correo y guárdalo en el móvil (p. ej. en «Archivos» o «Descargas»).\n2. Abre Abo-Warner Pro y, abajo del todo, en «Proteger tus datos», toca «Restaurar copia de seguridad».\n3. Elige el archivo guardado.\n\nAtención: al restaurar, las suscripciones del móvil se sustituyen por las de la copia.\n\nEl archivo contiene los datos de tus contratos. Guarda bien este correo y no lo reenvíes.',
     'erinnerung.altTitel': 'Tu última copia tiene {anzahl} días',
     'erinnerung.altText': 'Desde entonces has cambiado algo. Haz una copia de tus suscripciones para no perder nada si pierdes el móvil o cambias de móvil.',
-    'erinnerung.nieTitel': 'Tus suscripciones aún no tienen copia',
-    'erinnerung.nieText': 'Desde hace {anzahl} días solo están en este móvil. Haz una copia para no perder nada si pierdes el móvil o cambias de móvil.',
+    'erinnerung.nieTitel': 'No consta ninguna copia de seguridad',
+    'erinnerung.nieText': 'La app no sabe si ya has hecho una copia de tus suscripciones. Haz una copia para no perder nada si pierdes el móvil o cambias de móvil.',
     'erinnerung.spaeter': 'Más tarde',
 
     'pro.freischalten': 'Desbloquear sin límite',
@@ -536,7 +536,7 @@ export default {
                         <ul>
                             <li><strong>Plazo de cancelación:</strong> 7 días antes de que termine, con una notificación y al abrir la app; la tarjeta se pone en rojo. Con «Cancela cuando quieras», la app no te avisa de ningún plazo.</li>
                             <li><strong>Periodo de prueba:</strong> 3 días antes de que termine, también con «Cancela cuando quieras». <strong>Suscripción cancelada:</strong> el último día: «… termina hoy.»</li>
-                            <li><strong>Copia de seguridad:</strong> al abrir la app, si tu última copia tiene 60 días y has cambiado algo desde entonces. Si nunca has hecho una copia, 60 días después de tu primera entrada.</li>
+                            <li><strong>Copia de seguridad:</strong> al abrir la app, si tu última copia tiene 60 días y has cambiado algo desde entonces. Si no consta ninguna copia, 60 días después de tu primera entrada.</li>
                         </ul>
                         <p>Las notificaciones solo llegan si las permites. Después de una cancelación, la app pregunta a los 14 días si ha llegado la confirmación; más información en «¿Qué pasa después de cancelar?».</p>
                     </div>

@@ -14,7 +14,8 @@
  * Regeln (Auftrag 2.2.0):
  *   - Erinnerung, wenn die letzte Sicherung mindestens 60 Tage alt ist UND seitdem
  *     etwas geändert wurde.
- *   - Nie gesichert: Erinnerung 60 Tage nach dem ersten Eintrag.
+ *   - Keine Sicherung vermerkt: Erinnerung 60 Tage nach dem ersten Eintrag bzw. nach dem
+ *     ersten Start mit 2.2.0 (neutraler Text, die App behauptet nicht "nie gesichert").
  *   - "Später": 14 Tage Ruhe.
  *   - Ohne Einträge nie.
  * Tage zählen nach Kalendertagen in der Zeitzone des Geräts (Sommer-/Winterzeit egal).
@@ -36,7 +37,7 @@ export function leererStand() {
     return { letzteSicherung: null, weg: null, letzteAenderung: null, ersterEintrag: null, spaeterBis: null };
 }
 
-// Text aus dem Speicher -> sauberer Stand. Kaputtes wird verworfen (dann gilt "nie gesichert").
+// Text aus dem Speicher -> sauberer Stand. Kaputtes wird verworfen (dann gilt "keine Sicherung vermerkt").
 export function leseStand(text) {
     const stand = leererStand();
     if (typeof text !== 'string' || text === '') return stand;
@@ -82,10 +83,12 @@ export function aeltesteIdZeit(abos, jetzt) {
 }
 
 // Beim Start: Gibt es schon Einträge, aber noch keinen Beginn (z.B. erster Start nach
-// dem Update auf 2.2.0), wird er aus den Abo-IDs bestimmt, sonst ab jetzt.
+// dem Update auf 2.2.0), beginnen die 60 Tage jetzt. Nicht ab dem ältesten Eintrag: 2.1.0 hat
+// sich nicht gemerkt, ob gesichert wurde, die App darf also nichts Gegenteiliges annehmen
+// (Prüfbericht 2.2.0 Runde 2, Fund 1).
 export function ergaenzeErstenEintrag(stand, abos, jetzt) {
     if (stand.ersterEintrag || !Array.isArray(abos) || abos.length === 0) return stand;
-    return { ...stand, ersterEintrag: aeltesteIdZeit(abos, jetzt) ?? jetzt };
+    return { ...stand, ersterEintrag: jetzt };
 }
 
 export function merkeAenderung(stand, jetzt) {
@@ -116,7 +119,8 @@ export function letzteSicherungInfo(stand, jetzt) {
 }
 
 // null = keine Erinnerung; { art: 'alt', tage } = letzte Sicherung zu alt;
-// { art: 'nie', tage } = noch nie gesichert, erster Eintrag vor "tage" Tagen.
+// { art: 'nie', tage } = keine Sicherung vermerkt (unbekannt, ob je gesichert wurde),
+//   Beginn vor "tage" Tagen. Die Texte dazu sind neutral, siehe erinnerung.nie*.
 export function ermittleErinnerung(stand, anzahlEintraege, jetzt) {
     if (!(anzahlEintraege > 0)) return null;
     if (stand.spaeterBis && jetzt < stand.spaeterBis) return null;

@@ -198,7 +198,7 @@ export default {
     'daten.letzteHeute': 'Last backup: today',
     'daten.letzteGestern': 'Last backup: yesterday',
     'daten.letzteTage': 'Last backup: {anzahl} days ago',
-    'daten.letzteNie': 'No backup on this device yet.',
+    'daten.letzteNie': 'No backup is recorded on this device.',
     'daten.wegMail': '(by email)',
     'daten.wegDatei': '(as a file)',
     'daten.mailUebergeben': 'Backup handed to your email app. Check its “Sent” folder to see whether the email was sent.',
@@ -212,8 +212,8 @@ export default {
     'mail.text': 'Attached is your backup from Abo-Warner Pro ({anzahl}, as of {datum}).\n\nHow to restore it, e.g., on a new phone:\n1. Download the attached file from this email and save it on your phone (e.g., in “Files” or “Downloads”).\n2. Open Abo-Warner Pro and, at the very bottom under “Back up your data”, tap “Restore backup”.\n3. Choose the saved file.\n\nPlease note: restoring replaces the subscriptions on the phone with the backup.\n\nThe file contains your contract details. Keep this email safe and do not forward it.',
     'erinnerung.altTitel': 'Your last backup is {anzahl} days old',
     'erinnerung.altText': 'You have changed something since then. Back up your subscriptions so that nothing is lost if you lose or change your phone.',
-    'erinnerung.nieTitel': 'Your subscriptions are not backed up yet',
-    'erinnerung.nieText': 'For {anzahl} days, they have been stored only on this phone. Back them up so that nothing is lost if you lose or change your phone.',
+    'erinnerung.nieTitel': 'No backup recorded',
+    'erinnerung.nieText': 'The app does not know whether you have already backed up your subscriptions. Back them up so that nothing is lost if you lose or change your phone.',
     'erinnerung.spaeter': 'Later',
 
     'pro.freischalten': 'Unlock unlimited',
@@ -540,7 +540,7 @@ export default {
                         <ul>
                             <li><strong>Cancellation deadline:</strong> 7 days before it ends, with a notification and when you open the app; the card then turns red. With “Cancel anytime”, the app does not remind you of a deadline.</li>
                             <li><strong>Free trial:</strong> 3 days before the trial ends, also with “Cancel anytime”. <strong>Canceled subscription:</strong> on the last day: “… ends today.”</li>
-                            <li><strong>Backup:</strong> when you open the app, if your last backup is 60 days old and you have changed something since. If you have never backed up, 60 days after your first entry.</li>
+                            <li><strong>Backup:</strong> when you open the app, if your last backup is 60 days old and you have changed something since. If no backup is recorded, 60 days after your first entry.</li>
                         </ul>
                         <p>Notifications only appear if you allow them. After a cancellation, the app asks after 14 days whether the confirmation has arrived; see “What happens after I cancel?”.</p>
                     </div>

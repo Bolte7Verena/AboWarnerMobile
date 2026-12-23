@@ -1,6 +1,6 @@
 /**
  * sicherungserinnerung.js | Ruhiger Hinweis beim App-Start (ab 2.2.0):
- * "Deine letzte Sicherung ist X Tage alt" bzw. "noch nicht gesichert",
+ * "Deine letzte Sicherung ist X Tage alt" bzw. "Keine Sicherung vermerkt",
  * mit "Per E-Mail sichern" und "Später" (dann 14 Tage Ruhe).
  * Wann er fällig ist, entscheidet sicherungsstand.js (über window.api.sicherung).
  * Nie gleichzeitig mit dem Fristen-Hinweis, einer Meldung oder dem Danke-Hinweis:

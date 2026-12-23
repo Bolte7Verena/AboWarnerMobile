@@ -1,0 +1,64 @@
+/**
+ * fix2-220.test.js | 2.2.0, Behebung der Funde aus PRUEFBERICHT-2.2.0-RUNDE2.md.
+ * Lauf: npm test
+ */
+
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { SPRACHEN, t, setzeSprache } from '../src/i18n.js';
+import {
+    leererStand, leseStand, schreibeStand, ergaenzeErstenEintrag, ermittleErinnerung, letzteSicherungInfo, merkeAenderung
+} from '../src/sicherungsstand.js';
+
+const LANG = Object.keys(SPRACHEN);
+const lies = (p) => fs.readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
+const inSprache = (lang, fn) => { setzeSprache(lang); try { return fn(); } finally { setzeSprache('de'); } };
+const tag = (j, m, d, h = 12) => new Date(j, m - 1, d, h).getTime();
+
+// ---------- Fund 1: Update von 2.1.0, keine falsche Behauptung "nicht gesichert" ----------
+
+test('Fund 1: 2.1.0 mit alten Einträgen, dann 2.2.0: keine Erinnerung beim ersten Start, nach 60 Tagen neutral', () => {
+    // 2.1.0 kannte keinen Sicherungsstand: Speicher leer, Einträge über ein Jahr alt.
+    const abos = [{ id: 'abo_' + tag(2025, 10, 1) }, { id: 'abo_' + tag(2026, 2, 14) }];
+    const erster = tag(2026, 12, 28, 9);
+    let stand = leseStand(null);
+    stand = ergaenzeErstenEintrag(stand, abos, erster);
+    assert.equal(ermittleErinnerung(stand, abos.length, erster), null, 'erster Start');
+    // gespeichert und wieder gelesen (wie in api.js)
+    stand = leseStand(schreibeStand(stand));
+    // ein späterer Start ergänzt nichts mehr
+    assert.equal(ergaenzeErstenEintrag(stand, abos, tag(2027, 1, 5)).ersterEintrag, erster);
+    assert.equal(ermittleErinnerung(stand, abos.length, tag(2027, 2, 25)), null, '59 Tage');
+    const e = ermittleErinnerung(stand, abos.length, tag(2027, 2, 26));
+    assert.deepEqual(e, { art: 'nie', tage: 60 });
+    // Zeile "Letzte Sicherung": kein Datum bekannt
+    assert.equal(letzteSicherungInfo(stand, tag(2027, 2, 26)), null);
+});
+
+test('Fund 1: neuer Nutzer ohne Sicherung: 60 Tage nach dem ersten Eintrag (wie bisher)', () => {
+    const s = merkeAenderung(leererStand(), tag(2027, 1, 1));
+    assert.equal(ermittleErinnerung(s, 1, tag(2027, 3, 1)), null);
+    assert.equal(ermittleErinnerung(s, 1, tag(2027, 3, 2)).art, 'nie');
+});
+
+test('Fund 1: Texte bei unbekanntem Stand sind neutral, ohne Tage und ohne "nicht gesichert"', () => {
+    const verboten = {
+        de: /noch nicht gesichert|nur auf diesem Handy|Noch keine Sicherung/i,
+        en: /not backed up|only on this phone|No backup on this device yet/i,
+        es: /aún no tienen copia|solo están en este móvil|Aún no hay/i,
+        fr: /pas encore sauvegardés|uniquement sur ce téléphone|pour l’instant/i,
+        pt: /ainda não têm backup|apenas neste celular|Ainda não há backup/i
+    };
+    for (const lang of LANG) {
+        for (const k of ['daten.letzteNie', 'erinnerung.nieTitel', 'erinnerung.nieText']) {
+            const s = inSprache(lang, () => t(k, { anzahl: 345 }));
+            assert.doesNotMatch(s, /345|\{anzahl\}/, `${lang} ${k}: keine Tage`);
+            assert.doesNotMatch(s, verboten[lang], `${lang} ${k}`);
+        }
+    }
+    assert.equal(inSprache('de', () => t('daten.letzteNie')), 'Auf diesem Gerät ist keine Sicherung vermerkt.');
+    // Hilfe: kein "noch nie gesichert" mehr
+    assert.doesNotMatch(lies('src/i18n/de.js'), /Hast du noch nie gesichert/);
+    assert.doesNotMatch(lies('src/i18n/en.js'), /If you have never backed up/);
+});

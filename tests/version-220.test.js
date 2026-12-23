@@ -86,13 +86,16 @@ test('Wiederherstellen auf neuem Handy: keine sofortige Erinnerung, Uhr beginnt 
     assert.equal(ergaenzeErstenEintrag(s, [{ id: 'abo_1700000000000' }], tag(2026, 12, 2)).ersterEintrag, tag(2026, 12, 1));
 });
 
-test('Erster Start mit 2.2.0: Beginn aus den Abo-IDs, unplausible IDs zählen nicht', () => {
+test('Erster Start mit 2.2.0: die 60 Tage beginnen jetzt, nicht beim ältesten Eintrag (Runde 2, Fund 1)', () => {
     const jetzt = tag(2026, 12, 23);
     const abos = [{ id: 'abo_' + tag(2026, 6, 1) }, { id: 'demo_1' }, { id: 'abo_' + tag(2026, 3, 15) }, { id: 'abo_99' }, { id: 'abo_' + (jetzt + 86400000) }, { id: 42 }];
+    // aeltesteIdZeit bleibt für die Bewertung, unplausible IDs zählen nicht
     assert.equal(aeltesteIdZeit(abos, jetzt), tag(2026, 3, 15));
     const s = ergaenzeErstenEintrag(leererStand(), abos, jetzt);
-    assert.equal(s.ersterEintrag, tag(2026, 3, 15));
-    assert.equal(ermittleErinnerung(s, abos.length, jetzt).art, 'nie');
+    assert.equal(s.ersterEintrag, jetzt);
+    assert.equal(ermittleErinnerung(s, abos.length, jetzt), null);
+    assert.equal(ermittleErinnerung(s, abos.length, tag(2027, 2, 20)), null); // 59 Tage
+    assert.deepEqual(ermittleErinnerung(s, abos.length, tag(2027, 2, 21)), { art: 'nie', tage: 60 });
     // nur fremde IDs (z.B. aus einer Sicherung): ab jetzt
     assert.equal(ergaenzeErstenEintrag(leererStand(), [{ id: 'x' }], jetzt).ersterEintrag, jetzt);
     // keine Einträge: nichts ergänzen

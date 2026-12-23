@@ -194,7 +194,7 @@ export default {
     'daten.letzteHeute': 'Último backup: hoje',
     'daten.letzteGestern': 'Último backup: ontem',
     'daten.letzteTage': 'Último backup: há {anzahl} dias',
-    'daten.letzteNie': 'Ainda não há backup neste aparelho.',
+    'daten.letzteNie': 'Nenhum backup registrado neste aparelho.',
     'daten.wegMail': '(por e-mail)',
     'daten.wegDatei': '(como arquivo)',
     'daten.mailUebergeben': 'Backup entregue ao seu app de e-mail. Na pasta “Enviados” você vê se o e-mail foi enviado.',
@@ -208,8 +208,8 @@ export default {
     'mail.text': 'Em anexo está o seu backup do Abo-Warner Pro ({anzahl}, de {datum}).\n\nComo restaurar, por exemplo, em um celular novo:\n1. Baixe o arquivo anexado a este e-mail e salve-o no celular (por exemplo, em “Arquivos” ou “Downloads”).\n2. Abra o Abo-Warner Pro e, bem no final, em “Proteger seus dados”, toque em “Restaurar backup”.\n3. Escolha o arquivo salvo.\n\nAtenção: ao restaurar, as assinaturas do celular são substituídas pelas do backup.\n\nO arquivo contém os dados dos seus contratos. Guarde bem este e-mail e não o encaminhe.',
     'erinnerung.altTitel': 'Seu último backup tem {anzahl} dias',
     'erinnerung.altText': 'Desde então você alterou algo. Faça backup das suas assinaturas para não perder nada se você perder o celular ou trocar de aparelho.',
-    'erinnerung.nieTitel': 'Suas assinaturas ainda não têm backup',
-    'erinnerung.nieText': 'Há {anzahl} dias elas estão salvas apenas neste celular. Faça um backup para não perder nada se você perder o celular ou trocar de aparelho.',
+    'erinnerung.nieTitel': 'Nenhum backup registrado',
+    'erinnerung.nieText': 'O app não sabe se você já fez backup das suas assinaturas. Faça um backup para não perder nada se você perder o celular ou trocar de aparelho.',
     'erinnerung.spaeter': 'Mais tarde',
 
     'pro.freischalten': 'Desbloquear sem limite',
@@ -536,7 +536,7 @@ export default {
                         <ul>
                             <li><strong>Prazo de cancelamento:</strong> 7 dias antes de terminar, com uma notificação e ao abrir o app; o cartão fica vermelho. Com “Cancele quando quiser”, o app não lembra você de nenhum prazo.</li>
                             <li><strong>Período de teste:</strong> 3 dias antes de o teste terminar, também com “Cancele quando quiser”. <strong>Assinatura cancelada:</strong> no último dia: “… termina hoje.”</li>
-                            <li><strong>Backup:</strong> ao abrir o app, se o seu último backup tiver 60 dias e você tiver alterado algo desde então. Se você nunca fez backup, 60 dias depois do seu primeiro cadastro.</li>
+                            <li><strong>Backup:</strong> ao abrir o app, se o seu último backup tiver 60 dias e você tiver alterado algo desde então. Se nenhum backup estiver registrado, 60 dias depois do seu primeiro cadastro.</li>
                         </ul>
                         <p>As notificações só aparecem se você permitir. Depois de um cancelamento, o app pergunta após 14 dias se a confirmação chegou; veja “O que acontece depois de cancelar?”.</p>
                     </div>

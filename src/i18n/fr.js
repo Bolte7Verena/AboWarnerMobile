@@ -195,7 +195,7 @@ export default {
     'daten.letzteHeute': 'Dernière sauvegarde : aujourd’hui',
     'daten.letzteGestern': 'Dernière sauvegarde : hier',
     'daten.letzteTage': 'Dernière sauvegarde : il y a {anzahl} jours',
-    'daten.letzteNie': 'Aucune sauvegarde sur cet appareil pour l’instant.',
+    'daten.letzteNie': 'Aucune sauvegarde connue sur cet appareil.',
     'daten.wegMail': '(par e-mail)',
     'daten.wegDatei': '(en fichier)',
     'daten.mailUebergeben': 'Sauvegarde transmise à votre messagerie. Dans le dossier « Envoyés », vous verrez si l’e-mail est parti.',
@@ -209,8 +209,8 @@ export default {
     'mail.text': 'Vous trouverez en pièce jointe votre sauvegarde d’Abo-Warner Pro ({anzahl}, état au {datum}).\n\nPour la restaurer, p. ex. sur un nouveau téléphone :\n1. Téléchargez le fichier joint à cet e-mail et enregistrez-le sur le téléphone (p. ex. dans « Fichiers » ou « Téléchargements »).\n2. Ouvrez Abo-Warner Pro et, tout en bas, sous « Sauvegarder vos données », touchez « Restaurer une sauvegarde ».\n3. Choisissez le fichier enregistré.\n\nAttention : la restauration remplace les abonnements du téléphone par ceux de la sauvegarde.\n\nLe fichier contient les données de vos contrats. Conservez bien cet e-mail et ne le transférez pas.',
     'erinnerung.altTitel': 'Votre dernière sauvegarde remonte à {anzahl} jours',
     'erinnerung.altText': 'Vous avez modifié quelque chose depuis. Sauvegardez vos abonnements pour ne rien perdre en cas de perte ou de changement de téléphone.',
-    'erinnerung.nieTitel': 'Vos abonnements ne sont pas encore sauvegardés',
-    'erinnerung.nieText': 'Depuis {anzahl} jours, ils sont enregistrés uniquement sur ce téléphone. Sauvegardez-les pour ne rien perdre en cas de perte ou de changement de téléphone.',
+    'erinnerung.nieTitel': 'Aucune sauvegarde connue',
+    'erinnerung.nieText': 'L’application ne sait pas si vous avez déjà sauvegardé vos abonnements. Sauvegardez-les pour ne rien perdre en cas de perte ou de changement de téléphone.',
     'erinnerung.spaeter': 'Plus tard',
 
     'pro.freischalten': 'Débloquer sans limite',
@@ -537,7 +537,7 @@ export default {
                         <ul>
                             <li><strong>Délai de résiliation :</strong> 7 jours avant sa fin, par une notification et à l’ouverture de l’application ; la carte devient alors rouge. Avec « Résiliable à tout moment », l’application ne vous rappelle aucun délai.</li>
                             <li><strong>Période d’essai :</strong> 3 jours avant la fin de l’essai, aussi avec « Résiliable à tout moment ». <strong>Abonnement résilié :</strong> le dernier jour : « … prend fin aujourd’hui. »</li>
-                            <li><strong>Sauvegarde :</strong> à l’ouverture de l’application, si votre dernière sauvegarde remonte à 60 jours et que vous avez modifié quelque chose depuis. Si vous n’avez jamais sauvegardé, 60 jours après votre première entrée.</li>
+                            <li><strong>Sauvegarde :</strong> à l’ouverture de l’application, si votre dernière sauvegarde remonte à 60 jours et que vous avez modifié quelque chose depuis. Si aucune sauvegarde n’est connue, 60 jours après votre première entrée.</li>
                         </ul>
                         <p>Les notifications n’apparaissent que si vous les autorisez. Après une résiliation, l’application vous demande au bout de 14 jours si la confirmation est arrivée ; voir « Que se passe-t-il après la résiliation ? ».</p>
                     </div>
