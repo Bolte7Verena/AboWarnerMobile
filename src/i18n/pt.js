@@ -179,6 +179,8 @@ export default {
     'daten.werdenErsetzt': 'Suas {anzahl} atuais serão substituídas.',
     'daten.werdenErsetzt.eins': 'Sua assinatura atual será substituída.',
     'daten.keineVorhanden': 'No momento não há assinaturas salvas.',
+    'daten.nichtsZuSichern': 'Ainda não há nada para o backup. Adicione primeiro uma entrada.',
+    'daten.nichtsFuerPdf': 'Ainda não há nada para a visão geral. Adicione primeiro uma entrada.',
     'daten.ersetzen': 'Substituir',
     'daten.wiederherstellenKnopf': 'Restaurar',
     'daten.abgebrochen': 'Restauração cancelada. Nada foi alterado.',

@@ -179,6 +179,8 @@ export default {
     'daten.werdenErsetzt': 'Tus {anzahl} actuales se reemplazarán.',
     'daten.werdenErsetzt.eins': 'Tu suscripción actual se reemplazará.',
     'daten.keineVorhanden': 'En este momento no hay suscripciones guardadas.',
+    'daten.nichtsZuSichern': 'Aún no hay nada que guardar. Añade primero una entrada.',
+    'daten.nichtsFuerPdf': 'Aún no hay nada para el resumen. Añade primero una entrada.',
     'daten.ersetzen': 'Reemplazar',
     'daten.wiederherstellenKnopf': 'Restaurar',
     'daten.abgebrochen': 'Restauración cancelada. No se ha modificado nada.',

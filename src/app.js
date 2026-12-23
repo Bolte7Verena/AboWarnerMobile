@@ -448,8 +448,29 @@ function zeigeDatenStatus(text, art = '') {
     statusEl.className = `daten-status ${art}`.trim();
 }
 
-async function erstelleSicherung() {
+// Ohne Einträge gibt es nichts zu sichern (Fund 8): Eine Datei ohne Abos lässt sich nicht
+// wiederherstellen, auch wenn das Ersparnis-Archiv etwas enthält. Dann keine Datei, keine
+// Mail, "Letzte Sicherung" bleibt, wie sie ist. Nicht lesbar: weiter wie bisher (die
+// Sicherung meldet dann selbst den Fehler).
+async function nichtsZuSichern() {
     try {
+        return (await window.api.loadAbos()).length === 0;
+    } catch (error) {
+        return false;
+    }
+}
+
+let sicherungLaeuft = false;
+
+async function erstelleSicherung() {
+    if (sicherungLaeuft) return;
+    sicherungLaeuft = true;
+    zeigeDatenStatus('');
+    try {
+        if (await nichtsZuSichern()) {
+            zeigeDatenStatus(t('daten.nichtsZuSichern'));
+            return;
+        }
         const ergebnis = await window.api.exportAbos();
         if (ergebnis.abgebrochen) {
             zeigeDatenStatus('');
@@ -459,6 +480,7 @@ async function erstelleSicherung() {
     } catch (error) {
         zeigeDatenStatus(t('daten.erstellenFehler'), 'fehler');
     } finally {
+        sicherungLaeuft = false;
         zeigeLetzteSicherung();
     }
 }
@@ -491,6 +513,10 @@ export async function sicherePerMail() {
     mailLaeuft = true;
     zeigeDatenStatus('');
     try {
+        if (await nichtsZuSichern()) {
+            zeigeDatenStatus(t('daten.nichtsZuSichern'));
+            return;
+        }
         const ergebnis = await window.api.sicherePerMail();
         if (ergebnis.ergebnis === 'uebergeben') {
             zeigeDatenStatus(t('daten.mailUebergeben'), 'erfolg');
@@ -578,6 +604,11 @@ async function stelleSicherungWiederHer(datei) {
 async function erstelleUebersichtPdf() {
     try {
         const abos = await window.api.loadAbosFuerPdf();
+        // Leere Liste (Fund 8): keine leere Übersicht erzeugen, nur kurz sagen, warum.
+        if (abos.length === 0) {
+            zeigeDatenStatus(t('daten.nichtsFuerPdf'));
+            return;
+        }
         const bytes = erzeugeUebersichtPdf(abos);
         const ergebnis = await window.api.exportPdf(bytes, dateinameUebersicht());
         if (ergebnis.abgebrochen) {

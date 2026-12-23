@@ -181,6 +181,8 @@ export default {
     'daten.werdenErsetzt': 'Deine aktuellen {anzahl} werden dadurch ersetzt.',
     'daten.werdenErsetzt.eins': 'Dein aktuelles Abo wird dadurch ersetzt.',
     'daten.keineVorhanden': 'Zurzeit sind keine Abos gespeichert.',
+    'daten.nichtsZuSichern': 'Noch nichts zu sichern. Leg zuerst einen Eintrag an.',
+    'daten.nichtsFuerPdf': 'Noch nichts für die Übersicht. Leg zuerst einen Eintrag an.',
     'daten.ersetzen': 'Ersetzen',
     'daten.wiederherstellenKnopf': 'Wiederherstellen',
     'daten.abgebrochen': 'Wiederherstellung abgebrochen. Es wurde nichts geändert.',

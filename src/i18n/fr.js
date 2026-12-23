@@ -180,6 +180,8 @@ export default {
     'daten.werdenErsetzt': 'Vos {anzahl} actuels seront remplacés.',
     'daten.werdenErsetzt.eins': 'Votre abonnement actuel sera remplacé.',
     'daten.keineVorhanden': 'Aucun abonnement n’est enregistré pour le moment.',
+    'daten.nichtsZuSichern': 'Rien à sauvegarder pour l’instant. Ajoutez d’abord une entrée.',
+    'daten.nichtsFuerPdf': 'Rien à mettre dans la vue d’ensemble pour l’instant. Ajoutez d’abord une entrée.',
     'daten.ersetzen': 'Remplacer',
     'daten.wiederherstellenKnopf': 'Restaurer',
     'daten.abgebrochen': 'Restauration annulée. Rien n’a été modifié.',

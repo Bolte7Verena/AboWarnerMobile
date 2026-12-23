@@ -183,6 +183,8 @@ export default {
     'daten.werdenErsetzt': 'Your current {anzahl} will be replaced.',
     'daten.werdenErsetzt.eins': 'Your current subscription will be replaced.',
     'daten.keineVorhanden': 'No subscriptions are saved at the moment.',
+    'daten.nichtsZuSichern': 'Nothing to back up yet. Add an entry first.',
+    'daten.nichtsFuerPdf': 'Nothing for the overview yet. Add an entry first.',
     'daten.ersetzen': 'Replace',
     'daten.wiederherstellenKnopf': 'Restore',
     'daten.abgebrochen': 'Restore canceled. Nothing was changed.',
