@@ -9,7 +9,7 @@ Stand: 21.12.2026 · Für Jens und Kira zur Freigabe · Erstellt von Lilly
 1. Gratis-Grenze: **3 Einträge** (nicht 2), alle Funktionen.
 2. Pro: unbegrenzt, Einmalkauf, Produkt-ID `pro_unbegrenzt`, nicht verbrauchbar. Preis immer aus dem Store.
 3. Ein gemeinsames Release **2.1.0** (enthält 2.0.3). Android versionCode 4, iOS Build 6. *Nachtrag 21.12.2026 (Prüfung F1/F2):* Android-Store-Build versionCode **5**, versionCode 4 ist der Kauf-Test-Build für den internen Test; iOS Build fest 6 (Codemagic zählt nicht mehr hoch, bricht sonst ab). *Nachtrag 22.12.2026:* Store-Stand jetzt Android versionCode **6** (Kauf-Test wäre 5), iOS Build fest **7**.
-4. Stichtag Bestandskäufer: **10.01.2027** (umgesetzt einschließlich des 10.01. in jeder Zeitzone, Grenze 11.01.2027 12:00 UTC). *Nachtrag 22.12.2026:* vorher 31.01.2027. Geändert, weil gleich nach dem Start von 2.1.0 auf kostenlos umgestellt wird; sonst bekäme jeder, der im Januar kostenlos lädt, Pro geschenkt.
+4. Stichtag Bestandskäufer: **10.01.2027** (umgesetzt einschließlich des 10.01. in jeder Zeitzone, Grenze 11.01.2027 12:00 UTC). *Nachtrag 22.12.2026:* vorher 31.01.2027. Geändert, weil gleich nach dem Start von 2.1.0 auf kostenlos umgestellt wird; sonst bekäme jeder, der im Januar kostenlos lädt, Pro geschenkt. *Nachtrag 23.12.2026 (Entscheidung Jens, ab 2.2.0):* **Android 26.12.2026** einschließlich (Grenze 27.12.2026 12:00 UTC), **iPhone bleibt 10.01.2027**. In `src/pro.js` zwei getrennte Werte (`STICHTAG_GRENZE_ANDROID_MS`, `STICHTAG_GRENZE_IOS_MS`). Wer den Bestand schon gespeichert hat (auch aus 2.1.0), behält Pro.
 5. iOS 15 bleibt unterstützt; dort ohne Kaufbeleg wie Pro.
 6. Pro-Status unklar (offline, Store antwortet nicht): wie Pro, nie sperren.
 7. Alle Einträge zählen zur Grenze (Abos und Verträge, auch gekündigte).
@@ -165,9 +165,9 @@ Alle Texte übersetze ich ins Englische, Spanische, Französische und Portugiesi
 4. Testen (G).
 5. **2.1.0 einreichen bzw. veröffentlichen, noch kostenpflichtig**, bei Apple zusammen mit dem In-App-Kauf. Prüfnotizen anpassen: Der alte Hinweis „in der App wird nichts verkauft“ gilt nicht mehr.
 6. **Feste Reihenfolge für den Preis (Nachtrag 22.12.2026, Prüfung Runde 3, V1):**
-   - Den Preis in einem Store **erst auf 0 stellen, wenn 2.1.0 in genau diesem Store live ist**, und **spätestens am 10.01.2027**.
+   - Den Preis in einem Store **erst auf 0 stellen, wenn 2.1.0 in genau diesem Store live ist**, und **spätestens am 10.01.2027** (*Nachtrag 23.12.2026:* bei Google mit 2.2.0 spätestens am 26.12.2026, siehe Entscheidung 4).
    - Grund: Ist der Preis 0, solange noch 2.0.3 im Store ist, wird jeder, der gratis lädt, später Pro (iPhone über „Build 1–5“, beide über „Daten einer älteren Version“). Ist 2.1.0 nach dem 10.01. noch kostenpflichtig, bekommt ein zahlender Neukunde kein Pro.
-   - **Klappt das nicht bis zum 10.01.2027:** neues Datum in `src/pro.js` (`STICHTAG_GRENZE_MS`), neu bauen mit **iOS Build 7** und **Android versionCode 6**, erst dann umstellen.
+   - **Klappt das nicht bis zum 10.01.2027:** neues Datum in `src/pro.js` (seit 2.2.0 `STICHTAG_GRENZE_IOS_MS` bzw. `STICHTAG_GRENZE_ANDROID_MS`), neu bauen mit **iOS Build 7** und **Android versionCode 6**, erst dann umstellen.
    - Bei Apple lässt sich die Preisänderung vorab planen.
    - Bei Google ist sie endgültig (siehe C).
 7. Danach Store-Texte und Webseiten anpassen (dort steht „Einmalkauf 4,99 €“).

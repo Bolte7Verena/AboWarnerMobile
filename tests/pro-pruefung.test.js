@@ -137,10 +137,10 @@ test('J1 (2 Fälle) Gratis-Nutzer; beide Pro-Ablagen verloren + Daten da -> Pro 
     assert.equal(v2.info().grund, 'bestand');
 });
 
-test('S (3 Fälle) Stichtag einschließlich 10.01.2027 in jeder Zeitzone', () => {
-    assert.equal(werteStoreAus('android', { kaufAktiv: false, ersteInstallation: Date.UTC(2027, 0, 11, 11, 59) }).bestandGrund, 'installation', '10.01. 23:59 UTC-12');
-    assert.equal(werteStoreAus('android', { kaufAktiv: false, ersteInstallation: Date.UTC(2027, 0, 11, 12, 0) }).bestandGrund, null, '11.01. 00:00 UTC-12');
-    assert.equal(werteStoreAus('android', { kaufAktiv: false, ersteInstallation: Date.UTC(2027, 0, 10, 10, 0) }).bestandGrund, 'installation', '11.01. 00:00 UTC+14');
+test('S (3 Fälle) Android-Stichtag einschließlich 26.12.2026 in jeder Zeitzone (ab 2.2.0, vorher 10.01.2027)', () => {
+    assert.equal(werteStoreAus('android', { kaufAktiv: false, ersteInstallation: Date.UTC(2026, 11, 27, 11, 59) }).bestandGrund, 'installation', '26.12. 23:59 UTC-12');
+    assert.equal(werteStoreAus('android', { kaufAktiv: false, ersteInstallation: Date.UTC(2026, 11, 27, 12, 0) }).bestandGrund, null, '27.12. 00:00 UTC-12');
+    assert.equal(werteStoreAus('android', { kaufAktiv: false, ersteInstallation: Date.UTC(2026, 11, 26, 10, 0) }).bestandGrund, 'installation', '27.12. 00:00 UTC+14');
 });
 
 // ======================= Teil 2: Korrekturen =======================

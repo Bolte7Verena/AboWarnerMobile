@@ -7,7 +7,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {
-    GRATIS_GRENZE, PRODUKT_ID, STICHTAG_GRENZE_MS, FRUEHESTES_ECHTES_KAUFDATUM_MS, LETZTER_BEZAHLTER_IOS_BUILD, PRO_DATEI, PRO_SPEICHER_KEY,
+    GRATIS_GRENZE, PRODUKT_ID, STICHTAG_GRENZE_IOS_MS, STICHTAG_GRENZE_ANDROID_MS, FRUEHESTES_ECHTES_KAUFDATUM_MS, LETZTER_BEZAHLTER_IOS_BUILD, PRO_DATEI, PRO_SPEICHER_KEY,
     darfAnlegen, hatAltdaten, deuteZustand, leererZustand, werteStoreAus, fuehreZusammen, berechnePro, erzeugeProVerwaltung
 } from '../src/pro.js';
 import { SPRACHEN } from '../src/i18n.js';
@@ -23,14 +23,14 @@ test('Feste Werte: Grenze 3, Produkt pro_unbegrenzt, letzter bezahlter iOS-Build
     assert.equal(LETZTER_BEZAHLTER_IOS_BUILD, 5);
 });
 
-test('Stichtag: 10.01.2027 zählt in jeder Zeitzone noch mit, 11.01.2027 nicht mehr', () => {
-    assert.equal(STICHTAG_GRENZE_MS, Date.UTC(2027, 0, 11, 12, 0, 0), 'Grenze 11.01.2027 12:00 UTC');
+test('Stichtag iPhone: 10.01.2027 zählt in jeder Zeitzone noch mit, 11.01.2027 nicht mehr', () => {
+    assert.equal(STICHTAG_GRENZE_IOS_MS, Date.UTC(2027, 0, 11, 12, 0, 0), 'Grenze 11.01.2027 12:00 UTC');
     // 10.01.2027 23:59 in Samoa (UTC-11) = 11.01.2027 10:59 UTC
-    assert.ok(Date.UTC(2027, 0, 11, 10, 59) < STICHTAG_GRENZE_MS);
+    assert.ok(Date.UTC(2027, 0, 11, 10, 59) < STICHTAG_GRENZE_IOS_MS);
     // 10.01.2027 23:59 in Berlin
-    assert.ok(Date.UTC(2027, 0, 10, 22, 59) < STICHTAG_GRENZE_MS);
+    assert.ok(Date.UTC(2027, 0, 10, 22, 59) < STICHTAG_GRENZE_IOS_MS);
     // 11.01.2027 14:00 in Berlin = 13:00 UTC
-    assert.ok(Date.UTC(2027, 0, 11, 13, 0) >= STICHTAG_GRENZE_MS);
+    assert.ok(Date.UTC(2027, 0, 11, 13, 0) >= STICHTAG_GRENZE_IOS_MS);
     // Früheste echte Kaufzeit iPhone: 01.01.2026
     assert.equal(FRUEHESTES_ECHTES_KAUFDATUM_MS, Date.UTC(2026, 0, 1));
 });
@@ -522,15 +522,49 @@ test('Stichtag iPhone: gekauft am 10.01.2027 -> Pro, am 12.01.2027 -> kostenlos'
     }
 });
 
-test('Stichtag Android: installiert am 10.01.2027 -> Pro, am 12.01.2027 -> kostenlos', async () => {
-    for (const datum of [Date.UTC(2027, 0, 11, 10, 59), Date.UTC(2027, 0, 10, 11, 0), Date.UTC(2027, 0, 9, 10, 1)]) {
+// ---------- Neu 23.12.2026: Android-Stichtag vorgezogen auf 26.12.2026 (Entscheidung Jens) ----------
+
+test('Stichtag Android: 26.12.2026 zählt in jeder Zeitzone noch mit, 27.12.2026 nicht mehr', () => {
+    assert.equal(STICHTAG_GRENZE_ANDROID_MS, Date.UTC(2026, 11, 27, 12, 0, 0), 'Grenze 27.12.2026 12:00 UTC');
+    assert.equal(werteStoreAus('android', { kaufAktiv: false, ersteInstallation: Date.UTC(2026, 11, 27, 11, 59) }).bestandGrund, 'installation', '26.12. 23:59 UTC-12');
+    assert.equal(werteStoreAus('android', { kaufAktiv: false, ersteInstallation: Date.UTC(2026, 11, 27, 12, 0) }).bestandGrund, null, '27.12. 00:00 UTC-12');
+    assert.equal(werteStoreAus('android', { kaufAktiv: false, ersteInstallation: Date.UTC(2026, 11, 26, 9, 59) }).bestandGrund, 'installation', '26.12. 23:59 UTC+14');
+    assert.equal(werteStoreAus('android', { kaufAktiv: false, ersteInstallation: Date.UTC(2026, 11, 26, 10, 0) }).bestandGrund, 'installation', '27.12. 00:00 UTC+14 (zählt noch: Grenze ist die späteste Zeitzone)');
+    assert.equal(werteStoreAus('android', { kaufAktiv: false, ersteInstallation: Date.UTC(2026, 11, 26, 22, 59) }).bestandGrund, 'installation', '26.12. 23:59 Berlin');
+    // Der iPhone-Stichtag gilt für Android nicht mehr
+    assert.equal(werteStoreAus('android', { kaufAktiv: false, ersteInstallation: Date.UTC(2027, 0, 5, 12, 0) }).bestandGrund, null, '05.01.2027');
+    assert.ok(STICHTAG_GRENZE_ANDROID_MS < STICHTAG_GRENZE_IOS_MS);
+});
+
+test('Stichtag Android: installiert am 26.12.2026 -> Pro, am 28.12.2026 -> kostenlos', async () => {
+    for (const datum of [Date.UTC(2026, 11, 26, 0, 0), Date.UTC(2026, 11, 26, 11, 0), Date.UTC(2026, 11, 27, 11, 59)]) {
         const v = await starte('android', geraet(), fakeStore({ kaufAktiv: false, ersteInstallation: datum }));
         assert.deepEqual([v.info().pro, v.info().grund], [true, 'bestand'], new Date(datum).toISOString());
     }
-    for (const datum of [Date.UTC(2027, 0, 12, 0, 0), Date.UTC(2027, 0, 12, 23, 0)]) {
+    for (const datum of [Date.UTC(2026, 11, 28, 0, 0), Date.UTC(2026, 11, 28, 23, 0), Date.UTC(2027, 0, 5, 12, 0)]) {
         const v = await starte('android', geraet(), fakeStore({ kaufAktiv: false, ersteInstallation: datum }));
         assert.deepEqual([v.info().pro, v.info().grund], [false, 'kostenlos'], new Date(datum).toISOString());
     }
+});
+
+test('Stichtag Android: am 05.01.2027 mit schon gespeichertem Bestand (Update von 2.1.0) -> bleibt Pro', async () => {
+    // 2.1.0 hat den Bestand mit dem alten Stichtag erkannt und gespeichert (z.B. Installation am 02.01.2027).
+    const gespeichert = JSON.stringify({ version: 1, bestand: true, grund: 'installation', kauf: false, dankGezeigt: false, angelegtAm: '2027-01-02T10:00:00.000Z' });
+    const g = geraet({ dateien: { 'pro-status.json': gespeichert }, lokal: { 'abo-warner:pro-status': gespeichert } });
+    const v = await starte('android', g, fakeStore({ kaufAktiv: false, ersteInstallation: Date.UTC(2027, 0, 5, 12, 0) }));
+    assert.deepEqual([v.info().pro, v.info().grund], [true, 'bestand']);
+    assert.equal(JSON.parse(g.dateien.daten['pro-status.json']).bestand, true, 'Bestand bleibt gespeichert');
+    // Auch nur aus der Kopie im lokalen Speicher
+    const g2 = geraet({ lokal: { 'abo-warner:pro-status': gespeichert } });
+    const v2 = await starte('android', g2, fakeStore({ kaufAktiv: false, ersteInstallation: Date.UTC(2027, 0, 5, 12, 0) }));
+    assert.deepEqual([v2.info().pro, v2.info().grund], [true, 'bestand']);
+});
+
+test('Stichtag iPhone bleibt 10.01.2027: gekauft am 05.01.2027 -> Pro, am 12.01.2027 -> kostenlos', async () => {
+    const pro = await starte('ios', geraet(), fakeStore(iosBeleg('Production', '6', Date.UTC(2027, 0, 5, 12, 0))));
+    assert.deepEqual([pro.info().pro, pro.info().grund], [true, 'bestand']);
+    const frei = await starte('ios', geraet(), fakeStore(iosBeleg('Production', '6', Date.UTC(2027, 0, 12, 12, 0))));
+    assert.deepEqual([frei.info().pro, frei.info().grund], [false, 'kostenlos']);
 });
 
 test('Apple-Prüfer mit Testwerten unter "Production": ganzer Ablauf kostenlos, 4. Eintrag gesperrt', async () => {

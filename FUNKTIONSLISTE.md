@@ -388,7 +388,7 @@ Geprüft im Code von update-2.0.2. Noch nicht in den Stores.
 - [ ] Play Console: Kauf-Test-Release (versionCode 4) nie in die Produktion hochstufen; Produktions-Release mit versionCode 8 neu anlegen (builds/AboWarnerPro-2.1.0-release-vc8.aab, vc6 und vc7 ersetzt; Runde 2, K-R1)
 - [ ] Später: Android-Kauf meldet evtl. „nicht geklappt“, obwohl Kauf noch läuft (beim Kauf-Test beobachten, Runde 2 K-R3); Codemagic-Prüfung für spätere Versionen um „Build größer als 5“ ergänzen (K-R4)
 - [x] Webseiten („Einmalkauf 4,99 €“) für die Umstellung vorbereitet (Zweige kostenlos-pro, siehe oben); Store-Texte und Prüfnotiz bei Apple seit 22.12.2026 eingetragen
-- [ ] Preis auf kostenlos erst nach Veröffentlichung von 2.1.0 und vor dem 10.01.2027 (der 10.01. zählt noch als Bestand)
+- [ ] Preis auf kostenlos erst nach Veröffentlichung von 2.1.0 und vor dem 10.01.2027 (der 10.01. zählt noch als Bestand); ab 2.2.0 gilt für Android der 26.12.2026 (Entscheidung Jens 23.12.2026), iPhone bleibt beim 10.01.2027
 
 **Update 2.2.0 – Auftrag 1 (Zweig update-2.2.0 vom Stand update-2.1.0, 23.12.2026; Bericht store-assets/BERICHT-2.2.0-AUFTRAG1.md; keine Versionsnummer geändert, kein Store-Paket, nichts hochgeladen)**
 - [x] Hilfe-Knopf mit Wort („Hilfe“/„Help“/„Ayuda“/„Aide“/„Ajuda“), bei 320 px in allen 5 Sprachen einzeilig, App-Name nicht gekürzt
