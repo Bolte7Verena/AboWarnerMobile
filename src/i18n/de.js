@@ -144,6 +144,7 @@ export default {
     'gekuendigt.text': 'Bis zu welchem Datum läuft „{name}“ noch? Bis dahin bleibt das Abo in der Liste und in den Kosten. Den Vorschlag kannst du ändern, z.B. laut Bestätigung des Anbieters.',
     'gekuendigt.label': 'Vertragsende',
     'gekuendigt.speichern': 'Als gekündigt speichern',
+    'gekuendigt.nein': 'Nicht speichern',
     'datum.fehlt': 'Bitte ein Datum auswählen.',
 
     // --- Kalender ---
@@ -354,6 +355,7 @@ export default {
     'zuruecknehmen.titel': 'Kündigung zurücknehmen?',
     'zuruecknehmen.text': '„{name}“ gilt dann wieder als laufend. Vertragsende und Haken „Bestätigung erhalten“ werden entfernt, die Ersparnis zählt nicht mehr.',
     'zuruecknehmen.ja': 'Zurücknehmen',
+    'zuruecknehmen.nein': 'Gekündigt lassen',
     'gekuendigt.gespeichertTitel': 'Als gekündigt gespeichert',
     'gekuendigt.sparst': 'Du sparst {betrag} im Jahr.',
     'gekuendigt.sparstAb': 'Ab dem Vertragsende am {datum} sparst du {betrag} im Jahr.',

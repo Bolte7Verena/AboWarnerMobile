@@ -649,7 +649,7 @@ function zeigeBearbeitenModus(kachel, abo) {
             titel: t('zuruecknehmen.titel'),
             text: t('zuruecknehmen.text', { name: abo.name }),
             bestaetigenText: t('zuruecknehmen.ja'),
-            abbrechenText: t('knopf.abbrechen')
+            abbrechenText: t('zuruecknehmen.nein')
         });
         if (ja) await aendereGespeichertesAbo(abo.id, nimmKuendigungZurueck);
     });
@@ -837,7 +837,8 @@ window.aboKuendigen = async (id) => {
         text: t('gekuendigt.text', { name: abo.name }),
         label: t('gekuendigt.label'),
         vorschlagISO: formatiereDatumISO(schlageVertragsendeVor(abo)),
-        bestaetigenText: t('gekuendigt.speichern')
+        bestaetigenText: t('gekuendigt.speichern'),
+        abbrechenText: t('gekuendigt.nein')
     });
     if (!gekuendigtZum) return;
     // Ab 2.2.0 mit dem Tag der Kündigung (für "Bestätigung da?" in 14 Tagen).

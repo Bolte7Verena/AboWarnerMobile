@@ -146,6 +146,7 @@ export default {
     'gekuendigt.text': 'On what date does “{name}” end? Until then, the subscription stays in your list and in your costs. You can change the suggested date, e.g., to match the provider’s confirmation.',
     'gekuendigt.label': 'End of contract',
     'gekuendigt.speichern': 'Save as canceled',
+    'gekuendigt.nein': 'Don’t save',
     'datum.fehlt': 'Please select a date.',
 
     // --- Calendar ---
@@ -356,6 +357,7 @@ export default {
     'zuruecknehmen.titel': 'Undo cancellation?',
     'zuruecknehmen.text': '“{name}” will count as active again. The end date and the “Confirmation received” check mark are removed, and the savings no longer count.',
     'zuruecknehmen.ja': 'Undo',
+    'zuruecknehmen.nein': 'Keep canceled',
     'gekuendigt.gespeichertTitel': 'Saved as canceled',
     'gekuendigt.sparst': 'You save {betrag} a year.',
     'gekuendigt.sparstAb': 'Once the contract ends on {datum}, you save {betrag} a year.',

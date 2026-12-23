@@ -142,6 +142,7 @@ export default {
     'gekuendigt.text': 'Até que data “{name}” continua ativa? Até lá, a assinatura continua na sua lista e nos seus custos. Você pode alterar a data sugerida, por exemplo, conforme a confirmação do fornecedor.',
     'gekuendigt.label': 'Fim do contrato',
     'gekuendigt.speichern': 'Salvar como cancelada',
+    'gekuendigt.nein': 'Não salvar',
     'datum.fehlt': 'Escolha uma data.',
 
     // --- Calendário ---
@@ -352,6 +353,7 @@ export default {
     'zuruecknehmen.titel': 'Desfazer o cancelamento?',
     'zuruecknehmen.text': '“{name}” volta a contar como em andamento. A data de término e a marcação “Confirmação recebida” são removidas, e a economia deixa de contar.',
     'zuruecknehmen.ja': 'Desfazer',
+    'zuruecknehmen.nein': 'Manter o cancelamento',
     'gekuendigt.gespeichertTitel': 'Salva como cancelada',
     'gekuendigt.sparst': 'Você economiza {betrag} por ano.',
     'gekuendigt.sparstAb': 'A partir do fim do contrato, em {datum}, você vai economizar {betrag} por ano.',

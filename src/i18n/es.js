@@ -142,6 +142,7 @@ export default {
     'gekuendigt.text': '¿Hasta qué fecha sigue activo «{name}»? Hasta entonces, la suscripción se mantiene en tu lista y en tus costes. Puedes cambiar la fecha propuesta, p. ej. según la confirmación del proveedor.',
     'gekuendigt.label': 'Fin del contrato',
     'gekuendigt.speichern': 'Guardar como cancelada',
+    'gekuendigt.nein': 'No guardar',
     'datum.fehlt': 'Elige una fecha.',
 
     // --- Calendario ---
@@ -352,6 +353,7 @@ export default {
     'zuruecknehmen.titel': '¿Anular la cancelación?',
     'zuruecknehmen.text': '«{name}» vuelve a contar como en curso. Se quitan la fecha de fin y la marca «Confirmación recibida», y el ahorro deja de contar.',
     'zuruecknehmen.ja': 'Anular',
+    'zuruecknehmen.nein': 'Mantener la cancelación',
     'gekuendigt.gespeichertTitel': 'Guardada como cancelada',
     'gekuendigt.sparst': 'Ahorras {betrag} al año.',
     'gekuendigt.sparstAb': 'A partir del fin del contrato, el {datum}, ahorrarás {betrag} al año.',

@@ -143,6 +143,7 @@ export default {
     'gekuendigt.text': 'Jusqu’à quelle date « {name} » reste-t-il actif ? Jusque-là, l’abonnement reste dans votre liste et dans vos coûts. Vous pouvez modifier la date proposée, p. ex. selon la confirmation du prestataire.',
     'gekuendigt.label': 'Fin du contrat',
     'gekuendigt.speichern': 'Enregistrer comme résilié',
+    'gekuendigt.nein': 'Ne pas enregistrer',
     'datum.fehlt': 'Veuillez choisir une date.',
 
     // --- Calendrier ---
@@ -349,10 +350,11 @@ export default {
     'fuss.kontakt': 'Contact',
     // Ab 2.2.0 (Auftrag 2): Bestätigung da?, Ersparnis, Kündigung zurücknehmen, Weiterempfehlen
     'karte.bestaetigt': 'Confirmation reçue',
-    'zuruecknehmen.knopf': 'Annuler la résiliation',
-    'zuruecknehmen.titel': 'Annuler la résiliation ?',
+    'zuruecknehmen.knopf': 'Revenir sur la résiliation',
+    'zuruecknehmen.titel': 'Revenir sur la résiliation ?',
     'zuruecknehmen.text': '« {name} » sera de nouveau considéré comme en cours. La date de fin et la coche « Confirmation reçue » sont supprimées, et l’économie n’est plus comptée.',
-    'zuruecknehmen.ja': 'Annuler la résiliation',
+    'zuruecknehmen.ja': 'Revenir sur la résiliation',
+    'zuruecknehmen.nein': 'Garder la résiliation',
     'gekuendigt.gespeichertTitel': 'Enregistré comme résilié',
     'gekuendigt.sparst': 'Vous économisez {betrag} par an.',
     'gekuendigt.sparstAb': 'À partir de la fin du contrat, le {datum}, vous économiserez {betrag} par an.',
@@ -564,7 +566,7 @@ export default {
                             <li><strong>Confirmation :</strong> 14 jours après « Marquer l’abonnement comme résilié », l’application vous demande à l’ouverture si la confirmation de résiliation est arrivée. Si vous autorisez les notifications, vous recevez aussi une notification. « Oui » ajoute la coche « Confirmation reçue » sur la carte ; « Plus tard » repose la question dans 7 jours.</li>
                             <li><strong>Pas de confirmation :</strong> Touchez « Non ». L’application rédige un courrier prêt à l’emploi pour demander la confirmation et la date de fin du contrat. Elle repose la question dans 14 jours.</li>
                             <li><strong>Économies :</strong> Sous les totaux, vous voyez combien vos résiliations vous font économiser par an (le coût annuel des abonnements résiliés). Si un contrat court encore, l’économie ne compte qu’à partir de sa date de fin.</li>
-                            <li><strong>Finalement pas résilié ?</strong> Touchez « Modifier », puis « Annuler la résiliation ».</li>
+                            <li><strong>Finalement pas résilié ?</strong> Touchez « Modifier », puis « Revenir sur la résiliation ».</li>
                         </ul>
                         <p>Vous pouvez cocher ou décocher « Confirmation reçue » sur la carte à tout moment.</p>
                     </div>
