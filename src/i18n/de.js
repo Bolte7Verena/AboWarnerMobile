@@ -373,7 +373,7 @@ export default {
     'nachfrage.spaeter': 'Später',
     'nachfass.titel': 'Bitte um Bestätigung – {name}',
     'nachfass.hinweis': 'Schick dem Anbieter dieses Schreiben. In 14 Tagen fragt die App noch einmal nach.',
-    'datei.nachfass': 'Kuendigungsbestaetigung',
+    'datei.nachfass': 'Bitte-um-Kuendigungsbestaetigung',
     'mitteilung.bestaetigungTitel': 'Kündigungsbestätigung',
     'mitteilung.bestaetigungText': '{name}: Ist die Bestätigung deiner Kündigung angekommen?',
     'empfehlen.knopf': 'App weiterempfehlen',

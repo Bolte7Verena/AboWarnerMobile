@@ -82,3 +82,15 @@ test('Fund 2: Hilfe sagt nicht mehr „zählt erst ab dem Vertragsende“, sonde
     // Die App schreibt in diesem Fall „…sobald alle gekündigten Verträge beendet sind“ (unverändert)
     assert.match(inSprache('de', () => t('ersparnis.summeLaufend', { anzahl: 2, betrag: '1 €' })), /sobald alle gekündigten Verträge beendet sind/);
 });
+
+// ---------- Fund 3: Dateiname des Nachfass-Schreibens ----------
+
+test('Fund 3: Nachfass-PDF heißt „Bitte um …“, nicht wie die Bestätigung selbst', () => {
+    const soll = { de: 'Bitte-um-Kuendigungsbestaetigung', en: 'Request-cancellation-confirmation', es: 'Solicitud-confirmacion-cancelacion', fr: 'Demande-confirmation-resiliation', pt: 'Pedido-confirmacao-cancelamento' };
+    for (const lang of LANG) {
+        const name = SPRACHEN[lang]['datei.nachfass'];
+        assert.equal(name, soll[lang], lang);
+        assert.match(name, /^[A-Za-z-]+$/, `${lang}: nur Buchstaben und Bindestrich`);
+        assert.notEqual(name, SPRACHEN[lang]['datei.schreiben'], lang);
+    }
+});

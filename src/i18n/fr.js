@@ -372,7 +372,7 @@ export default {
     'nachfrage.spaeter': 'Plus tard',
     'nachfass.titel': 'Demande de confirmation – {name}',
     'nachfass.hinweis': 'Envoyez ce courrier au prestataire. L’application vous reposera la question dans 14 jours.',
-    'datei.nachfass': 'Confirmation-resiliation',
+    'datei.nachfass': 'Demande-confirmation-resiliation',
     'mitteilung.bestaetigungTitel': 'Confirmation de résiliation',
     'mitteilung.bestaetigungText': '{name} : avez-vous reçu la confirmation de votre résiliation ?',
     'empfehlen.knopf': 'Recommander l’application',

@@ -371,7 +371,7 @@ export default {
     'nachfrage.spaeter': 'Mais tarde',
     'nachfass.titel': 'Pedido de confirmação – {name}',
     'nachfass.hinweis': 'Envie esta carta para o fornecedor. O app vai perguntar de novo daqui a 14 dias.',
-    'datei.nachfass': 'Confirmacao-cancelamento',
+    'datei.nachfass': 'Pedido-confirmacao-cancelamento',
     'mitteilung.bestaetigungTitel': 'Confirmação do cancelamento',
     'mitteilung.bestaetigungText': '{name}: a confirmação do seu cancelamento já chegou?',
     'empfehlen.knopf': 'Recomendar o app',

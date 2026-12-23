@@ -375,7 +375,7 @@ export default {
     'nachfrage.spaeter': 'Later',
     'nachfass.titel': 'Request for confirmation – {name}',
     'nachfass.hinweis': 'Send this letter to the provider. The app will ask again in 14 days.',
-    'datei.nachfass': 'Cancellation-confirmation',
+    'datei.nachfass': 'Request-cancellation-confirmation',
     'mitteilung.bestaetigungTitel': 'Cancellation confirmation',
     'mitteilung.bestaetigungText': '{name}: has the confirmation of your cancellation arrived?',
     'empfehlen.knopf': 'Recommend this app',
