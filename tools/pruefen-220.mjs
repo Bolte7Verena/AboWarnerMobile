@@ -308,7 +308,7 @@ try {
     const erster = Date.now() - 61 * 86400000;
     await ev(`window.api.ersetzeAlleAbos(${JSON.stringify(EINTRAEGE(false))}).then(() => localStorage.setItem('abo-warner:sicherungsstand', JSON.stringify({ letzteAenderung: ${erster}, ersterEintrag: ${erster} })))`);
     await lade('de');
-    pruefe('Nie gesichert: Erinnerung nach 61 Tagen', /noch nicht gesichert/.test(await text('.sicherung-toast h2')), await text('.sicherung-toast h2'));
+    pruefe('Nie gesichert: Erinnerung nach 61 Tagen', /Keine Sicherung vermerkt/.test(await text('.sicherung-toast h2')) && !/noch nicht gesichert|nur auf diesem Handy/i.test(await text('.sicherung-toast')), await text('.sicherung-toast h2'));
     await bild('de-360-8-nie');
     // Erinnerung -> Knopf sichert per Mail
     await ev(`window.__antwort.mail = 'uebergeben'; document.querySelector('.sicherung-toast-sichern').click()`);
