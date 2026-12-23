@@ -4,7 +4,7 @@ Stand 23.12.2026 · Lilly · vorbereitet, noch nicht freigegeben. Nirgends einge
 
 - Die Texte stimmen vor UND nach der Umstellung auf kostenlos. Das Wort „kostenlos“ und Preise stehen bewusst nirgends (Googles Regeln für Store-Einträge).
 - App-Name in beiden Stores gleich. Apple-Suchwörter wiederholen kein Wort aus Name und Untertitel in gleicher Form (Einzahlformen wie „abos“ zu „Abo“ oder „subscription“ zu „Subscriptions“ stehen bewusst drin).
-- Grundlage: Texte 2.1.0. Name, Untertitel, Schlüsselwörter, Kurzbeschreibung und Werbetext unverändert.
+- Grundlage: Texte 2.1.0. Name, Untertitel, Schlüsselwörter, Kurzbeschreibung und Werbetext unverändert, außer den französischen Schlüsselwörtern (ohne „budget“, jetzt 96 statt 103 Byte).
 - Beschreibung: neue Punkte zu Per E-Mail sichern, Erinnerung an die Sicherung, Nachfrage „Bestätigung da?“ mit Nachfass-Schreiben, Ersparnis, Kündigung zurücknehmen; Hilfe-Knopf jetzt mit Wort statt „?“.
 - „Bitte um Bewertung“ und „App weiterempfehlen“ stehen bewusst nicht im Store-Text (kein Aufruf zum Bewerten, Google erlaubt in den Versionshinweisen keine Aufforderungen).
 - Grenzen am 23.12.2026 in den Hilfeseiten von Google und Apple nachgelesen: Google Name 30, Kurzbeschreibung 80, Beschreibung 4000, Neu 500; Apple Name 30, Untertitel 30, Werbetext 170, Beschreibung 4000, Neu 4000, Schlüsselwörter 100 Byte (Umlaute zählen doppelt). „Neu“ hält überall die 500 von Google ein.
@@ -315,10 +315,10 @@ Abo-Warner Pro : Abonnements
 Gestion, suivi et résiliation
 ```
 
-**Schlüsselwörter, nur App Store** (max. 100, hier 97, 103 Byte)
+**Schlüsselwörter, nur App Store** (max. 100 Byte, hier 90 Zeichen, 96 Byte; 2.2.0: „budget“ gestrichen, vorher 103 Byte)
 
 ```text
-abonnement,contrat,résilier,gérer,dépenses,rappel,préavis,essai,échéance,factures,budget,paiement
+abonnement,contrat,résilier,gérer,dépenses,rappel,préavis,essai,échéance,factures,paiement
 ```
 
 **Kurzbeschreibung, nur Google Play** (max. 80, hier 75)
