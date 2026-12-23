@@ -373,6 +373,9 @@ export default {
     'empfehlen.knopf': 'Recomendar o app',
     'empfehlen.titel': 'Abo-Warner Pro',
     'empfehlen.text': 'Eu acompanho minhas assinaturas e contratos com o Abo-Warner Pro: prazos de cancelamento, custos e cartas de cancelamento prontas. Tudo fica no celular.',
+    'bewerten.knopf': 'Avaliar o app',
+    'bewerten.fehlerTitel': 'Não foi possível abrir a loja',
+    'bewerten.fehlerText': 'A página do Abo-Warner Pro na loja não abre agora. Você também pode encontrar o app pesquisando na loja.',
     'fuss.von': 'Um produto da AppVektor',
     'rechtlich.datenschutz': 'Política de privacidade',
     'rechtlich.impressum': 'Informações legais',
@@ -406,7 +409,7 @@ export default {
 
                 <p><strong>Cancelamentos, confirmação e economia:</strong> Quando você marca um item como cancelado, o app também salva nele o dia em que você fez isso, se a confirmação do cancelamento chegou e quando vai perguntar de novo. Se você excluir um item cancelado, o app guarda no armazenamento local apenas o valor, a moeda, a periodicidade e a data de término desse cancelamento (sem o nome), para que a economia continue contando. Essas informações também ficam no arquivo de backup. Elas não são transmitidas.</p>
                 <p><strong>Pedido de avaliação (só iPhone):</strong> De vez em quando, o app pergunta, pela interface da Apple, se a Apple deve mostrar a janela de avaliação da App Store. Quem decide se ela aparece é a Apple. Se você avaliar o app, a Apple trata a avaliação conforme a política de privacidade dela; o app não fica sabendo se nem como você avaliou. No armazenamento local do app fica salvo apenas quando foi feito o último pedido.</p>
-                <p><strong>Recomendar o app (opcional):</strong> O botão “Recomendar o app” abre o menu de compartilhamento do seu aparelho com um texto curto e o endereço abo-warner-pro.com. Você decide se e para quem envia; o app não fica sabendo e não transmite nada por conta própria.</p>
+                <p><strong>Recomendar o app (opcional):</strong> O botão “Recomendar o app” abre o menu de compartilhamento do seu aparelho com um texto curto e o endereço abo-warner-pro.com. Você decide se e para quem envia; o app não fica sabendo e não transmite nada por conta própria. O botão “Avaliar o app” só abre a página do app na App Store ou no Google Play; o que você fizer lá é tratado pela Apple ou pelo Google conforme as políticas de privacidade deles, e o app não fica sabendo.</p>
 
                 <h3>3. Registros de servidor, hospedagem e serviços externos</h3>
                 <p>A AppVektor não opera nenhum servidor que receba dados do app; por isso, a AppVektor não possui registros de servidor sobre o seu uso do app. As fontes usadas pelo app ficam salvas localmente no app; o app não carrega conteúdo de servidores externos. Não há serviços de análise, rastreamento ou publicidade integrados. Se você obtiver o app em uma loja de aplicativos (por exemplo, Apple App Store ou Google Play), o operador da loja trata os dados resultantes sob sua própria responsabilidade.</p>

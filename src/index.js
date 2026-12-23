@@ -11,7 +11,7 @@ import { initSprache, wendeAufDokumentAn } from './i18n.js';
 import { zeigeAbos, neuesAboSpeichern, initDatenSichern, aktualisiereBeiNeuemTag, sicherePerMail, beantworteNachfrage, frageBewertungNachSpeichern } from './app.js';
 import { zeigeSicherungsErinnerungFallsNoetig } from './sicherungserinnerung.js';
 import { zeigeBestaetigungsNachfrageFallsNoetig } from './bestaetigungsnachfrage.js';
-import { initWeiterempfehlen } from './weiterempfehlen.js';
+import { initWeiterempfehlen, initAppBewerten } from './weiterempfehlen.js';
 import { initDatePicker } from './datepicker.js';
 import { initBetragsfeld } from './betragsfeld.js';
 import { loescheFeldFehler, initFristAuswahl } from './pflichtfelder.js';
@@ -149,6 +149,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         initSprachwahl();
         initPro();
         initWeiterempfehlen();
+        initAppBewerten();
 
         initBetragsfeld(document.getElementById('input-kosten'));
 

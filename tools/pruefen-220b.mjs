@@ -36,11 +36,15 @@ function nachbauInSeite(plattform) {
             return { activityType: 'test' };
         },
         'Share.canShare': () => ({ value: true }),
-        'Bewertung.anfragen': () => ({ angefragt: true })
+        'Bewertung.anfragen': () => ({ angefragt: true }),
+        'StoreSeite.oeffnen': () => {
+            if (window.__antwort.store === 'fehler') throw new Error('kaputt');
+            return { geoeffnet: window.__antwort.store !== 'nein' };
+        }
     };
     const methoden = (name) => Object.keys(antworten).filter((k) => k.startsWith(name + '.')).map((k) => ({ name: k.split('.')[1], rtype: 'promise' }));
     window.Capacitor = {
-        PluginHeaders: ['Kauf', 'MailSicherung', 'Share', 'Bewertung'].map((name) => ({ name, methods: [...methoden(name), { name: 'addListener', rtype: 'callback' }, { name: 'removeListener', rtype: 'callback' }, { name: 'removeAllListeners', rtype: 'promise' }] })),
+        PluginHeaders: ['Kauf', 'MailSicherung', 'Share', 'Bewertung', 'StoreSeite'].map((name) => ({ name, methods: [...methoden(name), { name: 'addListener', rtype: 'callback' }, { name: 'removeListener', rtype: 'callback' }, { name: 'removeAllListeners', rtype: 'promise' }] })),
         nativePromise: async (plugin, methode, optionen) => {
             window.__aufrufe.push({ m: plugin + '.' + methode, o: optionen });
             const f = antworten[plugin + '.' + methode];
@@ -252,6 +256,22 @@ try {
             const teilen = await ev(`window.__aufrufe.find((a) => a.m === 'Share.share')?.o`);
             pruefe(`${k} Weiterempfehlen: Teilen-Menü mit Text und Adresse`, teilen && teilen.url === 'https://abo-warner-pro.com' && teilen.text.length > 30 && !/\d[,.]\d\d|€/.test(teilen.text), JSON.stringify(teilen));
             pruefe(`${k} Weiterempfehlen: kein Fenster, kein Hinweis`, (await toasts()) === 0 && !(await ev(`!!document.querySelector('.modal-overlay:not([hidden])')`)));
+            // 8b. App bewerten: öffnet nur die Store-Seite; geht das nicht, eine kurze Meldung
+            const knopfText = await text('#btn-app-bewerten');
+            pruefe(`${k} App bewerten: Knopf übersetzt, neben Weiterempfehlen`, knopfText.length > 3 && !knopfText.includes('bewerten.') && (await ev(`document.getElementById('btn-weiterempfehlen').nextElementSibling?.id === 'btn-app-bewerten'`)), knopfText);
+            await ev(`window.__aufrufe = []; window.__antwort.store = 'ok'; document.getElementById('btn-app-bewerten').click()`);
+            await warte(300);
+            pruefe(`${k} App bewerten: Store-Seite geöffnet, keine Meldung`, (await ev(`window.__aufrufe.filter((a) => a.m === 'StoreSeite.oeffnen').length`)) === 1 && (await toasts()) === 0 && (await ev(`window.__aufrufe.filter((a) => a.m === 'Bewertung.anfragen').length`)) === 0);
+            for (const fall of ['nein', 'fehler']) {
+                await ev(`window.__antwort.store = '${fall}'; document.getElementById('btn-app-bewerten').click()`);
+                await warte(400);
+                const m = await text('.meldung-overlay');
+                pruefe(`${k} App bewerten (${fall}): kurze Meldung`, (await ev(`document.querySelectorAll('.meldung-overlay').length`)) === 1 && m.length > 20 && !m.includes('bewerten.'), m);
+                if (fall === 'nein') { await layout(`${k} App bewerten: Meldung`); await bild(`${k}-8b-bewerten-meldung`); }
+                await ev(`document.querySelector('.meldung-overlay .meldung-ok-btn').click()`);
+                await warte(300);
+            }
+            await ev(`window.__antwort.store = 'ok'`);
         }
     }
 
@@ -363,6 +383,10 @@ try {
     pruefe('Bewertung-Test: Fristen-Hinweis steht', await ev(`!!document.querySelector('.faelligkeit-toast')`));
     await neuerEintrag('Neu 4');
     pruefe('Bewertung: nicht neben einem anderen Hinweis', (await bewertungen()) === 0);
+    // iPhone: "App bewerten" öffnet die Store-Seite, das Apple-Fenster wird dabei nicht angefragt
+    await ev(`window.__aufrufe = []; window.__antwort.store = 'ok'; document.querySelector('.meldung-overlay .meldung-ok-btn')?.click(); document.getElementById('btn-app-bewerten').click()`);
+    await warte(300);
+    pruefe('App bewerten iPhone: Store-Seite, kein Apple-Fenster, keine Meldung', (await ev(`window.__aufrufe.filter((a) => a.m === 'StoreSeite.oeffnen').length`)) === 1 && (await bewertungen()) === 0 && !(await ev(`!!document.querySelector('.meldung-overlay')`)));
     // Android: nie
     await plattform('android');
     await frisch('de');

@@ -411,8 +411,11 @@ test('Bewertung: nur nach dem Speichern eines neuen Eintrags, nie beim Start ode
     assert.match(fn, /document\.hidden/, 'nicht im Hintergrund');
     assert.match(fn, /\.faelligkeit-toast, \.modal-overlay:not\(\[hidden\]\)/, 'kein anderer Hinweis');
     assert.match(fn, /matches\('input, select, textarea'\)/, 'nicht beim Tippen');
-    // Kein eigener Text: keine Sprachschlüssel für eine Bewertungsbitte
-    for (const l of LANG) assert.ok(!Object.keys(SPRACHEN[l]).some((k) => /bewert|rating|review/i.test(k)), l);
+    // Kein eigener Text: keine Sprachschlüssel für eine Bewertungsbitte. Erlaubt sind nur
+    // der Knopf "App bewerten" und seine Fehlermeldung (Store-Seite, ab 2.2.0 Ergänzung).
+    const KNOPF = ['bewerten.knopf', 'bewerten.fehlerTitel', 'bewerten.fehlerText'];
+    for (const l of LANG) assert.deepEqual(Object.keys(SPRACHEN[l]).filter((k) => /bewert|rating|review/i.test(k)), KNOPF, l);
+    assert.doesNotMatch(fn.slice(0, fn.indexOf('\n}\n')), /bewerten\./, 'Apple-Fenster ohne eigenen Text');
     // iPhone: offizielles Fenster von Apple, iOS 15 mit Ausweichweg
     const swift = lies('ios/App/App/BewertungPlugin.swift');
     assert.match(swift, /AppStore\.requestReview\(in: szene\)/);
@@ -452,6 +455,77 @@ test('Weiterempfehlen: Teilen-Menü mit Text und Adresse, kein Preis, kein "kost
     assert.match(fuss, /id="btn-weiterempfehlen"/, 'unten beim Bereich von AppVektor');
     const modul = lies('src/weiterempfehlen.js');
     assert.doesNotMatch(modul, /setTimeout|setInterval|localStorage/, 'kein Aufploppen, keine Belohnung');
+});
+
+// ---------- App bewerten (Store-Seite, Android und iPhone) ----------
+
+test('App bewerten: Knopf neben Weiterempfehlen, kurze Texte, keine Bitte um gute Bewertung, kein Preis', () => {
+    const bitte = /gut|gute|5 Sterne|Sterne|good|great|stars?\b|buena|estrellas|bonne|étoiles|boa|estrelas|bitte|please|por favor|s’il vous plaît|kostenlos|gratis|gratuit|free\b|grátis|€|\$/i;
+    for (const l of LANG) {
+        const s = SPRACHEN[l];
+        for (const k of ['bewerten.knopf', 'bewerten.fehlerTitel', 'bewerten.fehlerText']) {
+            assert.ok(typeof s[k] === 'string' && s[k].length > 3, `${l} ${k}`);
+            assert.doesNotMatch(s[k], bitte, `${l} ${k}`);
+            assert.doesNotMatch(s[k], MARKEN, `${l} ${k}`);
+        }
+        assert.ok(s['bewerten.knopf'].length <= 30, `${l}: Knopf kurz`);
+        assert.ok(s['bewerten.fehlerText'].length <= 200, `${l}: Meldung kurz`);
+        if (l === 'fr') assert.doesNotMatch(s['bewerten.fehlerText'] + s['bewerten.knopf'], / [:;?!»]|« /, 'FR: geschützte Leerzeichen');
+    }
+    const html = lies('src/index.html');
+    const fuss = html.slice(html.indexOf('<div class="footer-von">'), html.indexOf('</footer>'));
+    assert.match(fuss, /id="btn-weiterempfehlen"[^\n]*\n[^\n]*\n\s*<button type="button" id="btn-app-bewerten" class="footer-link-btn footer-empfehlen" data-i18n="bewerten\.knopf"><\/button>/, 'direkt neben Weiterempfehlen, gleich dezent');
+    const modul = lies('src/weiterempfehlen.js');
+    assert.doesNotMatch(modul, /setTimeout|setInterval|localStorage/, 'kein Aufploppen');
+    assert.match(modul, /if \(!geoeffnet\) await zeigeMeldung\(\{ titel: t\('bewerten\.fehlerTitel'\), text: t\('bewerten\.fehlerText'\) \}\)/);
+    assert.match(lies('src/index.js'), /initAppBewerten\(\);/);
+    const api = lies('src/api.js');
+    assert.match(api, /const StoreSeite = registerPlugin\('StoreSeite'\);/);
+    assert.match(api, /if \(!Capacitor\.isNativePlatform\(\)\) return \{ geoeffnet: false \};/, 'Browser: Meldung statt nichts');
+    assert.match(api, /return \{ geoeffnet: antwort\?\.geoeffnet === true \};/);
+    // Das automatische Apple-Fenster bleibt wie gebaut (nur iPhone)
+    assert.match(lies('src/bewertung.js'), /plattform !== 'ios'|plattform === 'ios'/);
+});
+
+test('App bewerten Android: nur market:// und ersatzweise Play-Webadresse, keine Bibliothek, keine Berechtigung', () => {
+    const java = lies('android/app/src/main/java/com/abowarner/pro/StoreSeitePlugin.java');
+    assert.match(java, /STORE_APP = "market:\/\/details\?id=com\.abowarner\.pro";/);
+    assert.match(java, /STORE_WEB = "https:\/\/play\.google\.com\/store\/apps\/details\?id=com\.abowarner\.pro";/);
+    assert.match(java, /versuche\(STORE_APP\) \|\| versuche\(STORE_WEB\)/, 'erst Store-App, dann Webadresse');
+    assert.match(java, /catch \(ActivityNotFoundException \| SecurityException e\)/);
+    assert.doesNotMatch(java, /getString\(|getPackageName|review|ReviewManager|HttpURLConnection|URL\(/, 'feste Adressen, kein Netzwerk, keine Review-Bibliothek');
+    assert.match(lies('android/app/src/main/java/com/abowarner/pro/MainActivity.java'), /registerPlugin\(StoreSeitePlugin\.class\);/);
+    const gradle = lies('android/app/build.gradle');
+    assert.doesNotMatch(gradle, /play:review|play-core|com\.google\.android\.play/, 'keine Bewertungs-Bibliothek');
+    const manifest = lies('android/app/src/main/AndroidManifest.xml');
+    assert.deepEqual(manifest.match(/<uses-permission[^>]*>/g) || [], ['<uses-permission android:name="android.permission.INTERNET" tools:node="remove" />']);
+    assert.doesNotMatch(manifest, /market/, 'kein <queries> nötig');
+});
+
+test('App bewerten iPhone: nur die Seite im App Store zum Bewerten, eingebunden, kein StoreKit', () => {
+    const swift = lies('ios/App/App/StoreSeitePlugin.swift');
+    assert.match(swift, /static let adresse = "https:\/\/apps\.apple\.com\/app\/id6824655836\?action=write-review"/);
+    assert.match(swift, /UIApplication\.shared\.open\(url, options: \[:\], completionHandler: \{ erfolg in\s*call\.resolve\(\["geoeffnet": erfolg\]\)/);
+    assert.doesNotMatch(swift, /import StoreKit|URLSession|requestReview/);
+    assert.match(lies('ios/App/App/SceneDelegate.swift'), /registerPluginInstance\(StoreSeitePlugin\(\)\)/);
+    const pbx = lies('ios/App/App.xcodeproj/project.pbxproj');
+    assert.equal((pbx.match(/StoreSeitePlugin\.swift in Sources/g) || []).length, 2);
+    assert.equal((pbx.match(/path = StoreSeitePlugin\.swift;/g) || []).length, 1);
+    assert.equal((pbx.match(/^\t\tA11E00032F00000000000001 /gm) || []).length, 1, 'ID nur einmal definiert');
+    assert.equal((pbx.match(/^\t\tA11E00032F00000000000002 /gm) || []).length, 1, 'ID nur einmal definiert');
+    // BewertungPlugin (Apple-Fenster) unverändert eingebunden
+    assert.match(lies('ios/App/App/SceneDelegate.swift'), /registerPluginInstance\(BewertungPlugin\(\)\)/);
+});
+
+test('App bewerten: Satz im Datenschutz in 5 Sprachen', () => {
+    for (const l of LANG) {
+        const s = SPRACHEN[l];
+        const ds = s['datenschutz.inhalt'];
+        const knopf = s['bewerten.knopf'];
+        assert.ok(ds.includes(knopf), `${l}: Knopfname im Datenschutz`);
+        assert.match(ds, /App Store/, l);
+        assert.match(ds, /Google Play/, l);
+    }
 });
 
 // ---------- Hinweise beim Start ----------

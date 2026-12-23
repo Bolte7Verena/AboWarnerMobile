@@ -374,6 +374,9 @@ export default {
     'empfehlen.knopf': 'Recommander l’application',
     'empfehlen.titel': 'Abo-Warner Pro',
     'empfehlen.text': 'Je garde un œil sur mes abonnements et contrats avec Abo-Warner Pro : délais de résiliation, coûts et lettres de résiliation prêtes à l’emploi. Tout reste sur le téléphone.',
+    'bewerten.knopf': 'Évaluer l’application',
+    'bewerten.fehlerTitel': 'Impossible d’ouvrir la boutique',
+    'bewerten.fehlerText': 'La page d’Abo-Warner Pro dans la boutique d’applications ne peut pas s’ouvrir pour le moment. Vous pouvez aussi trouver l’application en la recherchant dans la boutique.',
     'fuss.von': 'Un produit d’AppVektor',
     'rechtlich.datenschutz': 'Politique de confidentialité',
     'rechtlich.impressum': 'Mentions légales',
@@ -407,7 +410,7 @@ export default {
 
                 <p><strong>Résiliations, confirmation et économies :</strong> Lorsque vous marquez une entrée comme résiliée, l’application enregistre aussi avec elle le jour où vous l’avez fait, si la confirmation de résiliation est arrivée et quand elle vous reposera la question. Si vous supprimez une entrée résiliée, elle ne conserve dans le stockage local de l’application que le montant, la devise, la périodicité et la date de fin de cette résiliation (sans le nom), afin que l’économie reste comptée. Ces informations figurent aussi dans le fichier de sauvegarde. Elles ne sont pas transmises.</p>
                 <p><strong>Demande d’évaluation (iPhone uniquement) :</strong> De temps en temps, l’application demande, via l’interface d’Apple, si Apple doit afficher la fenêtre d’évaluation de l’App Store. C’est Apple qui décide si elle apparaît. Si vous évaluez l’application, Apple traite l’évaluation selon sa politique de confidentialité ; l’application ne sait pas si ni comment vous l’avez évaluée. Le stockage local de l’application n’enregistre que la date de la dernière demande.</p>
-                <p><strong>Recommander l’application (facultatif) :</strong> Le bouton « Recommander l’application » ouvre le menu de partage de votre appareil avec un court texte et l’adresse abo-warner-pro.com. Vous décidez si vous l’envoyez et à qui ; l’application ne le sait pas et ne transmet rien elle-même.</p>
+                <p><strong>Recommander l’application (facultatif) :</strong> Le bouton « Recommander l’application » ouvre le menu de partage de votre appareil avec un court texte et l’adresse abo-warner-pro.com. Vous décidez si vous l’envoyez et à qui ; l’application ne le sait pas et ne transmet rien elle-même. Le bouton « Évaluer l’application » ouvre seulement la page de l’application dans l’App Store ou sur Google Play ; ce que vous y faites est traité par Apple ou Google selon leurs propres règles de confidentialité, et l’application n’en sait rien.</p>
 
                 <h3>3. Journaux de serveur, hébergement et services externes</h3>
                 <p>AppVektor n’exploite aucun serveur recevant des données de l’application ; AppVektor ne dispose donc d’aucun journal de serveur concernant votre utilisation de l’application. Les polices utilisées par l’application sont enregistrées localement dans l’application ; l’application ne charge aucun contenu depuis des serveurs externes. Aucun service d’analyse, de suivi ou de publicité n’est intégré. Si vous obtenez l’application via une boutique d’applications (p. ex. Apple App Store ou Google Play), son exploitant traite les données qui en résultent sous sa propre responsabilité.</p>

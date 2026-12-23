@@ -13,6 +13,8 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(KaufPlugin.class);
         // Eigenes Plugin: "Per E-Mail sichern" (Sicherungsdatei als Anhang ans Mailprogramm).
         registerPlugin(MailSicherungPlugin.class);
+        // Eigenes Plugin: "App bewerten" öffnet nur die Seite der App bei Google Play.
+        registerPlugin(StoreSeitePlugin.class);
         super.onCreate(savedInstanceState);
     }
 }

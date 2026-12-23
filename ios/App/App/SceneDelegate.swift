@@ -46,12 +46,14 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 /// (Texterkennung auf dem Gerät, siehe TextErkennungPlugin.swift;
 /// In-App-Kauf über StoreKit 2, siehe KaufPlugin.swift;
 /// "Per E-Mail sichern", siehe MailSicherungPlugin.swift;
-/// Apples Bewertungsfenster, siehe BewertungPlugin.swift).
+/// Apples Bewertungsfenster, siehe BewertungPlugin.swift;
+/// "App bewerten" öffnet die Seite im App Store, siehe StoreSeitePlugin.swift).
 class AppBridgeViewController: CAPBridgeViewController {
     override open func capacitorDidLoad() {
         bridge?.registerPluginInstance(TextErkennungPlugin())
         bridge?.registerPluginInstance(KaufPlugin())
         bridge?.registerPluginInstance(MailSicherungPlugin())
         bridge?.registerPluginInstance(BewertungPlugin())
+        bridge?.registerPluginInstance(StoreSeitePlugin())
     }
 }

@@ -375,6 +375,9 @@ export default {
     'empfehlen.knopf': 'App weiterempfehlen',
     'empfehlen.titel': 'Abo-Warner Pro',
     'empfehlen.text': 'Ich behalte meine Abos und Verträge mit Abo-Warner Pro im Blick: Kündigungsfristen, Kosten und fertige Kündigungsschreiben. Alles bleibt auf dem Handy.',
+    'bewerten.knopf': 'App bewerten',
+    'bewerten.fehlerTitel': 'Store lässt sich nicht öffnen',
+    'bewerten.fehlerText': 'Die Seite von Abo-Warner Pro im Store lässt sich gerade nicht öffnen. Du findest die App dort auch über die Suche.',
     'fuss.von': 'Von AppVektor',
     'rechtlich.datenschutz': 'Datenschutzerklärung',
     'rechtlich.impressum': 'Impressum',
@@ -406,7 +409,7 @@ export default {
 
                 <p><strong>Kündigungen, Bestätigung und Ersparnis:</strong> Markierst du einen Eintrag als gekündigt, speichert die App am Eintrag zusätzlich, an welchem Tag du das getan hast, ob die Kündigungsbestätigung da ist und wann sie wieder nachfragt. Löschst du einen gekündigten Eintrag, merkt sie sich im lokalen Speicher der App nur Betrag, Währung, Turnus und Vertragsende dieser Kündigung (ohne Namen), damit die Ersparnis erhalten bleibt. Diese Angaben stehen auch in der Sicherungsdatei. Sie werden nicht übertragen.</p>
                 <p><strong>Bitte um Bewertung (nur iPhone):</strong> Gelegentlich fragt die App über die Schnittstelle von Apple an, ob Apple das Bewertungsfenster des App Store zeigen soll. Ob es erscheint, entscheidet Apple. Bewertest du die App, verarbeitet Apple die Bewertung nach seinen Datenschutzbestimmungen; die App erfährt nicht, ob und wie du bewertet hast. Im lokalen Speicher der App steht nur, wann zuletzt angefragt wurde.</p>
-                <p><strong>App weiterempfehlen (freiwillig):</strong> Der Knopf „App weiterempfehlen“ öffnet das Teilen-Menü deines Geräts mit einem kurzen Text und der Adresse abo-warner-pro.com. Ob und an wen du ihn schickst, entscheidest du; die App erfährt es nicht und überträgt selbst nichts.</p>
+                <p><strong>App weiterempfehlen (freiwillig):</strong> Der Knopf „App weiterempfehlen“ öffnet das Teilen-Menü deines Geräts mit einem kurzen Text und der Adresse abo-warner-pro.com. Ob und an wen du ihn schickst, entscheidest du; die App erfährt es nicht und überträgt selbst nichts. Der Knopf „App bewerten“ öffnet nur die Seite der App im App Store bzw. bei Google Play; was du dort tust, verarbeitet Apple bzw. Google nach eigenen Datenschutzbestimmungen, die App erfährt davon nichts.</p>
 
                 <h3>3. Server-Logs, Hosting und externe Dienste</h3>
                 <p>AppVektor betreibt keinen Server, der Daten aus der App empfängt; entsprechend fallen bei AppVektor keine Server-Logs zu deiner Nutzung der App an. Die von der App verwendeten Schriftarten sind lokal in der App gespeichert; die App lädt keine Inhalte von externen Servern nach. Es werden keine Analyse-, Tracking- oder Werbedienste eingebunden. Beziehst du die App über einen App-Store (z. B. Apple App Store oder Google Play), verarbeitet dessen Betreiber die dabei anfallenden Daten in eigener Verantwortung.</p>

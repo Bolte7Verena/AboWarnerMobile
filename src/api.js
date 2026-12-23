@@ -47,6 +47,11 @@ const MailSicherung = registerPlugin('MailSicherung');
 // (Begründung in store-assets/BERICHT-2.2.0-AUFTRAG2.md).
 const Bewertung = registerPlugin('Bewertung');
 
+// Eigenes Plugin "App bewerten" (ab 2.2.0), Android und iPhone: öffnet nur die Seite der App
+// im Store (android/.../StoreSeitePlugin.java, ios/App/App/StoreSeitePlugin.swift; Adressen
+// stehen dort fest). Keine Bibliothek, keine Berechtigung.
+const StoreSeite = registerPlugin('StoreSeite');
+
 // Adresse für "App weiterempfehlen" (ab 2.2.0).
 export const WEBSEITE = 'https://abo-warner-pro.com';
 
@@ -341,6 +346,19 @@ window.api = {
         } catch (error) {
             if (/cancel|abort/i.test(`${error?.name || ''} ${error?.message || ''}`)) return { erfolgreich: false, abgebrochen: true };
             throw error;
+        }
+    },
+
+    // "App bewerten" (ab 2.2.0): öffnet die Seite der App im Store. { geoeffnet: false },
+    // wenn das nicht geht (auch im Browser); dann zeigt die App eine kurze Meldung.
+    bewerten: async () => {
+        if (!Capacitor.isNativePlatform()) return { geoeffnet: false };
+        try {
+            const antwort = await StoreSeite.oeffnen();
+            return { geoeffnet: antwort?.geoeffnet === true };
+        } catch (error) {
+            console.warn('Store-Seite konnte nicht geöffnet werden:', error);
+            return { geoeffnet: false };
         }
     },
 

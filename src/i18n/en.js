@@ -377,6 +377,9 @@ export default {
     'empfehlen.knopf': 'Recommend this app',
     'empfehlen.titel': 'Abo-Warner Pro',
     'empfehlen.text': 'I keep track of my subscriptions and contracts with Abo-Warner Pro: notice periods, costs and ready-made cancellation letters. Everything stays on the phone.',
+    'bewerten.knopf': 'Rate this app',
+    'bewerten.fehlerTitel': 'Can’t open the store',
+    'bewerten.fehlerText': 'The Abo-Warner Pro page in the store can’t be opened right now. You can also find the app there by searching for it.',
     'fuss.von': 'A product by AppVektor',
     'rechtlich.datenschutz': 'Privacy policy',
     'rechtlich.impressum': 'Legal notice',
@@ -410,7 +413,7 @@ export default {
 
                 <p><strong>Cancellations, confirmation and savings:</strong> When you mark an entry as canceled, the app also stores with the entry the day you did so, whether the cancellation confirmation has arrived and when it will ask again. If you delete a canceled entry, it keeps only the amount, currency, billing cycle and end date of that cancellation (without the name) in the app’s local storage so that the savings are kept. This information is also included in the backup file. It is not transmitted.</p>
                 <p><strong>Rating request (iPhone only):</strong> From time to time, the app uses Apple’s interface to ask whether Apple should show the App Store rating window. Apple decides whether it appears. If you rate the app, Apple processes the rating under its privacy policy; the app does not learn whether or how you rated it. The app’s local storage only records when it last asked.</p>
-                <p><strong>Recommend this app (optional):</strong> The “Recommend this app” button opens your device’s share menu with a short text and the address abo-warner-pro.com. You decide whether and to whom you send it; the app does not learn this and does not transmit anything itself.</p>
+                <p><strong>Recommend this app (optional):</strong> The “Recommend this app” button opens your device’s share menu with a short text and the address abo-warner-pro.com. You decide whether and to whom you send it; the app does not learn this and does not transmit anything itself. The “Rate this app” button only opens the app’s page in the App Store or on Google Play; anything you do there is processed by Apple or Google under their own privacy policies, and the app learns nothing about it.</p>
 
                 <h3>3. Server logs, hosting and external services</h3>
                 <p>AppVektor does not operate any server that receives data from the app; accordingly, AppVektor does not hold any server logs about your use of the app. The fonts used by the app are stored locally in the app; the app does not load any content from external servers. No analytics, tracking or advertising services are integrated. If you obtain the app from an app store (e.g., Apple App Store or Google Play), its operator processes the resulting data under its own responsibility.</p>
