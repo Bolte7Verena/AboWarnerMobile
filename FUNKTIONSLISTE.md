@@ -439,6 +439,18 @@ Geprüft im Code von update-2.0.2. Noch nicht in den Stores.
 - [x] Geprüft: 499 von 499 Tests, pruefen-220 469/469, pruefen-220b 582/582, pruefen-fix1 122/122, eigene Ansichtenprüfung 181 Bilder ohne Befund (200 %), normale Schrift 180/180 Bilder gleich dem abgenommenen Stand; Android kompiliert, keine neue Berechtigung
 - [ ] Auf echtem Handy prüfen: Mail-App-Auswahl Android (eine/mehrere Mail-Apps, Home-Taste), echte Systemschriftgröße Android/iPhone, Preisformat aus Google Play/App Store im Kauf-Knopf
 
+**Update 2.2.0 – Fix 2 (Behebung aller 18 Funde aus store-assets/PRUEFBERICHT-2.2.0-RUNDE2.md, gleicher Zweig, 24.12.2026; Bericht store-assets/BERICHT-2.2.0-FIX2.md; keine Versionsnummer geändert, kein Store-Paket, nichts hochgeladen, nichts gepusht, nichts veröffentlicht)**
+- [x] Sicherungs-Erinnerung nach dem Update von 2.1.0: Die 60 Tage zählen ab dem ersten Start mit 2.2.0, nicht ab dem ältesten Eintrag. Ist keine Sicherung vermerkt, sind alle Texte neutral: Zeile „Letzte Sicherung“ sagt „Auf diesem Gerät ist keine Sicherung vermerkt.“, die Erinnerung heißt „Keine Sicherung vermerkt“. Die App behauptet nirgends „nicht gesichert“ (5 Sprachen)
+- [x] Vorgestellte Uhr: gemerkte Zeiten in der Zukunft gelten als jetzt, „Später“ höchstens 14 Tage ab jetzt (wird so gespeichert)
+- [x] Wiederherstellen: UTF-16 ohne BOM auch mit Leerzeichen oder Zeilenumbruch vor der ersten Klammer
+- [x] Hilfe: höchstens 4 Schritte je Antwort, höchstens 2 Sätze je Schritt, keine Semikolons (5 Sprachen, gleicher Inhalt); Ersparnis wie in der App beschrieben; EN „no one, including us“
+- [x] Texte: Nachfass-PDF „Bitte-um-Kuendigungsbestaetigung“ (5 Sprachen); EN/ES/FR/PT nach dem Doppelpunkt klein; DE „z.B.“ und „Abos suchen …“; Datenschutz in der App mit den Begriffen der App (FR/ES/PT); PT „nada para fazer backup“
+- [x] Store-Texte FR: „à votre propre adresse“, „revenir sur une résiliation“ (Beschreibung 3689 Zeichen, Was ist neu 407 Zeichen)
+- [x] Prüfwerkzeug tools/layout-pruefung.mjs meldet Text, der aus seinem Kasten ragt
+- [x] Webseite (datenschutz-2.2.0 c681f94, a413ebb, f94ecdf, 5d86fe9; in kostenlos-pro gemergt e75d0c1): Kontaktfenster bei 200 % im Bildschirm und scrollbar, FR-FAQ „résiliables à tout moment“, DE „Mailprogramm“, „z.B.“; NICHT gepusht, NICHT veröffentlicht
+- [x] Geprüft: 515 von 515 Tests, pruefen-220 469/469, pruefen-220b 582/582, pruefen-fix1 122/122, Update 2.1.0 → 2.2.0 im Browser 41/41, Kontaktfenster je Zweig 301/301
+- [ ] Auf echtem Handy prüfen: Update aus dem Store von 2.1.0 auf 2.2.0 (Erinnerung erst nach 60 Tagen), Datei in UTF-16 aus einem echten Mailprogramm
+
 
 ## 4. Vor dem Start in den Stores (kein App-Code, nur zur Übersicht)
 
