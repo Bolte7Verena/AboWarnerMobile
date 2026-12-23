@@ -205,3 +205,16 @@ Alle Texte in Deutsch, Englisch, Spanisch, Französisch und Portugiesisch.
   - `android/app/src/main/AndroidManifest.xml` (nur `<queries>`), `MainActivity.java`
   - `ios/App/App/SceneDelegate.swift`, `ios/App/App.xcodeproj/project.pbxproj`
   - 4 bestehende Tests (an die neue Hilfe angepasst)
+
+---
+
+## Nachtrag (23.12.2026, nach Prüfbericht 2.2.0 Runde 1)
+
+Der Text oben bleibt unverändert. Drei Angaben stimmen nicht mit dem Prüfstand überein:
+
+- **Große Schrift (Abschnitte 1.5 und 2):** Geprüft wurde nur bei 320 px. Die Messung verglich mit `innerWidth`. Chrome macht die Seite bei der Handy-Nachbildung aber breiter, sobald Inhalt übersteht. Dadurch fand die Messung nie etwas, das über den Rand ragte. Tatsächlich überdeckte das Logo den Sprach-Knopf, die Kacheln oben ragten über den Rand, und Datums- und Auswahlfelder waren abgeschnitten (Prüfbericht Runde 1, Funde 1, 2, 4 und 12).
+- **„Bei 200 % kürzt der Kopf den App-Namen“ (Abschnitt 3):** Das war nicht alles: Das Logo überdeckte den Sprach-Knopf (Fund 1).
+- **„0 Einträge“ geprüft (Abschnitt 2, Sonderfälle):** Trotzdem blieb unentdeckt, dass „Per E-Mail sichern“ und „Sicherung erstellen“ bei 0 Einträgen eine Sicherung melden, die sich nicht wiederherstellen lässt (Fund 8).
+- **Erkennung „abgebrochen“ auf Android (Abschnitt 3):** Nicht genannt war, dass schon die Home-Taste oder das Ausschalten des Bildschirms bei offener Mail-App-Auswahl als Sicherung zählte (Fund 9).
+
+Was behoben wurde und wie es geprüft ist, steht in `BERICHT-2.2.0-FIX1.md`.

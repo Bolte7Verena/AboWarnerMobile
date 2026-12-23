@@ -118,3 +118,13 @@ Nebenbei behoben (derselbe Fehlertyp überall gesucht):
 - Ob sich die Play-Store-App bzw. der App Store direkt beim Bewerten öffnet.
 - Verhalten auf einem Android-Handy ohne Play Store; dort muss die Webadresse im Browser aufgehen.
 - Ob iOS den Ausweichfall je meldet; das ist praktisch nur ohne App Store denkbar.
+
+---
+
+## Nachtrag (23.12.2026, nach Prüfbericht 2.2.0 Runde 1)
+
+Der Text oben bleibt unverändert. Eine Angabe stimmt nicht mit dem Prüfstand überein:
+
+- **„Große Schrift (200 %, 320 px): … Sie brechen jetzt in allen Ansichten um“ (Abschnitt 1) und „dazu große Schrift“ (Abschnitt 2):** Gemessen wurde mit derselben Messung wie in Auftrag 1. Sie verglich mit `innerWidth`, und Chrome macht die Seite bei der Handy-Nachbildung breiter, sobald Inhalt übersteht. Die Messung sah dadurch keinen Überlauf. Außerdem war die Kopfzeile ausdrücklich ausgenommen. Tatsächlich überdeckte das Logo den Sprach-Knopf, die Kacheln ragten über den Rand, Felder waren abgeschnitten und Wörter brachen ohne Trennstrich (Prüfbericht Runde 1, Funde 1 bis 6 und 12). Die Zahlen 446 von 446 und 389 von 389 sind mit dieser Messung entstanden.
+
+Was behoben wurde und wie es geprüft ist, steht in `BERICHT-2.2.0-FIX1.md`.
