@@ -10,7 +10,7 @@
  */
 
 import { ladeSpracheinstellung, speichereSpracheinstellung, t } from './i18n.js';
-import { zeigeMeldung } from './bestaetigung.js';
+import { zeigeMeldung, fokussiereOhneSprung } from './bestaetigung.js';
 import { ladeWaehrungseinstellung, speichereWaehrungseinstellung, ermittleHauptwaehrung } from './waehrungen.js';
 import { hauptwaehrungsOptionen } from './waehrungsauswahl.js';
 
@@ -30,7 +30,7 @@ export function initSprachwahl({ neuLaden = () => window.location.reload() } = {
         const aktuell = ladeSpracheinstellung();
         optionen().forEach((radio) => { radio.checked = radio.value === aktuell; });
         overlay.hidden = false;
-        (optionen().find((radio) => radio.checked) || optionen()[0]).focus();
+        fokussiereOhneSprung(optionen().find((radio) => radio.checked) || optionen()[0]);
     }
 
     function schliesse() {

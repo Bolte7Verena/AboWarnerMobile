@@ -11,7 +11,7 @@
 
 import { t } from './i18n.js';
 import { GRATIS_GRENZE, darfAnlegen } from './pro.js';
-import { zeigeMeldung } from './bestaetigung.js';
+import { zeigeMeldung, fokussiereOhneSprung } from './bestaetigung.js';
 
 let anzahlEintraege = 0;
 
@@ -161,7 +161,7 @@ export function zeigeProDialog() {
             meldungEl.textContent = meldung;
         });
 
-        nichtJetztBtn.focus();
+        fokussiereOhneSprung(nichtJetztBtn);
         verwaltung().preis().then((wert) => {
             preis = wert;
             setzeKaufenKnopf();

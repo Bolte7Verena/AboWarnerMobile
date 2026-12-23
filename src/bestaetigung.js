@@ -13,6 +13,19 @@ import { t } from './i18n.js';
 
 const ICON_KALENDER = '<svg class="date-input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></svg>';
 
+// Fokus setzen, ohne dass das Fenster zum Knopf springt (Fund 7): Bei großer Schrift ist
+// das Fenster höher als der Bildschirm; es soll immer oben mit dem Titel beginnen.
+export function fokussiereOhneSprung(el) {
+    if (!el) return;
+    try {
+        el.focus({ preventScroll: true });
+    } catch (error) {
+        el.focus();
+    }
+    const dialog = el.closest('.modal-dialog');
+    if (dialog) dialog.scrollTop = 0;
+}
+
 function escapeHtml(text) {
     return String(text)
         .replace(/&/g, '&amp;')
@@ -55,7 +68,7 @@ export function frageBestaetigung({ titel, text, bestaetigenText = t('knopf.ok')
         overlay.querySelector('.bestaetigung-ok-btn').addEventListener('click', () => beenden(true));
 
         // Fokus auf "Abbrechen": ein versehentliches Enter/Tippen löscht nichts.
-        overlay.querySelector('.bestaetigung-abbrechen-btn').focus();
+        fokussiereOhneSprung(overlay.querySelector('.bestaetigung-abbrechen-btn'));
     });
 }
 
@@ -80,7 +93,7 @@ export function zeigeMeldung({ titel, text, knopfText = t('knopf.ok') }) {
             overlay.remove();
             resolve();
         });
-        knopf.focus();
+        fokussiereOhneSprung(knopf);
     });
 }
 
