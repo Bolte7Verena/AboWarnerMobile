@@ -564,7 +564,7 @@ export default {
                         <ul>
                             <li><strong>Confirmation:</strong> 14 days after “Mark subscription as canceled”, the app asks whether the confirmation has arrived, on opening and by notification if allowed. “Yes” adds the “Confirmation received” check mark to the card; “Later” asks again in 7 days.</li>
                             <li><strong>No confirmation yet:</strong> Tap “No” and the app writes a ready-made letter asking for the confirmation and the end date of the contract. It asks again in 14 days.</li>
-                            <li><strong>Savings:</strong> Below the totals, you see how much your cancellations save you each year (the yearly cost of the canceled subscriptions). If a contract is still running, the savings only count from its end date.</li>
+                            <li><strong>Savings:</strong> Below the totals, you see how much your cancellations save you each year (the yearly cost of the canceled subscriptions). If a canceled contract is still running, you see how much less you’ll pay once all of them have ended.</li>
                             <li><strong>Not canceling after all:</strong> Tap “Edit” and then “Undo cancellation”. You can set or remove the “Confirmation received” check mark on the card at any time.</li>
                         </ul>
                     </div>

@@ -561,7 +561,7 @@ export default {
                         <ul>
                             <li><strong>Confirmation :</strong> 14 jours après « Marquer l’abonnement comme résilié », l’application vous demande à l’ouverture si la confirmation est arrivée, avec une notification si vous l’autorisez. « Oui » ajoute la coche « Confirmation reçue » sur la carte ; « Plus tard » repose la question dans 7 jours.</li>
                             <li><strong>Pas de confirmation :</strong> Touchez « Non » et l’application rédige un courrier prêt à l’emploi pour demander la confirmation et la date de fin du contrat. Elle repose la question dans 14 jours.</li>
-                            <li><strong>Économies :</strong> Sous les totaux, vous voyez combien vos résiliations vous font économiser par an (le coût annuel des abonnements résiliés). Si un contrat court encore, l’économie ne compte qu’à partir de sa date de fin.</li>
+                            <li><strong>Économies :</strong> Sous les totaux, vous voyez combien vos résiliations vous font économiser par an (le coût annuel des abonnements résiliés). Si un contrat résilié court encore, vous voyez combien vous paierez en moins une fois tous les contrats terminés.</li>
                             <li><strong>Finalement pas résilié :</strong> Touchez « Modifier », puis « Revenir sur la résiliation ». Vous pouvez cocher ou décocher « Confirmation reçue » sur la carte à tout moment.</li>
                         </ul>
                     </div>

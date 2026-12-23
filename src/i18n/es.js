@@ -560,7 +560,7 @@ export default {
                         <ul>
                             <li><strong>Confirmación:</strong> 14 días después de «Marcar suscripción como cancelada», la app pregunta si llegó la confirmación, al abrirla y con notificación si la permites. «Sí» pone en la tarjeta la marca «Confirmación recibida»; «Más tarde» vuelve a preguntar dentro de 7 días.</li>
                             <li><strong>Sin confirmación:</strong> Toca «No» y la app te escribe una carta lista para pedir la confirmación y la fecha de fin del contrato. Dentro de 14 días vuelve a preguntar.</li>
-                            <li><strong>Ahorro:</strong> Debajo de los totales ves cuánto ahorras al año con tus cancelaciones (el coste anual de las suscripciones canceladas). Si un contrato sigue en curso, el ahorro cuenta a partir de su fecha de fin.</li>
+                            <li><strong>Ahorro:</strong> Debajo de los totales ves cuánto ahorras al año con tus cancelaciones (el coste anual de las suscripciones canceladas). Si un contrato cancelado sigue en curso, ves cuánto pagarás de menos cuando todos hayan terminado.</li>
                             <li><strong>Si al final no cancelas:</strong> Toca «Editar» y después «Anular la cancelación». La marca «Confirmación recibida» la puedes poner o quitar en la tarjeta cuando quieras.</li>
                         </ul>
                     </div>

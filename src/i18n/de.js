@@ -558,7 +558,7 @@ export default {
                         <ul>
                             <li><strong>Bestätigung:</strong> 14 Tage nach „Abo als gekündigt markieren“ fragt die App beim Öffnen und per Mitteilung (wenn erlaubt), ob die Kündigungsbestätigung da ist. „Ja“ setzt auf der Karte den Haken „Bestätigung erhalten“, „Später“ fragt in 7 Tagen wieder.</li>
                             <li><strong>Keine Bestätigung bekommen:</strong> Tippe auf „Nein“, dann schreibt dir die App ein fertiges Schreiben, das Bestätigung und Vertragsende anfordert. In 14 Tagen fragt sie noch einmal.</li>
-                            <li><strong>Ersparnis:</strong> Unter den Summen steht, wie viel du durch deine Kündigungen im Jahr sparst (die Jahreskosten der gekündigten Abos). Läuft ein Vertrag noch, zählt sie erst ab dem Vertragsende.</li>
+                            <li><strong>Ersparnis:</strong> Unter den Summen steht, wie viel du durch deine Kündigungen im Jahr sparst (die Jahreskosten der gekündigten Abos). Läuft ein gekündigter Vertrag noch, steht dort, wie viel du weniger zahlst, sobald alle beendet sind.</li>
                             <li><strong>Doch nicht gekündigt:</strong> Tippe auf „Bearbeiten“ und dann auf „Kündigung zurücknehmen“. Den Haken „Bestätigung erhalten“ kannst du auf der Karte jederzeit setzen oder wegnehmen.</li>
                         </ul>
                     </div>

@@ -560,7 +560,7 @@ export default {
                         <ul>
                             <li><strong>Confirmação:</strong> 14 dias depois de “Marcar assinatura como cancelada”, o app pergunta ao abrir se a confirmação chegou, com uma notificação se você permitir. “Sim” coloca no cartão a marcação “Confirmação recebida”; “Mais tarde” pergunta de novo daqui a 7 dias.</li>
                             <li><strong>Sem confirmação:</strong> Toque em “Não” e o app escreve uma carta pronta para você pedir a confirmação e a data de término do contrato. Daqui a 14 dias ele pergunta de novo.</li>
-                            <li><strong>Economia:</strong> Abaixo dos totais, você vê quanto economiza por ano com os seus cancelamentos (o custo anual das assinaturas canceladas). Se um contrato ainda estiver em andamento, a economia só conta a partir da data de término.</li>
+                            <li><strong>Economia:</strong> Abaixo dos totais, você vê quanto economiza por ano com os seus cancelamentos (o custo anual das assinaturas canceladas). Se um contrato cancelado ainda estiver em andamento, você vê quanto vai pagar a menos quando todos tiverem terminado.</li>
                             <li><strong>Se desistir de cancelar:</strong> Toque em “Editar” e depois em “Desfazer cancelamento”. Você pode marcar ou desmarcar “Confirmação recebida” no cartão a qualquer momento.</li>
                         </ul>
                     </div>

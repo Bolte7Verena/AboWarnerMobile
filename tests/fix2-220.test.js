@@ -62,3 +62,23 @@ test('Fund 1: Texte bei unbekanntem Stand sind neutral, ohne Tage und ohne "nich
     assert.doesNotMatch(lies('src/i18n/de.js'), /Hast du noch nie gesichert/);
     assert.doesNotMatch(lies('src/i18n/en.js'), /If you have never backed up/);
 });
+
+// ---------- Fund 2: Hilfe beschreibt die Ersparnis wie die App ----------
+
+test('Fund 2: Hilfe sagt nicht mehr „zählt erst ab dem Vertragsende“, sondern was die Summe zeigt', () => {
+    const alt = /zählt sie erst ab dem Vertragsende|only count from its end date|cuenta a partir de su fecha de fin|ne compte qu’à partir de sa date de fin|só conta a partir da data de término/;
+    const neu = {
+        de: /wie viel du weniger zahlst, sobald alle beendet sind/,
+        en: /how much less you’ll pay once all of them have ended/,
+        es: /cuánto pagarás de menos cuando todos hayan terminado/,
+        fr: /combien vous paierez en moins une fois tous les contrats terminés/,
+        pt: /quanto vai pagar a menos quando todos tiverem terminado/
+    };
+    for (const lang of LANG) {
+        const hilfe = inSprache(lang, () => t('hilfe.inhalt'));
+        assert.doesNotMatch(hilfe, alt, lang);
+        assert.match(hilfe, neu[lang], lang);
+    }
+    // Die App schreibt in diesem Fall „…sobald alle gekündigten Verträge beendet sind“ (unverändert)
+    assert.match(inSprache('de', () => t('ersparnis.summeLaufend', { anzahl: 2, betrag: '1 €' })), /sobald alle gekündigten Verträge beendet sind/);
+});
