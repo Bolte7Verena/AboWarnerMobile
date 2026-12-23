@@ -424,6 +424,21 @@ Geprüft im Code von update-2.0.2. Noch nicht in den Stores.
 - [ ] Auf echtem Handy prüfen: Apple-Bewertungsfenster, Mitteilung „Bestätigung da?“, Teilen-Menü Weiterempfehlen, „App bewerten“ (Play-Store-App, Handy ohne Play Store, App Store), Systemschriftgröße; BewertungPlugin.swift und StoreSeitePlugin.swift noch nicht kompiliert (kein Xcode hier)
 - [ ] Danach: Versionsnummer, Store-Paket, Store-Texte eintragen, Webseite veröffentlichen (Entscheidung Jens)
 
+**Update 2.2.0 – Fix 1 (Behebung aller 26 Funde aus store-assets/PRUEFBERICHT-2.2.0-RUNDE1.md, gleicher Zweig, 23.12.2026; Bericht store-assets/BERICHT-2.2.0-FIX1.md; keine Versionsnummer geändert, kein Store-Paket, nichts hochgeladen, nichts veröffentlicht)**
+- [x] Große Systemschrift (200 %) bei 320/360/390 px in 5 Sprachen ohne Überlauf: Kopfzeile bricht um (Name lesbar, Logo deckt nichts), Kacheln, Seitentitel, Bearbeiten-Formular, Kartenname, Fenster; lange Wörter mit Trennstrich (hyphens:auto und weiche Trennstellen nur auf der Seite, nie in PDF, Schreiben, Mail, Teilen, Sicherung); Auswahllisten, Platzhalter und Schrift bei großer Schrift auf die Bildschirmbreite begrenzt. Bei normaler Schrift sieht alles aus wie vorher, außer: Absenderfelder Straße und PLZ/Ort untereinander, Preis im Kauf-Knopf bricht nicht mehr („€“ allein)
+- [x] Kürzere Platzhalter: Suche („Abos suchen…“ usw.), Kosten nur Betrag, FR Name, ES/PT PLZ/Ort (waren bei 320 px abgeschnitten)
+- [x] Meldungen, Pro-Fenster, Sprachwahl öffnen oben mit dem Titel (kein Sprung zum Knopf)
+- [x] Leere Liste: „Sicherung erstellen“, „Per E-Mail sichern“, „Übersicht als PDF“ sagen freundlich „Noch nichts zu sichern…“ (5 Sprachen) statt eine leere Datei zu machen
+- [x] Android „Per E-Mail sichern“ zählt nur, wenn wirklich eine Mail-App gewählt wurde (Home-Taste / Bildschirm aus zählt nicht); keine neue Berechtigung
+- [x] Bearbeiten speichern und Kündigen lesen den Eintrag frisch (kein Überschreiben von „Bestätigung erhalten“ usw., gelöschter Eintrag kommt nicht zurück)
+- [x] Hilfe: 12 Fragen, jede Antwort höchstens 4 kurze Schritte (5 Sprachen)
+- [x] Texte: ES/PT Sicherungs-Erinnerung, eindeutige Nein-Knöpfe in Kündigungs-Fenstern, EN Zukunft, FR „remonte à“, Mail-Betreff gleich in App/Hilfe/Store, ES „(opcional)“, DE „Mailprogramm“, Datenschutz nennt AppVektor und die interne Nummer im Archiv; FR Schlüsselwörter 96 Byte
+- [x] Prüfwerkzeuge messen streng (Breite, Überdeckung, Felder, Platzhalter, Zahlen, Trennung wirklich aus)
+- [x] Webseite (datenschutz-2.2.0 38705c1, 77449cc u. a.; kostenlos-pro 76052d6): Funktionen und FAQ für 2.2.0 (Anhang A), Startseite und Rechtsseiten bei 200 % ohne Überlauf; gepusht, NICHT veröffentlicht
+- [x] Berichte Auftrag 1 und 2 mit datiertem Nachtrag
+- [x] Geprüft: 499 von 499 Tests, pruefen-220 469/469, pruefen-220b 582/582, pruefen-fix1 122/122, eigene Ansichtenprüfung 181 Bilder ohne Befund (200 %), normale Schrift 180/180 Bilder gleich dem abgenommenen Stand; Android kompiliert, keine neue Berechtigung
+- [ ] Auf echtem Handy prüfen: Mail-App-Auswahl Android (eine/mehrere Mail-Apps, Home-Taste), echte Systemschriftgröße Android/iPhone, Preisformat aus Google Play/App Store im Kauf-Knopf
+
 
 ## 4. Vor dem Start in den Stores (kein App-Code, nur zur Übersicht)
 
