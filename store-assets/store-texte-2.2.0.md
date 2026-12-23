@@ -333,7 +333,7 @@ Gestion des abonnements et contrats : coûts, préavis, rappels. Sans compte.
 Tous vos abonnements et contrats en un coup d’œil : coûts, délais de résiliation et rappels. Sans compte, sans accès bancaire, sans publicité.
 ```
 
-**Beschreibung, beide Stores** (max. 4000, hier 3671)
+**Beschreibung, beide Stores** (max. 4000, hier 3683)
 
 ```text
 Abo-Warner Pro vous aide à garder un œil sur vos dépenses récurrentes et vos délais de résiliation.
@@ -364,7 +364,7 @@ Ce que fait l’application :
 • Économies : l’application indique combien vos résiliations vous font économiser par an, à partir de la fin du contrat
 • Totaux dans votre devise principale. Les autres devises sont converties à des taux de référence fixes (env.).
 • Rechercher et filtrer par catégorie
-• Créer et restaurer des sauvegardes, aussi « Sauvegarder par e-mail » vers vous-même
+• Créer et restaurer des sauvegardes, y compris « Sauvegarder par e-mail » à votre propre adresse
 • Rappel lorsque votre dernière sauvegarde est ancienne
 • Vue d’ensemble en PDF, uniquement à lire et à imprimer (la sauvegarde sert à restaurer)
 • Aide dans l’application via le bouton « Aide » en haut à droite, avec des réponses aux questions fréquentes
