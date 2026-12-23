@@ -464,12 +464,11 @@ export default {
                     <summary>J’ai un nouveau téléphone. Que faire ?</summary>
                     <div class="hilfe-antwort">
                         <ol>
-                            <li>Sur l’ancien téléphone : tout en bas, sous « Sauvegarder vos données », touchez « Sauvegarder par e-mail » et envoyez-vous l’e-mail.</li>
+                            <li>Sur l’ancien téléphone : tout en bas, sous « Sauvegarder vos données », touchez « Sauvegarder par e-mail » et envoyez-vous l’e-mail. Si vous n’avez plus l’ancien téléphone, consultez « Mes données ont disparu. Que faire ? ».</li>
                             <li>Sur le nouveau téléphone : installez Abo-Warner Pro, ouvrez l’e-mail et enregistrez le fichier joint.</li>
                             <li>Dans l’application, touchez « Restaurer une sauvegarde » et choisissez le fichier.</li>
-                            <li>Vous avez Pro ? Touchez « Restaurer les achats ». Plus d’infos sous « Gratuit ou Pro ? ».</li>
+                            <li>Si vous avez Pro, touchez « Restaurer les achats ». Plus d’infos sous « Gratuit ou Pro ? ».</li>
                         </ol>
-                        <p>Vous n’avez plus l’ancien téléphone ? Consultez « Mes données ont disparu. Que faire ? ».</p>
                     </div>
                 </details>
 
@@ -477,22 +476,21 @@ export default {
                     <summary>Mes données ont disparu. Que faire ?</summary>
                     <div class="hilfe-antwort">
                         <ol>
-                            <li>Cherchez dans votre messagerie un e-mail avec « Abo-Warner Pro : sauvegarde » dans l’objet, ou dans vos fichiers un fichier qui commence par « abo-warner-export ».</li>
-                            <li>Enregistrez le fichier sur le téléphone.</li>
-                            <li>Dans l’application, touchez tout en bas « Restaurer une sauvegarde » et choisissez le fichier.</li>
+                            <li>Cherchez dans votre messagerie un e-mail avec « Abo-Warner Pro : sauvegarde » dans l’objet. Ou cherchez dans vos fichiers un fichier qui commence par « abo-warner-export ».</li>
+                            <li>Enregistrez le fichier sur le téléphone. Puis, dans l’application, touchez tout en bas « Restaurer une sauvegarde » et choisissez le fichier.</li>
                         </ol>
-                        <p>Aucune sauvegarde trouvée ? Alors, malheureusement, personne ne peut récupérer vos abonnements, pas même nous : ils étaient enregistrés uniquement sur votre téléphone. Si vous avez configuré le téléphone à partir d’une sauvegarde de l’appareil (iCloud ou Google), ils sont peut-être déjà revenus.</p>
+                        <p>Aucune sauvegarde trouvée ? Alors, malheureusement, personne ne peut récupérer vos abonnements, pas même nous : ils étaient uniquement sur votre téléphone.</p>
+                        <p>Si vous avez configuré le téléphone à partir d’une sauvegarde de l’appareil (iCloud ou Google), ils sont peut-être déjà revenus.</p>
                     </div>
                 </details>
 
                 <details class="hilfe-frage">
                     <summary>Comment sauvegarder mes données ?</summary>
                     <div class="hilfe-antwort">
-                        <p>Vos abonnements sont enregistrés uniquement sur ce téléphone. Si vous supprimez l’application ou perdez votre téléphone, ils sont perdus. Tout en bas, sous « Sauvegarder vos données », vous trouverez :</p>
+                        <p>Vos abonnements sont uniquement sur ce téléphone : si vous supprimez l’application ou perdez votre téléphone, ils sont perdus. Tout en bas, sous « Sauvegarder vos données », vous trouverez :</p>
                         <ul>
-                            <li><strong>Sauvegarder par e-mail :</strong> transmet la sauvegarde en pièce jointe à votre messagerie. Envoyez-la-vous. Le fichier contient les données de vos contrats et se trouve ensuite dans votre boîte mail.</li>
-                            <li><strong>Créer une sauvegarde :</strong> enregistre tous les abonnements dans un fichier (extension .json), p. ex. dans votre cloud.</li>
-                            <li><strong>Restaurer une sauvegarde :</strong> recharge ce fichier, p. ex. sur un nouveau téléphone. Attention : les abonnements du téléphone seront remplacés.</li>
+                            <li><strong>Sauvegarder par e-mail :</strong> transmet la sauvegarde en pièce jointe à votre messagerie ; envoyez-la-vous. Le fichier contient les données de vos contrats et se trouve ensuite dans votre boîte mail.</li>
+                            <li><strong>Créer une sauvegarde :</strong> enregistre tous les abonnements dans un fichier (extension .json), p. ex. dans votre cloud. <strong>Restaurer une sauvegarde</strong> le recharge, p. ex. sur un nouveau téléphone, et remplace les abonnements du téléphone.</li>
                             <li><strong>Vue d’ensemble en PDF :</strong> uniquement à lire, imprimer ou partager. Ce n’est pas une sauvegarde : rien ne peut être restauré à partir du PDF.</li>
                         </ul>
                     </div>
@@ -501,7 +499,7 @@ export default {
                 <details class="hilfe-frage">
                     <summary>Que puis-je saisir ?</summary>
                     <div class="hilfe-antwort">
-                        <p>Tout ce que vous payez régulièrement, pas seulement les abonnements de streaming : p. ex. le loyer, l’électricité, le forfait mobile, une assurance ou la salle de sport. Mensuel, trimestriel, semestriel ou annuel.</p>
+                        <p>Tout ce que vous payez régulièrement, pas seulement le streaming : loyer, électricité, forfait mobile, assurance ou salle de sport, par exemple. Paiement mensuel, trimestriel, semestriel ou annuel.</p>
                         <p>Les essais gratuits aussi : activez « Période d’essai » et choisissez la date de fin. La carte affiche alors « Essai jusqu’au … ».</p>
                         <p>Sous « Plus d’informations », vous pouvez saisir le numéro de contrat, le numéro de client et l’adresse du prestataire. Ils figureront automatiquement dans votre lettre de résiliation.</p>
                     </div>
@@ -511,12 +509,11 @@ export default {
                     <summary>Comment ajouter quelque chose ?</summary>
                     <div class="hilfe-antwort">
                         <ol>
-                            <li>Touchez « Nouvel abonnement ».</li>
-                            <li>Saisissez le nom, le coût et la fréquence de paiement (à quelle fréquence vous payez), puis choisissez la date du prochain paiement.</li>
+                            <li>Touchez « Nouvel abonnement » et saisissez le nom, le coût et la fréquence de paiement (à quelle fréquence vous payez). Choisissez ensuite la date du prochain paiement.</li>
                             <li>Saisissez le délai de préavis de votre contrat : un nombre et jours, semaines ou mois. Ou choisissez « Résiliable à tout moment ».</li>
                             <li>Touchez « Enregistrer l’abonnement ». Vous pouvez tout modifier plus tard avec « Modifier » sur la carte.</li>
                         </ol>
-                        <p>C’est plus rapide avec « Lire depuis une photo » : photographiez une facture ou une confirmation de contrat (ou choisissez une capture d’écran). L’application propose les informations reconnues, vous les vérifiez. L’image est lue uniquement sur votre téléphone et n’est pas enregistrée.</p>
+                        <p>C’est plus rapide avec « Lire depuis une photo » : photographiez une facture ou une confirmation de contrat, ou choisissez une capture d’écran. L’application propose les informations reconnues, vous les vérifiez ; l’image est lue uniquement sur votre téléphone et n’est pas enregistrée.</p>
                     </div>
                 </details>
 
@@ -526,7 +523,7 @@ export default {
                         <ol>
                             <li>Touchez « Résilier » sur la carte.</li>
                             <li>L’application vous rédige une lettre de résiliation prête à l’emploi. Vous ne saisissez votre nom et votre adresse qu’une seule fois.</li>
-                            <li>Copiez la lettre ou partagez-la en PDF et envoyez-la au prestataire. L’application n’envoie rien elle-même. Idéalement, envoyez-la de façon à avoir une preuve (p. ex. un e-mail avec accusé de réception ou une lettre recommandée).</li>
+                            <li>Copiez la lettre ou partagez-la en PDF et envoyez-la au prestataire. Idéalement avec une preuve, p. ex. un e-mail avec accusé de réception ou une lettre recommandée ; l’application n’envoie rien elle-même.</li>
                             <li>Touchez « Marquer l’abonnement comme résilié » et choisissez la fin du contrat. Jusque-là, l’abonnement reste dans la liste, car vous payez encore.</li>
                         </ol>
                     </div>
@@ -536,25 +533,22 @@ export default {
                     <summary>Quand l’application me prévient-elle ?</summary>
                     <div class="hilfe-antwort">
                         <ul>
-                            <li><strong>Délai de résiliation :</strong> 7 jours avant sa fin, par une notification et à l’ouverture de l’application. La carte devient alors rouge.</li>
-                            <li><strong>Période d’essai :</strong> 3 jours avant la fin de l’essai.</li>
-                            <li><strong>Abonnement résilié :</strong> le dernier jour : « … prend fin aujourd’hui. »</li>
+                            <li><strong>Délai de résiliation :</strong> 7 jours avant sa fin, par une notification et à l’ouverture de l’application ; la carte devient alors rouge. Avec « Résiliable à tout moment », l’application ne vous rappelle aucun délai.</li>
+                            <li><strong>Période d’essai :</strong> 3 jours avant la fin de l’essai, aussi avec « Résiliable à tout moment ». <strong>Abonnement résilié :</strong> le dernier jour : « … prend fin aujourd’hui. »</li>
                             <li><strong>Sauvegarde :</strong> à l’ouverture de l’application, si votre dernière sauvegarde remonte à 60 jours et que vous avez modifié quelque chose depuis. Si vous n’avez jamais sauvegardé, 60 jours après votre première entrée.</li>
                         </ul>
-                        <p>Les notifications n’apparaissent que si vous les autorisez. Avec « Résiliable à tout moment », l’application ne vous rappelle aucun délai, seulement la fin d’une période d’essai.</p>
-                        <p>Après une résiliation, l’application vous demande au bout de 14 jours si la confirmation est arrivée. Voir « Que se passe-t-il après la résiliation ? ».</p>
+                        <p>Les notifications n’apparaissent que si vous les autorisez. Après une résiliation, l’application vous demande au bout de 14 jours si la confirmation est arrivée ; voir « Que se passe-t-il après la résiliation ? ».</p>
                     </div>
                 </details>
 
                 <details class="hilfe-frage">
                     <summary>Gratuit ou Pro ?</summary>
                     <div class="hilfe-antwort">
-                        <p>Jusqu’à {grenze} abonnements ou contrats sont gratuits, avec toutes les fonctions. Au-delà, il y a Pro : un achat unique, pas un abonnement. « Débloquer sans limite » et « Restaurer les achats » se trouvent tout en bas, sous « Sauvegarder vos données ».</p>
+                        <p>Jusqu’à {grenze} abonnements ou contrats sont gratuits, avec toutes les fonctions ; au-delà, il y a Pro, un achat unique, pas un abonnement. « Débloquer sans limite » et « Restaurer les achats » se trouvent tout en bas, sous « Sauvegarder vos données ».</p>
                         <ul>
                             <li><strong>Pro acheté dans l’application :</strong> touchez « Restaurer les achats » sur n’importe quel appareil. Connectez-vous avec le même compte Apple ou Google que lors de l’achat.</li>
-                            <li><strong>Application obtenue avant le passage à ce modèle :</strong> vous avez Pro automatiquement. Sur un nouvel iPhone ou après une réinstallation, touchez « Restaurer les achats ».</li>
-                            <li><strong>Android :</strong> si vous passez à un nouveau téléphone avec la sauvegarde Google, Pro revient normalement automatiquement. Sans sauvegarde Google, l’application ne peut pas savoir que vous l’aviez avant le passage au nouveau modèle. Dans ce cas, écrivez à kontakt@appvektor.com en indiquant le numéro de commande figurant dans la confirmation d’achat de Google Play (il commence par « GPA. »).</li>
-                            <li>Vous aviez acheté l’application avant le passage au nouveau modèle et Pro a disparu après une réinstallation ? Écrivez-nous à kontakt@appvektor.com, nous vous aiderons.</li>
+                            <li><strong>Application obtenue avant le passage à ce modèle :</strong> vous avez Pro automatiquement, sur un nouvel iPhone ou après une réinstallation via « Restaurer les achats ». S’il manque encore, écrivez-nous à kontakt@appvektor.com, nous vous aiderons.</li>
+                            <li><strong>Android :</strong> Avec la sauvegarde Google, Pro revient normalement sur le nouveau téléphone ; sinon, l’application ignore que vous l’aviez avant le passage au nouveau modèle. Écrivez alors à kontakt@appvektor.com avec le numéro de commande de la confirmation d’achat de Google Play (il commence par « GPA. »).</li>
                         </ul>
                     </div>
                 </details>
@@ -563,21 +557,21 @@ export default {
                     <summary>Que se passe-t-il après la résiliation ?</summary>
                     <div class="hilfe-antwort">
                         <ul>
-                            <li><strong>Confirmation :</strong> 14 jours après « Marquer l’abonnement comme résilié », l’application vous demande à l’ouverture si la confirmation de résiliation est arrivée. Si vous autorisez les notifications, vous recevez aussi une notification. « Oui » ajoute la coche « Confirmation reçue » sur la carte ; « Plus tard » repose la question dans 7 jours.</li>
-                            <li><strong>Pas de confirmation :</strong> Touchez « Non ». L’application rédige un courrier prêt à l’emploi pour demander la confirmation et la date de fin du contrat. Elle repose la question dans 14 jours.</li>
+                            <li><strong>Confirmation :</strong> 14 jours après « Marquer l’abonnement comme résilié », l’application vous demande à l’ouverture si la confirmation est arrivée, avec une notification si vous l’autorisez. « Oui » ajoute la coche « Confirmation reçue » sur la carte ; « Plus tard » repose la question dans 7 jours.</li>
+                            <li><strong>Pas de confirmation :</strong> Touchez « Non » et l’application rédige un courrier prêt à l’emploi pour demander la confirmation et la date de fin du contrat. Elle repose la question dans 14 jours.</li>
                             <li><strong>Économies :</strong> Sous les totaux, vous voyez combien vos résiliations vous font économiser par an (le coût annuel des abonnements résiliés). Si un contrat court encore, l’économie ne compte qu’à partir de sa date de fin.</li>
-                            <li><strong>Finalement pas résilié ?</strong> Touchez « Modifier », puis « Revenir sur la résiliation ».</li>
+                            <li><strong>Finalement pas résilié :</strong> Touchez « Modifier », puis « Revenir sur la résiliation ». Vous pouvez cocher ou décocher « Confirmation reçue » sur la carte à tout moment.</li>
                         </ul>
-                        <p>Vous pouvez cocher ou décocher « Confirmation reçue » sur la carte à tout moment.</p>
                     </div>
                 </details>
 
                 <details class="hilfe-frage">
                     <summary>Que signifie le délai de préavis ?</summary>
                     <div class="hilfe-antwort">
-                        <p>Le délai de préavis indique combien de temps avant le prochain paiement votre résiliation doit parvenir au prestataire. Vous le trouverez dans votre contrat. Saisissez-le tel qu’il y figure : tapez le nombre et choisissez à côté jours, semaines ou mois. S’il est indiqué p. ex. « 3 mois », choisissez 3 et « Mois ». L’application calcule alors avec de vrais mois calendaires.</p>
-                        <p>L’application calcule la date et l’affiche sur chaque carte : « Résilier jusqu’au … ». Une fois cette date passée, elle vous indique la possibilité suivante.</p>
-                        <p>Si l’abonnement est résiliable à tout moment (p. ex. de nombreux services de streaming), choisissez « Résiliable à tout moment » au lieu d’un nombre. La carte reste alors verte et l’application ne vous rappelle aucun délai. Elle vous avertit toutefois pendant une période d’essai. Si vous ne connaissez pas le délai, consultez votre contrat au lieu de choisir cette option.</p>
+                        <p>Le délai de préavis indique combien de temps avant le prochain paiement votre résiliation doit parvenir au prestataire. Vous le trouverez dans votre contrat.</p>
+                        <p>Saisissez-le tel qu’il y figure : tapez le nombre et choisissez à côté jours, semaines ou mois ; pour « 3 mois », choisissez 3 et « Mois ». L’application calcule avec de vrais mois calendaires et affiche « Résilier jusqu’au … » sur chaque carte, puis la possibilité suivante.</p>
+                        <p>Si l’abonnement est résiliable à tout moment (p. ex. de nombreux services de streaming), choisissez « Résiliable à tout moment » au lieu d’un nombre. La carte reste alors verte et l’application ne vous avertit plus qu’à la fin d’une période d’essai.</p>
+                        <p>Si vous ne connaissez pas le délai, consultez votre contrat au lieu de choisir « Résiliable à tout moment ».</p>
                     </div>
                 </details>
 
@@ -585,10 +579,10 @@ export default {
                     <summary>Que signifient le rouge, le jaune et le vert ?</summary>
                     <div class="hilfe-antwort">
                         <ul class="hilfe-farben">
-                            <li><span class="hilfe-punkt rot" aria-hidden="true"></span><strong>Rouge :</strong> 7 jours ou moins avant la date limite de résiliation. Agissez maintenant si vous ne voulez plus de l’abonnement. Au début de ces 7 jours, vous recevez une notification.</li>
+                            <li><span class="hilfe-punkt rot" aria-hidden="true"></span><strong>Rouge :</strong> 7 jours ou moins avant la date limite de résiliation ; au début de ces 7 jours, vous recevez une notification. Agissez maintenant si vous ne voulez plus de l’abonnement.</li>
                             <li><span class="hilfe-punkt gelb" aria-hidden="true"></span><strong>Jaune :</strong> 30 jours ou moins restants.</li>
                             <li><span class="hilfe-punkt gruen" aria-hidden="true"></span><strong>Vert :</strong> Plus de 30 jours restants, ou résiliable à tout moment.</li>
-                            <li><span class="hilfe-punkt grau" aria-hidden="true"></span><strong>Étiquette grise « Résilié, prend fin le … » :</strong> L’abonnement est résilié. Jusqu’à cette date, la carte reste à sa place habituelle, car vous payez encore jusque-là. Ensuite, elle s’estompe et passe en fin de liste.</li>
+                            <li><span class="hilfe-punkt grau" aria-hidden="true"></span><strong>Étiquette grise « Résilié, prend fin le … » :</strong> Jusqu’à cette date, la carte reste à sa place habituelle, car vous payez encore. Ensuite, elle s’estompe et passe en fin de liste.</li>
                         </ul>
                     </div>
                 </details>
@@ -596,7 +590,8 @@ export default {
                 <details class="hilfe-frage">
                     <summary>Dans quelle devise sont affichés les totaux ?</summary>
                     <div class="hilfe-antwort">
-                        <p>Dans votre devise principale. L’application la propose selon vos abonnements et votre pays. Vous pouvez la modifier via le globe en haut à droite. Si vous avez des abonnements dans d’autres devises, l’application les convertit à un taux de référence fixe et ajoute « env. », car elle ne récupère aucun taux sur Internet.</p>
+                        <p>Dans votre devise principale, que l’application propose selon vos abonnements et votre pays. Vous pouvez la modifier via le globe en haut à droite.</p>
+                        <p>Les abonnements dans d’autres devises sont convertis à un taux de référence fixe, avec « env. » devant. L’application ne récupère aucun taux sur Internet.</p>
                     </div>
                 </details>
 

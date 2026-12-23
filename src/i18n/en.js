@@ -467,12 +467,11 @@ export default {
                     <summary>I have a new phone. What now?</summary>
                     <div class="hilfe-antwort">
                         <ol>
-                            <li>On your old phone: at the very bottom under “Back up your data”, tap “Back up by email” and send the email to yourself.</li>
+                            <li>On your old phone: at the very bottom under “Back up your data”, tap “Back up by email” and send the email to yourself. If your old phone is gone, see “My data is gone. What now?”.</li>
                             <li>On your new phone: install Abo-Warner Pro, open the email and save the attached file.</li>
                             <li>In the app, tap “Restore backup” and choose the file.</li>
-                            <li>Have Pro? Tap “Restore purchases”. More under “Free or Pro?”.</li>
+                            <li>If you have Pro, tap “Restore purchases”. More under “Free or Pro?”.</li>
                         </ol>
-                        <p>Your old phone is gone? Then see “My data is gone. What now?”.</p>
                     </div>
                 </details>
 
@@ -480,22 +479,21 @@ export default {
                     <summary>My data is gone. What now?</summary>
                     <div class="hilfe-antwort">
                         <ol>
-                            <li>Search your mailbox for an email with “Abo-Warner Pro: Backup” in the subject, or your files for a file starting with “abo-warner-export”.</li>
-                            <li>Save the file on your phone.</li>
-                            <li>In the app, tap “Restore backup” at the very bottom and choose the file.</li>
+                            <li>Search your mailbox for an email with “Abo-Warner Pro: Backup” in the subject. Or search your files for a file starting with “abo-warner-export”.</li>
+                            <li>Save the file on your phone. Then tap “Restore backup” at the very bottom of the app and choose the file.</li>
                         </ol>
-                        <p>No backup found? Then unfortunately no one can bring your subscriptions back, not even us: they were stored only on your phone. If you set up your phone from a device backup (iCloud or Google), they may already be back.</p>
+                        <p>No backup found? Then unfortunately no one can bring your subscriptions back, not even us: they were stored only on your phone.</p>
+                        <p>If you set up your phone from a device backup (iCloud or Google), they may already be back.</p>
                     </div>
                 </details>
 
                 <details class="hilfe-frage">
                     <summary>How do I back up my data?</summary>
                     <div class="hilfe-antwort">
-                        <p>Your subscriptions are stored only on this phone. If you delete the app or lose your phone, they are gone. At the very bottom under “Back up your data”, you’ll find:</p>
+                        <p>Your subscriptions are stored only on this phone: if you delete the app or lose your phone, they are gone. At the very bottom under “Back up your data”, you’ll find:</p>
                         <ul>
-                            <li><strong>Back up by email:</strong> hands the backup to your email app as an attachment. Send it to yourself. The file contains your contract details and will then be in your mailbox.</li>
-                            <li><strong>Create backup:</strong> saves all subscriptions in a file (ending in .json), e.g., in your cloud.</li>
-                            <li><strong>Restore backup:</strong> reads this file back in, e.g., on a new phone. Please note: the subscriptions on the phone will be replaced.</li>
+                            <li><strong>Back up by email:</strong> hands the backup to your email app as an attachment; send it to yourself. The file contains your contract details and will then be in your mailbox.</li>
+                            <li><strong>Create backup:</strong> saves all subscriptions in a file (ending in .json), e.g., in your cloud. <strong>Restore backup</strong> reads it back in, e.g., on a new phone, and replaces the subscriptions on the phone.</li>
                             <li><strong>Overview as PDF:</strong> only for reading, printing or sharing. This is not a backup: nothing can be restored from the PDF.</li>
                         </ul>
                     </div>
@@ -514,12 +512,11 @@ export default {
                     <summary>How do I add something?</summary>
                     <div class="hilfe-antwort">
                         <ol>
-                            <li>Tap “New subscription”.</li>
-                            <li>Enter the name, the cost and the billing cycle (how often you pay), and choose the date of the next payment.</li>
+                            <li>Tap “New subscription” and enter the name, the cost and the billing cycle (how often you pay). Then choose the date of the next payment.</li>
                             <li>Enter the notice period from your contract: a number and days, weeks or months. Or choose “Cancel anytime”.</li>
                             <li>Tap “Save subscription”. You can change everything later with “Edit” on the card.</li>
                         </ol>
-                        <p>It’s quicker with “Scan from photo”: take a photo of an invoice or contract confirmation (or choose a screenshot). The app suggests the details it recognizes, and you check them. The image is read only on your phone and is not saved.</p>
+                        <p>It’s quicker with “Scan from photo”: take a photo of an invoice or contract confirmation, or choose a screenshot. The app suggests what it recognizes and you check it; the image is read only on your phone and not saved.</p>
                     </div>
                 </details>
 
@@ -529,7 +526,7 @@ export default {
                         <ol>
                             <li>Tap “Cancel contract” on the card.</li>
                             <li>The app writes a ready-made cancellation letter for you. You only need to enter your name and address once.</li>
-                            <li>Copy the letter or share it as a PDF and send it to the provider. The app does not send anything itself. Ideally, send it in a way that gives you proof (e.g., an email with a confirmation of receipt, or certified mail).</li>
+                            <li>Copy the letter or share it as a PDF and send it to the provider. Ideally with proof, e.g., an email with a confirmation of receipt or certified mail; the app does not send anything itself.</li>
                             <li>Tap “Mark subscription as canceled” and choose the end of the contract. Until then, the subscription stays in your list, because you are still paying.</li>
                         </ol>
                     </div>
@@ -539,25 +536,22 @@ export default {
                     <summary>When does the app remind me?</summary>
                     <div class="hilfe-antwort">
                         <ul>
-                            <li><strong>Cancellation deadline:</strong> 7 days before it ends, with a notification and when you open the app. The card then turns red.</li>
-                            <li><strong>Free trial:</strong> 3 days before the trial ends.</li>
-                            <li><strong>Canceled subscription:</strong> on the last day: “… ends today.”</li>
+                            <li><strong>Cancellation deadline:</strong> 7 days before it ends, with a notification and when you open the app; the card then turns red. With “Cancel anytime”, the app does not remind you of a deadline.</li>
+                            <li><strong>Free trial:</strong> 3 days before the trial ends, also with “Cancel anytime”. <strong>Canceled subscription:</strong> on the last day: “… ends today.”</li>
                             <li><strong>Backup:</strong> when you open the app, if your last backup is 60 days old and you have changed something since. If you have never backed up, 60 days after your first entry.</li>
                         </ul>
-                        <p>Notifications only appear if you allow them. With “Cancel anytime”, the app does not remind you of a deadline, only of the end of a free trial.</p>
-                        <p>After a cancellation, the app asks after 14 days whether the cancellation confirmation has arrived. See “What happens after I cancel?”.</p>
+                        <p>Notifications only appear if you allow them. After a cancellation, the app asks after 14 days whether the confirmation has arrived; see “What happens after I cancel?”.</p>
                     </div>
                 </details>
 
                 <details class="hilfe-frage">
                     <summary>Free or Pro?</summary>
                     <div class="hilfe-antwort">
-                        <p>Up to {grenze} subscriptions or contracts are free, with all features. For more, there’s Pro: a one-time purchase, not a subscription. You’ll find “Unlock unlimited” and “Restore purchases” at the very bottom under “Back up your data”.</p>
+                        <p>Up to {grenze} subscriptions or contracts are free, with all features; for more, there’s Pro, a one-time purchase, not a subscription. You’ll find “Unlock unlimited” and “Restore purchases” at the very bottom under “Back up your data”.</p>
                         <ul>
                             <li><strong>Bought Pro in the app:</strong> tap “Restore purchases” on any device. Sign in with the same Apple Account or Google Account you used for the purchase.</li>
-                            <li><strong>Had the app before the switch:</strong> you have Pro automatically. On a new iPhone or after reinstalling, tap “Restore purchases”.</li>
-                            <li><strong>Android:</strong> If you move to a new phone using Google backup, Pro is usually back automatically. Without Google backup, the app can’t tell that you had it before the switch. In that case, please write to kontakt@appvektor.com and include the order number from your Google Play purchase confirmation (it starts with “GPA.”).</li>
-                            <li>Bought the app before the switch and Pro is missing after reinstalling? Email us at kontakt@appvektor.com and we’ll help you.</li>
+                            <li><strong>Had the app before the switch:</strong> you have Pro automatically, on a new iPhone or after reinstalling via “Restore purchases”. If Pro is still missing, email us at kontakt@appvektor.com and we’ll help you.</li>
+                            <li><strong>Android:</strong> With Google backup, Pro is usually back on a new phone; otherwise the app can’t tell you had it before the switch. In that case, please write to kontakt@appvektor.com with the order number from your Google Play purchase confirmation (it starts with “GPA.”).</li>
                         </ul>
                     </div>
                 </details>
@@ -566,21 +560,21 @@ export default {
                     <summary>What happens after I cancel?</summary>
                     <div class="hilfe-antwort">
                         <ul>
-                            <li><strong>Confirmation:</strong> 14 days after “Mark subscription as canceled”, the app asks when you open it whether the cancellation confirmation has arrived. If you allow notifications, you also get a notification. “Yes” adds the “Confirmation received” check mark to the card; “Later” asks again in 7 days.</li>
-                            <li><strong>No confirmation yet:</strong> Tap “No”. The app writes a ready-made letter asking for the confirmation and the end date of the contract. It asks again in 14 days.</li>
+                            <li><strong>Confirmation:</strong> 14 days after “Mark subscription as canceled”, the app asks whether the confirmation has arrived, on opening and by notification if allowed. “Yes” adds the “Confirmation received” check mark to the card; “Later” asks again in 7 days.</li>
+                            <li><strong>No confirmation yet:</strong> Tap “No” and the app writes a ready-made letter asking for the confirmation and the end date of the contract. It asks again in 14 days.</li>
                             <li><strong>Savings:</strong> Below the totals, you see how much your cancellations save you each year (the yearly cost of the canceled subscriptions). If a contract is still running, the savings only count from its end date.</li>
-                            <li><strong>Changed your mind?</strong> Tap “Edit” and then “Undo cancellation”.</li>
+                            <li><strong>Not canceling after all:</strong> Tap “Edit” and then “Undo cancellation”. You can set or remove the “Confirmation received” check mark on the card at any time.</li>
                         </ul>
-                        <p>You can set or remove the “Confirmation received” check mark on the card at any time.</p>
                     </div>
                 </details>
 
                 <details class="hilfe-frage">
                     <summary>What does the notice period mean?</summary>
                     <div class="hilfe-antwort">
-                        <p>The notice period tells you how long before the next payment your cancellation must reach the provider. You will find it in your contract. Enter it exactly as it is written there: type the number and choose days, weeks or months next to it. If it says “3 months,” for example, choose 3 and “Months”. The app then calculates with real calendar months.</p>
-                        <p>The app works out the date and shows it on every card: “Cancel by …”. Once that date has passed, it shows you the next possible date.</p>
-                        <p>If you can cancel at any time (e.g., many streaming services), choose “Cancel anytime” instead of a number. The card then stays green and the app does not remind you of a deadline. It still reminds you during a trial. If you do not know the notice period, please check your contract instead of choosing “Cancel anytime”.</p>
+                        <p>The notice period tells you how long before the next payment your cancellation must reach the provider. You will find it in your contract.</p>
+                        <p>Enter it as written there: type the number and choose days, weeks or months next to it (for “3 months”, 3 and “Months”). The app calculates with real calendar months and shows “Cancel by …” on every card, after that the next possible date.</p>
+                        <p>If you can cancel at any time (e.g., many streaming services), choose “Cancel anytime” instead of a number. The card then stays green and the app only reminds you of the end of a trial.</p>
+                        <p>If you do not know the notice period, please check your contract instead of choosing “Cancel anytime”.</p>
                     </div>
                 </details>
 
@@ -588,10 +582,10 @@ export default {
                     <summary>What do red, yellow and green mean?</summary>
                     <div class="hilfe-antwort">
                         <ul class="hilfe-farben">
-                            <li><span class="hilfe-punkt rot" aria-hidden="true"></span><strong>Red:</strong> 7 days or less until the cancellation deadline. Act now if you no longer want the subscription. At the start of these 7 days you will get a notification.</li>
+                            <li><span class="hilfe-punkt rot" aria-hidden="true"></span><strong>Red:</strong> 7 days or less until the cancellation deadline; at the start of these 7 days you get a notification. Act now if you no longer want the subscription.</li>
                             <li><span class="hilfe-punkt gelb" aria-hidden="true"></span><strong>Yellow:</strong> 30 days or less left.</li>
                             <li><span class="hilfe-punkt gruen" aria-hidden="true"></span><strong>Green:</strong> More than 30 days left, or you can cancel anytime.</li>
-                            <li><span class="hilfe-punkt grau" aria-hidden="true"></span><strong>Gray label “Canceled, ends …”:</strong> The subscription has been canceled. Until that date, the card stays in its usual place, because you are still paying until then. After that, it fades and moves to the end of the list.</li>
+                            <li><span class="hilfe-punkt grau" aria-hidden="true"></span><strong>Gray label “Canceled, ends …”:</strong> Until that date, the card stays in its usual place, because you are still paying. After that, it fades and moves to the end of the list.</li>
                         </ul>
                     </div>
                 </details>
@@ -599,7 +593,8 @@ export default {
                 <details class="hilfe-frage">
                     <summary>Which currency are the totals in?</summary>
                     <div class="hilfe-antwort">
-                        <p>In your main currency. The app suggests it based on your subscriptions and your country. You can change it via the globe at the top right. If you have subscriptions in other currencies, the app converts them at a fixed reference rate and adds “approx.”, because it does not fetch rates from the internet.</p>
+                        <p>In your main currency, which the app suggests based on your subscriptions and your country. You can change it via the globe at the top right.</p>
+                        <p>The app converts subscriptions in other currencies at a fixed reference rate and adds “approx.”. It does not fetch rates from the internet.</p>
                     </div>
                 </details>
 
