@@ -139,3 +139,9 @@ test('Fund 7: Datenschutz FR „stockage local“, ES/FR/PT „frecuencia/fréqu
     assert.match(ds('pt'), /a moeda, a frequência/);
     assert.doesNotMatch(ds('pt'), /o app guarda no armazenamento local do app/);
 });
+
+// ---------- Fund 8: PT „nada para fazer backup“ ----------
+
+test('Fund 8: PT „Ainda não há nada para fazer backup.“', () => {
+    assert.equal(SPRACHEN.pt['daten.nichtsZuSichern'], 'Ainda não há nada para fazer backup. Adicione primeiro uma entrada.');
+});
