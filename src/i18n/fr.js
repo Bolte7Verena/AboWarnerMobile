@@ -202,7 +202,7 @@ export default {
     'daten.keinMailTitel': 'Aucune messagerie trouvée',
     'daten.keinMailText': 'Aucune application de messagerie capable de recevoir la sauvegarde en pièce jointe n’est configurée sur ce téléphone. Vous pouvez transmettre le fichier via le menu de partage, p. ex. à une autre messagerie ou à votre cloud.',
     'daten.teilenMenue': 'Ouvrir le menu de partage',
-    'mail.betreff': 'Abo-Warner Pro : Sauvegarde du {datum}',
+    'mail.betreff': 'Abo-Warner Pro : sauvegarde du {datum}',
     'mail.auswahl': 'Choisir une messagerie',
     'mail.text': 'Vous trouverez en pièce jointe votre sauvegarde d’Abo-Warner Pro ({anzahl}, état au {datum}).\n\nPour la restaurer, p. ex. sur un nouveau téléphone :\n1. Téléchargez le fichier joint à cet e-mail et enregistrez-le sur le téléphone (p. ex. dans « Fichiers » ou « Téléchargements »).\n2. Ouvrez Abo-Warner Pro et, tout en bas, sous « Sauvegarder vos données », touchez « Restaurer une sauvegarde ».\n3. Choisissez le fichier enregistré.\n\nAttention : la restauration remplace les abonnements du téléphone par ceux de la sauvegarde.\n\nLe fichier contient les données de vos contrats. Conservez bien cet e-mail et ne le transférez pas.',
     'erinnerung.altTitel': 'Votre dernière sauvegarde remonte à {anzahl} jours',
@@ -477,7 +477,7 @@ export default {
                     <summary>Mes données ont disparu. Que faire ?</summary>
                     <div class="hilfe-antwort">
                         <ol>
-                            <li>Cherchez dans votre messagerie un e-mail avec « Abo-Warner Pro : Sauvegarde » dans l’objet, ou dans vos fichiers un fichier qui commence par « abo-warner-export ».</li>
+                            <li>Cherchez dans votre messagerie un e-mail avec « Abo-Warner Pro : sauvegarde » dans l’objet, ou dans vos fichiers un fichier qui commence par « abo-warner-export ».</li>
                             <li>Enregistrez le fichier sur le téléphone.</li>
                             <li>Dans l’application, touchez tout en bas « Restaurer une sauvegarde » et choisissez le fichier.</li>
                         </ol>

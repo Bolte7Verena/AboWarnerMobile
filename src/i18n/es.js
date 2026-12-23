@@ -201,7 +201,7 @@ export default {
     'daten.keinMailTitel': 'No hay ninguna app de correo',
     'daten.keinMailText': 'En este móvil no hay ninguna app de correo configurada que pueda recibir la copia como adjunto. Puedes pasar el archivo con el menú de compartir, p. ej. a otra app de correo o a tu nube.',
     'daten.teilenMenue': 'Abrir menú de compartir',
-    'mail.betreff': 'Abo-Warner Pro: Copia de seguridad del {datum}',
+    'mail.betreff': 'Abo-Warner Pro: copia de seguridad del {datum}',
     'mail.auswahl': 'Elegir app de correo',
     'mail.text': 'Adjunta va tu copia de seguridad de Abo-Warner Pro ({anzahl}, a fecha de {datum}).\n\nAsí la restauras, p. ej. en un móvil nuevo:\n1. Descarga el archivo adjunto de este correo y guárdalo en el móvil (p. ej. en «Archivos» o «Descargas»).\n2. Abre Abo-Warner Pro y, abajo del todo, en «Proteger tus datos», toca «Restaurar copia de seguridad».\n3. Elige el archivo guardado.\n\nAtención: al restaurar, las suscripciones del móvil se sustituyen por las de la copia.\n\nEl archivo contiene los datos de tus contratos. Guarda bien este correo y no lo reenvíes.',
     'erinnerung.altTitel': 'Tu última copia tiene {anzahl} días',
@@ -476,7 +476,7 @@ export default {
                     <summary>Mis datos han desaparecido. ¿Y ahora qué?</summary>
                     <div class="hilfe-antwort">
                         <ol>
-                            <li>Busca en tu correo un mensaje con «Abo-Warner Pro: Copia de seguridad» en el asunto, o en tus archivos uno que empiece por «abo-warner-export».</li>
+                            <li>Busca en tu correo un mensaje con «Abo-Warner Pro: copia de seguridad» en el asunto, o en tus archivos uno que empiece por «abo-warner-export».</li>
                             <li>Guarda el archivo en el móvil.</li>
                             <li>En la app, toca abajo del todo «Restaurar copia de seguridad» y elige el archivo.</li>
                         </ol>

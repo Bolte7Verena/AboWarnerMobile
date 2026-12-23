@@ -201,7 +201,7 @@ export default {
     'daten.keinMailTitel': 'Nenhum app de e-mail encontrado',
     'daten.keinMailText': 'Neste celular não há nenhum app de e-mail configurado que possa receber o backup como anexo. Você pode passar o arquivo pelo menu de compartilhamento, por exemplo, para outro app de e-mail ou para a sua nuvem.',
     'daten.teilenMenue': 'Abrir menu de compartilhamento',
-    'mail.betreff': 'Abo-Warner Pro: Backup de {datum}',
+    'mail.betreff': 'Abo-Warner Pro: backup de {datum}',
     'mail.auswahl': 'Escolher app de e-mail',
     'mail.text': 'Em anexo está o seu backup do Abo-Warner Pro ({anzahl}, de {datum}).\n\nComo restaurar, por exemplo, em um celular novo:\n1. Baixe o arquivo anexado a este e-mail e salve-o no celular (por exemplo, em “Arquivos” ou “Downloads”).\n2. Abra o Abo-Warner Pro e, bem no final, em “Proteger seus dados”, toque em “Restaurar backup”.\n3. Escolha o arquivo salvo.\n\nAtenção: ao restaurar, as assinaturas do celular são substituídas pelas do backup.\n\nO arquivo contém os dados dos seus contratos. Guarde bem este e-mail e não o encaminhe.',
     'erinnerung.altTitel': 'Seu último backup tem {anzahl} dias',
@@ -476,7 +476,7 @@ export default {
                     <summary>Meus dados sumiram. E agora?</summary>
                     <div class="hilfe-antwort">
                         <ol>
-                            <li>Procure no seu e-mail uma mensagem com “Abo-Warner Pro: Backup” no assunto, ou nos seus arquivos um arquivo que comece com “abo-warner-export”.</li>
+                            <li>Procure no seu e-mail uma mensagem com “Abo-Warner Pro: backup” no assunto, ou nos seus arquivos um arquivo que comece com “abo-warner-export”.</li>
                             <li>Salve o arquivo no celular.</li>
                             <li>No app, toque bem no final em “Restaurar backup” e escolha o arquivo.</li>
                         </ol>
