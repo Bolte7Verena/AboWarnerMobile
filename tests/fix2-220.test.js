@@ -125,3 +125,17 @@ test('Fund 6: Deutsch Auslassungspunkte mit Leerzeichen („Abos suchen …“)'
     assert.equal(SPRACHEN.de['suche.platzhalter'], 'Abos suchen …');
     for (const [k, v] of Object.entries(SPRACHEN.de)) assert.doesNotMatch(String(v), /[A-Za-zäöüßÄÖÜ]…/, k);
 });
+
+// ---------- Fund 7: Datenschutz mit den Begriffen der App ----------
+
+test('Fund 7: Datenschutz FR „stockage local“, ES/FR/PT „frecuencia/fréquence/frequência“, PT ohne Doppelung', () => {
+    const ds = (lang) => inSprache(lang, () => t('datenschutz.inhalt'));
+    assert.doesNotMatch(ds('fr'), /mémoire locale/);
+    assert.doesNotMatch(ds('es'), /periodicidad/);
+    assert.doesNotMatch(ds('fr'), /périodicité/);
+    assert.doesNotMatch(ds('pt'), /periodicidade/);
+    assert.match(ds('es'), /la moneda, la frecuencia/);
+    assert.match(ds('fr'), /la devise, la fréquence/);
+    assert.match(ds('pt'), /a moeda, a frequência/);
+    assert.doesNotMatch(ds('pt'), /o app guarda no armazenamento local do app/);
+});
