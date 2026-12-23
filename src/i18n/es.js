@@ -10,7 +10,7 @@ export default {
     'start.titel': 'Resumen de suscripciones',
     'start.subline': 'Todo bajo control',
     'start.untertitel': 'Ten todos tus contratos, costes y plazos de cancelación en un solo lugar.',
-    'suche.platzhalter': 'Buscar o filtrar suscripciones…',
+    'suche.platzhalter': 'Buscar…',
     'knopf.neuesAbo': 'Nueva suscripción',
 
     // --- Casillas de resumen ---
@@ -77,7 +77,7 @@ export default {
     'feld.name': 'Nombre de la suscripción',
     'feld.namePlatzhalter': 'p. ej. Plan de streaming',
     'feld.kosten': 'Coste',
-    'feld.kostenPlatzhalter': 'p. ej. {betrag}',
+    'feld.kostenPlatzhalter': '{betrag}',
     'feld.waehrung': 'Moneda',
     'feld.turnus': 'Frecuencia de pago',
     'feld.kategorie': 'Categoría',
@@ -273,7 +273,7 @@ export default {
     'brief.feldStrasse': 'Calle y número',
     'brief.feldStrassePlatzhalter': 'Calle Ejemplo 1',
     'brief.feldPlzOrt': 'Código postal y ciudad',
-    'brief.feldPlzOrtPlatzhalter': '12345 Ciudad Ejemplo',
+    'brief.feldPlzOrtPlatzhalter': '12345 Ciudad',
     'brief.feldEmail': 'Correo electrónico',
     'brief.feldEmailHinweis': '(opcional, para la confirmación)',
     'brief.optional': 'opcional',

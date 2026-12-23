@@ -97,7 +97,8 @@ export function zeigeProDialog() {
         let beendet = false;
 
         function setzeKaufenKnopf() {
-            kaufenBtn.textContent = preis ? t('pro.kaufen', { preis }) : t('pro.kaufenOhnePreis');
+            // Preis nie in sich umbrechen (Betrag / Währungszeichen): Leerzeichen darin werden geschützt.
+            kaufenBtn.textContent = preis ? t('pro.kaufen', { preis: String(preis).replace(/\s/g, '\u00A0') }) : t('pro.kaufenOhnePreis');
             kaufenBtn.disabled = beschaeftigt || !preis;
         }
 

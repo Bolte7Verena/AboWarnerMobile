@@ -10,7 +10,7 @@ export default {
     'start.titel': 'Visão geral das assinaturas',
     'start.subline': 'Tudo sob controle',
     'start.untertitel': 'Mantenha todos os seus contratos, custos e prazos de cancelamento em um só lugar.',
-    'suche.platzhalter': 'Pesquisar ou filtrar assinaturas…',
+    'suche.platzhalter': 'Pesquisar…',
     'knopf.neuesAbo': 'Nova assinatura',
 
     // --- Blocos de resumo ---
@@ -77,7 +77,7 @@ export default {
     'feld.name': 'Nome da assinatura',
     'feld.namePlatzhalter': 'ex.: Plano de streaming',
     'feld.kosten': 'Custo',
-    'feld.kostenPlatzhalter': 'ex.: {betrag}',
+    'feld.kostenPlatzhalter': '{betrag}',
     'feld.waehrung': 'Moeda',
     'feld.turnus': 'Frequência',
     'feld.kategorie': 'Categoria',
@@ -273,7 +273,7 @@ export default {
     'brief.feldStrasse': 'Rua e número',
     'brief.feldStrassePlatzhalter': 'Rua Exemplo, 1',
     'brief.feldPlzOrt': 'CEP e cidade',
-    'brief.feldPlzOrtPlatzhalter': '12345-000 Cidade Exemplo',
+    'brief.feldPlzOrtPlatzhalter': '12345-000 Cidade',
     'brief.feldEmail': 'E-mail',
     'brief.feldEmailHinweis': '(opcional, para a confirmação)',
     'brief.optional': 'opcional',

@@ -11,7 +11,7 @@ export default {
     'start.titel': 'Vue d’ensemble des abonnements',
     'start.subline': 'Tout sous contrôle',
     'start.untertitel': 'Gardez tous vos contrats, coûts et délais de résiliation au même endroit.',
-    'suche.platzhalter': 'Rechercher un abonnement…',
+    'suche.platzhalter': 'Rechercher…',
     'knopf.neuesAbo': 'Nouvel abonnement',
 
     // --- Tuiles de synthèse ---
@@ -76,9 +76,9 @@ export default {
 
     // --- Champs du formulaire (nouvel abonnement + modifier) ---
     'feld.name': 'Nom de l’abonnement',
-    'feld.namePlatzhalter': 'p. ex. Abonnement streaming',
+    'feld.namePlatzhalter': 'p. ex. Streaming',
     'feld.kosten': 'Coût',
-    'feld.kostenPlatzhalter': 'p. ex. {betrag}',
+    'feld.kostenPlatzhalter': '{betrag}',
     'feld.waehrung': 'Devise',
     'feld.turnus': 'Fréquence',
     'feld.kategorie': 'Catégorie',

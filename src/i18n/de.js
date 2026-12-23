@@ -12,7 +12,7 @@ export default {
     'start.titel': 'Abo-Übersicht',
     'start.subline': 'Alles im Blick',
     'start.untertitel': 'Behalte alle Verträge, Kosten und Kündigungsfristen an einem Ort.',
-    'suche.platzhalter': 'Abos durchsuchen oder filtern…',
+    'suche.platzhalter': 'Abos suchen…',
     'knopf.neuesAbo': 'Neues Abo',
 
     // --- Übersichtskacheln ---
@@ -79,7 +79,7 @@ export default {
     'feld.name': 'Abo-Name',
     'feld.namePlatzhalter': 'z.B. Streaming-Abo',
     'feld.kosten': 'Kosten',
-    'feld.kostenPlatzhalter': 'z.B. {betrag}',
+    'feld.kostenPlatzhalter': '{betrag}',
     'feld.waehrung': 'Währung',
     'feld.turnus': 'Turnus',
     'feld.kategorie': 'Kategorie',

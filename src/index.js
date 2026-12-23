@@ -22,6 +22,7 @@ import { initSprachwahl } from './sprachwahl.js';
 import { initFotoEinlesen } from './texterkennung.js';
 import { seedDemoDatenFallsNoetig } from './demo-seed.js';
 import { initPro, pruefeNeuenEintrag, zeigeDankFallsFaellig, dankAktiv } from './pro-dialog.js';
+import { initSilbentrennung } from './silbentrennung.js';
 
 // Globales Binding für UI-Elemente
 window.zeigeAbos = zeigeAbos;
@@ -57,6 +58,8 @@ document.addEventListener('DOMContentLoaded', async () => {
         // damit nie eine leere Oberfläche zu sehen ist.
         initSprache();
         wendeAufDokumentAn();
+        // Große Systemschrift: lange Wörter mit Trennstrich (nur dann, siehe silbentrennung.js).
+        initSilbentrennung();
 
         // Kostenlos / Pro (pro.js): zuerst, bevor irgendetwas Neues gespeichert wird –
         // beim ersten Start von 2.1.0 erkennt die App daran Daten einer älteren Version.

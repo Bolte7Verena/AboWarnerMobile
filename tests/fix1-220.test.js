@@ -170,3 +170,29 @@ test('Fund 9: Android „Per E-Mail sichern“ zählt nur eine gewählte Mail-Ap
     const manifest = lies('android/app/src/main/AndroidManifest.xml');
     assert.deepEqual([...manifest.matchAll(/<uses-permission[^>]*android:name="([^"]+)"/g)].map((m) => m[1]).sort(), ['android.permission.INTERNET']);
 });
+
+test('Funde 3/5/6: weiche Trennstellen nur auf der Seite, nie in Sprachdateien oder Ausgabetexten', async () => {
+    const { trenne, entferne, WOERTER } = await import('../src/silbentrennung.js');
+    // Trennen und Entfernen ergeben wieder genau den Text; doppeltes Trennen ändert nichts.
+    for (const w of WOERTER) {
+        const wort = w.replace(/\|/g, '');
+        const getrennt = trenne(`Die ${wort}.`);
+        assert.equal(getrennt, `Die ${w.replace(/\|/g, '\u00AD')}.`);
+        assert.equal(trenne(getrennt), getrennt);
+        assert.equal(entferne(getrennt), `Die ${wort}.`);
+    }
+    // Keine Trennstelle in den Quellen von PDF, Schreiben, Mail, Teilen und Sicherung.
+    for (const lang of LANG) assert.ok(!lies(`src/i18n/${lang}.js`).includes('\u00AD'), `${lang}: Sprachdatei ohne U+00AD`);
+    // Diese Texte entstehen aus Daten und Sprachdateien; kein Programmteil liest Text aus der Seite.
+    for (const datei of fs.readdirSync(new URL('../src', import.meta.url)).filter((n) => n.endsWith('.js'))) {
+        const code = lies(`src/${datei}`).replace(/\/\/.*$/gm, '');
+        assert.ok(!/=\s*[\w.$()[\]'"#-]*\.(textContent|innerText)\b(?!\s*=)/.test(code), `${datei}: liest keinen Seitentext`);
+    }
+});
+
+test('Funde 3/5: Platzhalter kurz genug für 320 px bei großer Schrift (5 Sprachen)', () => {
+    for (const lang of LANG) {
+        assert.equal(SPRACHEN[lang]['feld.kostenPlatzhalter'], '{betrag}', `${lang}: Kosten-Platzhalter nur der Betrag`);
+        assert.ok(SPRACHEN[lang]['suche.platzhalter'].length <= 14, `${lang}: Such-Platzhalter höchstens 14 Zeichen`);
+    }
+});

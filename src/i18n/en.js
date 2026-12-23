@@ -14,7 +14,7 @@ export default {
     'start.titel': 'Subscription overview',
     'start.subline': 'Everything at a glance',
     'start.untertitel': 'Keep all your contracts, costs and cancellation deadlines in one place.',
-    'suche.platzhalter': 'Search or filter subscriptions…',
+    'suche.platzhalter': 'Search…',
     'knopf.neuesAbo': 'New subscription',
 
     // --- Overview tiles ---
@@ -81,7 +81,7 @@ export default {
     'feld.name': 'Subscription name',
     'feld.namePlatzhalter': 'e.g., Streaming plan',
     'feld.kosten': 'Cost',
-    'feld.kostenPlatzhalter': 'e.g., {betrag}',
+    'feld.kostenPlatzhalter': '{betrag}',
     'feld.waehrung': 'Currency',
     'feld.turnus': 'Billing cycle',
     'feld.kategorie': 'Category',
