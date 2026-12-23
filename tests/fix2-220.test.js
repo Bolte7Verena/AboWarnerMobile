@@ -236,3 +236,51 @@ test('Fund 17: UTF-16 ohne BOM wird auch nach Leerzeichen, Tab oder Zeilenumbruc
     // UTF-16, aber kein JSON: abgelehnt
     assert.equal(pruefeSicherung(dekodiereDatei(alsUtf16('  Hallo', false))).ok, false);
 });
+
+// ---------- Fund 18: Uhr war vorgestellt ----------
+
+import { begrenzeAufJetzt, merkeSicherung, merkeSpaeter } from '../src/sicherungsstand.js';
+
+test('Fund 18: Zeiten in der Zukunft gelten als jetzt, „Später“ höchstens 14 Tage', () => {
+    const zukunft = tag(2027, 6, 1);
+    const jetzt = tag(2026, 12, 25, 10);
+    // Sicherung und Änderung mit vorgestellter Uhr, dann Uhr richtig gestellt
+    const roh = schreibeStand({ letzteSicherung: zukunft, weg: 'mail', letzteAenderung: zukunft, ersterEintrag: zukunft, spaeterBis: tag(2030, 1, 1) });
+    const s1 = leseStand(roh, jetzt);
+    assert.equal(s1.letzteSicherung, jetzt);
+    assert.equal(s1.letzteAenderung, jetzt);
+    assert.equal(s1.ersterEintrag, jetzt);
+    assert.equal(s1.spaeterBis, merkeSpaeter(leererStand(), jetzt).spaeterBis);
+    assert.equal(s1.weg, 'mail');
+    assert.deepEqual(letzteSicherungInfo(s1, jetzt), { tage: 0, weg: 'mail' });
+    // gespeichert (api.js schreibt den begrenzten Stand zurück), über den Jahreswechsel weiter
+    const s2 = leseStand(schreibeStand(s1), tag(2027, 1, 4, 10));
+    assert.deepEqual(letzteSicherungInfo(s2, tag(2027, 1, 4, 10)), { tage: 10, weg: 'mail' });
+    // „Später“ endet nach 14 Tagen, nicht erst 2030
+    const ohneSicherung = leseStand(schreibeStand({ ersterEintrag: tag(2026, 9, 1), spaeterBis: tag(2030, 1, 1) }), jetzt);
+    assert.equal(ermittleErinnerung(ohneSicherung, 3, tag(2027, 1, 7, 10)), null, 'noch in den 14 Tagen');
+    assert.equal(ermittleErinnerung(ohneSicherung, 3, tag(2027, 1, 8, 11))?.art, 'nie', 'nach 14 Tagen');
+    // Zeitumstellung (28.03.2027): 14 Kalendertage
+    const fr = tag(2027, 3, 20, 10);
+    const s3 = leseStand(schreibeStand({ spaeterBis: tag(2029, 1, 1) }), fr);
+    assert.equal(new Date(s3.spaeterBis).getDate(), 3);
+    assert.equal(new Date(s3.spaeterBis).getHours(), 10);
+});
+
+test('Fund 18: richtige Zeiten bleiben unverändert, ohne jetzt wird nichts begrenzt', () => {
+    const jetzt = tag(2028, 2, 29, 12);
+    let s = merkeSicherung(leererStand(), tag(2028, 1, 31), 'datei');
+    s = merkeAenderung(s, tag(2028, 2, 1));
+    s = merkeSpaeter(s, tag(2028, 2, 20));
+    const text = schreibeStand(s);
+    assert.deepEqual(leseStand(text, jetzt), leseStand(text));
+    assert.deepEqual(begrenzeAufJetzt(s, jetzt), s);
+    assert.deepEqual(begrenzeAufJetzt(leererStand(), jetzt), leererStand());
+    // ohne jetzt: alter Aufruf bleibt wie bisher
+    const zukunft = schreibeStand({ letzteSicherung: tag(2030, 1, 1) });
+    assert.equal(leseStand(zukunft).letzteSicherung, tag(2030, 1, 1));
+    // api.js liest mit jetzt und schreibt den begrenzten Stand zurück
+    const api = lies('src/api.js');
+    assert.match(api, /leseStand\(text, Date\.now\(\)\)/);
+    assert.match(api, /lokal\.schreibe\(SICHERUNGSSTAND_KEY, schreibeStand\(stand\)\)/);
+});

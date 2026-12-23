@@ -38,7 +38,8 @@ export function leererStand() {
 }
 
 // Text aus dem Speicher -> sauberer Stand. Kaputtes wird verworfen (dann gilt "keine Sicherung vermerkt").
-export function leseStand(text) {
+// Mit jetzt (ms) werden Zeiten in der Zukunft begrenzt, siehe begrenzeAufJetzt.
+export function leseStand(text, jetzt) {
     const stand = leererStand();
     if (typeof text !== 'string' || text === '') return stand;
     let roh;
@@ -53,7 +54,23 @@ export function leseStand(text) {
     stand.letzteAenderung = zahlOderNull(roh.letzteAenderung);
     stand.ersterEintrag = zahlOderNull(roh.ersterEintrag);
     stand.spaeterBis = zahlOderNull(roh.spaeterBis);
-    return stand;
+    return zahlOderNull(jetzt) ? begrenzeAufJetzt(stand, jetzt) : stand;
+}
+
+// War die Uhr des Geräts vorgestellt, liegen gemerkte Zeiten in der Zukunft. Sie gelten
+// dann als "jetzt" ("Später" höchstens 14 Tage ab jetzt). Sonst stünde nach dem
+// Richtigstellen wochenlang "heute", und die Erinnerung bliebe stumm
+// (Prüfbericht 2.2.0 Runde 2, Fund 18).
+export function begrenzeAufJetzt(stand, jetzt) {
+    const bis = (wert, grenze) => (wert !== null && wert > grenze ? grenze : wert);
+    const spaeterGrenze = merkeSpaeter(leererStand(), jetzt).spaeterBis;
+    return {
+        ...stand,
+        letzteSicherung: bis(stand.letzteSicherung, jetzt),
+        letzteAenderung: bis(stand.letzteAenderung, jetzt),
+        ersterEintrag: bis(stand.ersterEintrag, jetzt),
+        spaeterBis: bis(stand.spaeterBis, spaeterGrenze)
+    };
 }
 
 export function schreibeStand(stand) {

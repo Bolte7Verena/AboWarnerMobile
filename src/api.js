@@ -107,7 +107,14 @@ const speicher = erzeugeSpeicher(dateien);
 // --- Sicherungsstand (ab 2.2.0, siehe sicherungsstand.js): nur im lokalen Speicher ---
 function holeStand() {
     try {
-        return leseStand(lokal.lies(SICHERUNGSSTAND_KEY));
+        const text = lokal.lies(SICHERUNGSSTAND_KEY);
+        const stand = leseStand(text, Date.now());
+        // Zeiten aus der Zukunft (Uhr war vorgestellt) gleich begrenzt zurückschreiben,
+        // sonst stünde bei jedem Lesen wieder "heute".
+        if (text && schreibeStand(stand) !== schreibeStand(leseStand(text))) {
+            try { lokal.schreibe(SICHERUNGSSTAND_KEY, schreibeStand(stand)); } catch (error) { /* Zusatzfunktion */ }
+        }
+        return stand;
     } catch (error) {
         return leseStand('');
     }
