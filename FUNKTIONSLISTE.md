@@ -402,8 +402,26 @@ Geprüft im Code von update-2.0.2. Noch nicht in den Stores.
 - [x] Geprüft: 444 von 444 Tests, Browserprüfung 389 von 389 (tools/pruefen-220.mjs; 5 Sprachen × 320/360/390 px, große Schrift 200 %), alle Bilder angesehen; dabei behoben: Kopf Spanisch 320 px, Überläufe bei großer Schrift; Android-Plugin kompiliert
 - [ ] Auf echtem Handy prüfen: echte Mail-Apps (Android, iPhone), Abbruch-Erkennung Android, iPhone ohne Mail-Konto, Wiederherstellen aus heruntergeladenem Anhang, TalkBack/VoiceOver, Systemschriftgröße (iPhone folgt ihr evtl. nicht)
 - [ ] iPhone-Plugin MailSicherungPlugin.swift noch nicht kompiliert (kein Xcode hier) – nächster Codemagic-Build
-- [ ] Webseiten (nicht verändert): abo-warner-pro.com Datenschutz (Teilen-Absatz, gespeicherte Daten, Speicherdauer) und Funktionstexte um „Per E-Mail sichern“ ergänzen, 5 Sprachen; Einzelheiten im Bericht Abschnitt 4
-- [ ] Auftrag 2 für 2.2.0 offen; danach Versionsnummer, Store-Paket, „Neu in dieser Version“
+- [x] Webseite abo-warner-pro.com, Datenschutz für 2.2.0 vorbereitet (in Auftrag 2 erledigt, siehe unten); NICHT veröffentlicht
+- [ ] Webseite abo-warner-pro.com: Funktionstexte und FAQ (src/lib/i18n/resources.ts) um „Per E-Mail sichern“, Erinnerung, Bestätigung, Ersparnis ergänzen – nicht gemacht (Auftrag nannte nur den Datenschutztext)
+
+**Update 2.2.0 – Auftrag 2 (gleicher Zweig update-2.2.0, 23.12.2026; Bericht store-assets/BERICHT-2.2.0-AUFTRAG2.md; keine Versionsnummer geändert, kein Store-Paket, nichts hochgeladen, nichts veröffentlicht)**
+- [x] „Bestätigung da?“: Datum beim Markieren als gekündigt; nach 14 Tagen Nachfrage beim Start (Ja / Nein / Später) und lokale Mitteilung um 9:00, nur wenn Mitteilungen erlaubt; Ja = Haken „Bestätigung erhalten“ auf der Karte (jederzeit setz- und entfernbar); Nein = Nachfass-Schreiben (kopieren oder PDF, alle Brieffassungen), erneut nach 14 Tagen; Später = 7 Tage Ruhe; zurückgenommen oder gelöscht = keine Nachfrage/Mitteilung; alte Kündigungen ohne Datum: keine Nachfrage, Haken geht
+- [x] Kündigung zurücknehmen (im Bearbeiten-Formular, mit Rückfrage)
+- [x] Ersparnis: nach dem Markieren „Du sparst X im Jahr“ (läuft der Vertrag noch: „ab Vertragsende“); Summe in der Übersicht in der Hauptwährung, „ca.“ bei Umrechnung; zurückgenommen = abgezogen; gelöschte Kündigung bleibt (Archiv ohne Namen); Kosten 0 = nichts; nichts doppelt, auch nach Sichern/Wiederherstellen
+- [x] Bitte um Bewertung nur iPhone (Apple-Fenster ohne eigenen Text; ≥ 3 Einträge, ≥ 21 Tage nach dem ersten, höchstens alle 120 Tage, nur nach Speichern mit geschlossenem Formular, nie mit anderem Hinweis); BewertungPlugin.swift
+- [ ] Bitte um Bewertung Android: NICHT eingebaut (Googles In-App-Review nennt erhobene Daten in der Datensicherheit; „keine Daten erhoben“ nicht belegbar); Begründung im Bericht
+- [x] „App weiterempfehlen“: dezenter Knopf beim AppVektor-Link, Teilen-Menü mit kurzem Text und https://abo-warner-pro.com; kein Preis, kein „kostenlos“, keine Berechtigung
+- [x] Stichtag Android 26.12.2026 einschließlich (Grenze 27.12.2026 12:00 UTC), iPhone bleibt 10.01.2027; gespeicherter Bestand bleibt; Tests; PLAN-KOSTENLOS nachgezogen
+- [x] Start: höchstens ein Hinweis, Reihenfolge Danke, Fristen, „Bestätigung da?“, alte Sicherung (Danke-Wettlauf mit Fristen behoben)
+- [x] Sicherung mit neuen Feldern und Ersparnis-Archiv; alte Sicherungen bleiben lesbar
+- [x] Hilfe (neue Frage „Was passiert nach dem Kündigen?“) und Datenschutz in der App, 5 Sprachen
+- [x] Große Schrift: Karten, Formular, Fenster-Knöpfe, Hinweise brechen um statt abzuschneiden (alle Ansichten)
+- [x] Store-Texte 2.2.0 in 5 Sprachen vorbereitet (store-assets/store-texte-2.2.0.md), nichts eingetragen
+- [x] abo-warner-pro.com: Datenschutz 2.2.0 in 5 Sprachen (Zweig datenschutz-2.2.0 von datenschutz-2.1.0 = live; b3fcc88, bd9d409, 340a00d; in kostenlos-pro übernommen f3d7ced), Rechtsseiten brechen bei 320 px und großer Schrift um; gepusht, NICHT veröffentlicht
+- [x] Geprüft: 479 von 479 Tests, Browserprüfung tools/pruefen-220b.mjs 446 von 446 und tools/pruefen-220.mjs 389 von 389, Webseite 144 von 144 Inhaltsprüfungen
+- [ ] Auf echtem Handy prüfen: Apple-Bewertungsfenster, Mitteilung „Bestätigung da?“, Teilen-Menü Weiterempfehlen, Systemschriftgröße; BewertungPlugin.swift noch nicht kompiliert (kein Xcode hier)
+- [ ] Danach: Versionsnummer, Store-Paket, Store-Texte eintragen, Webseite veröffentlichen (Entscheidung Jens)
 
 
 ## 4. Vor dem Start in den Stores (kein App-Code, nur zur Übersicht)
