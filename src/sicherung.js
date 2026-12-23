@@ -5,8 +5,11 @@
  *
  * Format einer Sicherung = genau das, was "Sicherung erstellen" (bzw. der
  * frühere Knopf "Exportieren") schreibt: ein JSON-Array von Abos.
- * Zusätzlich akzeptiert: ein Objekt mit Feld "abos" (Array), falls das
- * Format später einmal erweitert wird.
+ * Zusätzlich akzeptiert: ein Objekt mit Feld "abos" (Array). Ab 2.2.0 schreibt die
+ * App dieses Format, sobald es gelöschte Kündigungen für die Ersparnis gibt:
+ * { app: 'abo-warner-pro', version: 2, abos: [...], ersparnis: [...] }
+ * (ersparnis siehe ersparnis.js). Ohne solche Einträge bleibt es beim Array, damit
+ * auch ältere Versionen die Datei lesen. Ältere Sicherungen bleiben lesbar.
  *
  * Grundsatz: Eine Datei wird nur übernommen, wenn JEDER Eintrag gültig ist.
  * Sonst wird sie mit verständlicher Meldung abgelehnt und es ändert sich
@@ -15,6 +18,7 @@
 
 import { Calculator, TURNUS_MONATE, parseBetrag, parseDatumISO, formatiereDatumISO } from './calculator.js';
 import { t, tAnzahl } from './i18n.js';
+import { normalisiereArchiv } from './ersparnis.js';
 
 export const MAX_DATEIGROESSE_BYTES = 5 * 1024 * 1024;
 
@@ -81,8 +85,25 @@ export function normalisiereAbo(roh) {
         abo.gekuendigt = true;
         const ende = parseDatumISO(roh.gekuendigtZum);
         if (ende) abo.gekuendigtZum = formatiereDatumISO(ende);
+        // "Bestätigung da?" (ab 2.2.0): Tag der Kündigung, Haken, nächste Nachfrage.
+        const am = parseDatumISO(roh.gekuendigtAm);
+        if (am) abo.gekuendigtAm = formatiereDatumISO(am);
+        if (roh.bestaetigt === true) abo.bestaetigt = true;
+        const frageAb = parseDatumISO(roh.bestaetigungFrageAb);
+        if (am && frageAb && roh.bestaetigt !== true) abo.bestaetigungFrageAb = formatiereDatumISO(frageAb);
     }
     return abo;
+}
+
+// Inhalt der Sicherungsdatei ("Sicherung erstellen", "Per E-Mail sichern"): die JSON-Liste
+// der Abos (Format seit 2.0.1). Gibt es gelöschte Kündigungen für die Ersparnis (ab 2.2.0),
+// ein Objekt mit beiden Listen; das lesen auch 2.0.2 bis 2.1.0 (sie nehmen nur "abos").
+// Archiveinträge, deren Eintrag es noch gibt, kommen nicht mit (nie doppelt).
+export function sicherungsInhalt(abos, archiv) {
+    const ids = new Set(abos.map((abo) => String(abo.id)));
+    const ersparnis = normalisiereArchiv(archiv).filter((eintrag) => !ids.has(eintrag.id));
+    const daten = ersparnis.length > 0 ? { app: 'abo-warner-pro', version: 2, abos, ersparnis } : abos;
+    return JSON.stringify(daten, null, 2);
 }
 
 // Bytes einer gewählten Datei -> Text (ab 2.2.0). Die Sicherung schreibt immer UTF-8.
@@ -105,7 +126,8 @@ export function dekodiereDatei(bytes) {
 }
 
 // text: Dateiinhalt als String. Rückgabe:
-//   { ok: true, abos }            — alles gültig, bereit zum Übernehmen
+//   { ok: true, abos, ersparnis }  — alles gültig, bereit zum Übernehmen
+//                                   (ersparnis: gelöschte Kündigungen, oft [])
 //   { ok: false, meldung }        — verständliche Ablehnung, nichts geändert
 export function pruefeSicherung(text) {
     if (typeof text !== 'string' || text.trim() === '') {
@@ -145,5 +167,6 @@ export function pruefeSicherung(text) {
         return fehler(t('sicherung.doppelt'));
     }
 
-    return { ok: true, abos };
+    const ersparnis = Array.isArray(daten) ? [] : normalisiereArchiv(daten.ersparnis);
+    return { ok: true, abos, ersparnis };
 }

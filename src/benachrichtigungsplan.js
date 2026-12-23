@@ -18,6 +18,11 @@
  * - Gekündigte Abos: keine Fristerinnerungen, sondern genau eine
  *   Benachrichtigung am Vertragsende (abo.gekuendigtZum), 9:00 Uhr:
  *   "[Name] endet heute." Alte gekündigte Abos ohne Datum bekommen nichts.
+ * - "Bestätigung da?" (ab 2.2.0, siehe kuendigungsbestaetigung.js): Wartet ein gekündigter
+ *   Eintrag auf die Kündigungsbestätigung, eine Mitteilung am Tag der Nachfrage
+ *   (abo.bestaetigungFrageAb), 9:00 Uhr. Wie alle Mitteilungen nur, wenn Mitteilungen
+ *   erlaubt sind (faelligkeitshinweis.js). Haken gesetzt, Kündigung zurückgenommen oder
+ *   Eintrag gelöscht: Beim nächsten Planen ist sie weg.
  * - Nur Termine in der Zukunft. Insgesamt höchstens MAX_BENACHRICHTIGUNGEN
  *   (iOS erlaubt maximal 64 geplante Mitteilungen je App), die frühesten zuerst.
  * - IDs sind je Abo und Termin eindeutig und stabil — erneutes Planen
@@ -26,6 +31,7 @@
 
 import { ermittleKuendigungsfrist, ermittleFristStatus, ermittleHandlungsDatum, istProbezeitLaufend, formatiereDatumISO, parseDatumISO, KRITISCH_SCHWELLE_TAGE } from './calculator.js';
 import { t, formatiereDatum } from './i18n.js';
+import { wartetAufBestaetigung } from './kuendigungsbestaetigung.js';
 
 // Titel der Einblendung beim App-Start: Schlüssel 'hinweis.titel' in der
 // Sprachdatei. Der automatische Screenshot-Test (ios/App/AboWarnerProUITests,
@@ -82,6 +88,20 @@ function vertragsendeMeldung(abo, jetzt) {
     }];
 }
 
+// "Bestätigung da?" am Tag der Nachfrage um 9:00 Uhr (nur in der Zukunft).
+function bestaetigungsMeldung(abo, jetzt) {
+    if (!wartetAufBestaetigung(abo)) return [];
+    const tag = parseDatumISO(abo.bestaetigungFrageAb);
+    const termin = umNeunUhr(tag);
+    if (termin <= jetzt) return [];
+    return [{
+        id: hasheZuId(`${abo.id}#bestaetigung#${formatiereDatumISO(tag)}`),
+        title: t('mitteilung.bestaetigungTitel'),
+        body: t('mitteilung.bestaetigungText', { name: abo.name }),
+        at: termin
+    }];
+}
+
 // Die nächsten Fristen eines laufenden Abos, jeweils mit Erinnerung 7 Tage
 // vorher. Liegt die Erinnerung zur nächsten Frist schon in der Vergangenheit
 // (Frist ist in weniger als 7 Tagen), entfällt nur diese eine — die Karte ist
@@ -134,7 +154,7 @@ function probeErinnerung(abo, jetzt) {
 export function berechneBenachrichtigungsPlan(alleAbos, jetzt = new Date()) {
     const plan = [];
     for (const abo of alleAbos) {
-        if (abo.gekuendigt) plan.push(...vertragsendeMeldung(abo, jetzt));
+        if (abo.gekuendigt) plan.push(...vertragsendeMeldung(abo, jetzt), ...bestaetigungsMeldung(abo, jetzt));
         else plan.push(...probeErinnerung(abo, jetzt), ...fristErinnerungen(abo, jetzt));
     }
     plan.sort((a, b) => a.at - b.at);

@@ -350,6 +350,33 @@ export default {
     'fuss.datenschutz': 'Privacy',
     'fuss.impressum': 'Legal notice',
     'fuss.kontakt': 'Contact',
+    // Ab 2.2.0 (Auftrag 2): Bestätigung da?, Ersparnis, Kündigung zurücknehmen, Weiterempfehlen
+    'karte.bestaetigt': 'Confirmation received',
+    'zuruecknehmen.knopf': 'Undo cancellation',
+    'zuruecknehmen.titel': 'Undo cancellation?',
+    'zuruecknehmen.text': '“{name}” will count as active again. The end date and the “Confirmation received” check mark are removed, and the savings no longer count.',
+    'zuruecknehmen.ja': 'Undo',
+    'gekuendigt.gespeichertTitel': 'Saved as canceled',
+    'gekuendigt.sparst': 'You save {betrag} a year.',
+    'gekuendigt.sparstAb': 'Once the contract ends on {datum}, you save {betrag} a year.',
+    'gekuendigt.nachfrage': 'In {anzahl} days, the app will ask whether the cancellation confirmation has arrived.',
+    'ersparnis.summe': 'Your {anzahl} cancellations save you {betrag} a year.',
+    'ersparnis.summe.eins': 'Your cancellation saves you {betrag} a year.',
+    'ersparnis.summeLaufend': 'With your {anzahl} cancellations, you pay {betrag} less a year once all canceled contracts have ended.',
+    'ersparnis.summeLaufend.eins': 'With your cancellation, you pay {betrag} less a year once the contract ends.',
+    'nachfrage.titel': 'Has the cancellation been confirmed?',
+    'nachfrage.text': 'You marked “{name}” as canceled on {datum}. Has the provider confirmed the cancellation yet?',
+    'nachfrage.ja': 'Yes',
+    'nachfrage.nein': 'No',
+    'nachfrage.spaeter': 'Later',
+    'nachfass.titel': 'Request for confirmation – {name}',
+    'nachfass.hinweis': 'Send this letter to the provider. The app will ask again in 14 days.',
+    'datei.nachfass': 'Cancellation-confirmation',
+    'mitteilung.bestaetigungTitel': 'Cancellation confirmation',
+    'mitteilung.bestaetigungText': '{name}: has the confirmation of your cancellation arrived?',
+    'empfehlen.knopf': 'Recommend this app',
+    'empfehlen.titel': 'Abo-Warner Pro',
+    'empfehlen.text': 'I keep track of my subscriptions and contracts with Abo-Warner Pro: notice periods, costs and ready-made cancellation letters. Everything stays on the phone.',
     'fuss.von': 'A product by AppVektor',
     'rechtlich.datenschutz': 'Privacy policy',
     'rechtlich.impressum': 'Legal notice',
@@ -381,6 +408,10 @@ export default {
 
                 <p><strong>Backups (optional):</strong> If you tap “Create backup” or “Back up by email”, the app creates a file on your device containing all your entries, including contract number, customer number and the provider’s address. With “Back up by email”, the app hands this file as an attachment to your device’s email app, or to the share menu if there is none. The app itself does not send anything. You decide in your email app whether the email is sent and to whom. If you send it, your email provider transmits it and it is then in your mailbox (e.g., in the “Sent” folder) until you delete it; your email provider’s privacy policy applies to this. AppVektor does not receive the file. So that the app can remind you to back up, it stores in the app’s local storage only when and how you last backed up, when something was last changed, since when entries have existed and whether you chose “Later”.</p>
 
+                <p><strong>Cancellations, confirmation and savings:</strong> When you mark an entry as canceled, the app also stores with the entry the day you did so, whether the cancellation confirmation has arrived and when it will ask again. If you delete a canceled entry, it keeps only the amount, currency, billing cycle and end date of that cancellation (without the name) in the app’s local storage so that the savings are kept. This information is also included in the backup file. It is not transmitted.</p>
+                <p><strong>Rating request (iPhone only):</strong> From time to time, the app uses Apple’s interface to ask whether Apple should show the App Store rating window. Apple decides whether it appears. If you rate the app, Apple processes the rating under its privacy policy; the app does not learn whether or how you rated it. The app’s local storage only records when it last asked.</p>
+                <p><strong>Recommend this app (optional):</strong> The “Recommend this app” button opens your device’s share menu with a short text and the address abo-warner-pro.com. You decide whether and to whom you send it; the app does not learn this and does not transmit anything itself.</p>
+
                 <h3>3. Server logs, hosting and external services</h3>
                 <p>AppVektor does not operate any server that receives data from the app; accordingly, AppVektor does not hold any server logs about your use of the app. The fonts used by the app are stored locally in the app; the app does not load any content from external servers. No analytics, tracking or advertising services are integrated. If you obtain the app from an app store (e.g., Apple App Store or Google Play), its operator processes the resulting data under its own responsibility.</p>
                 <p>At the very bottom of the app you will find a link to appvektor.com. If you tap it, the website opens in your device’s browser; the website’s privacy policy applies there. The app itself does not transmit any data in this process.</p>
@@ -391,7 +422,7 @@ export default {
                 <p>Abo-Warner Pro does not use cookies, analytics software or user tracking.</p>
 
                 <h3>5. Storage period</h3>
-                <p>Your data remains stored locally until you delete or edit it in the app, or until you uninstall the app. The automatic safety copy is updated with every change. If you restore a backup, the app keeps the previous list of subscriptions on the device until the next restore. If the subscription file was damaged, the damaged file is kept on the device until you uninstall the app. Data in a device backup is subject to the rules of Apple or Google. A backup sent by email stays in your mailbox until you delete it there; uninstalling the app does not delete it.</p>
+                <p>Your data remains stored locally until you delete or edit it in the app, or until you uninstall the app. The automatic safety copy is updated with every change. If you restore a backup, the app keeps the previous list of subscriptions on the device until the next restore. If the subscription file was damaged, the damaged file is kept on the device until you uninstall the app. Data in a device backup is subject to the rules of Apple or Google. A backup sent by email stays in your mailbox until you delete it there; uninstalling the app does not delete it. Remembered savings from deleted cancellations stay in the app’s local storage until you uninstall the app.</p>
 
                 <h3>6. Your rights</h3>
                 <p>As the app stores all data exclusively on your device, you can exercise your rights of access, rectification and erasure (Art. 15, 16, 17 GDPR) at any time directly via the “Edit”, “Delete” and “Create backup” (under “Back up your data”) functions in the app. For further requests, please use the contact address given in the legal notice. You also have the right to lodge a complaint with a data protection supervisory authority (Art. 77 GDPR).</p>
@@ -509,6 +540,7 @@ export default {
                             <li><strong>Backup:</strong> when you open the app, if your last backup is 60 days old and you have changed something since. If you have never backed up, 60 days after your first entry.</li>
                         </ul>
                         <p>Notifications only appear if you allow them. With “Cancel anytime”, the app does not remind you of a deadline, only of the end of a free trial.</p>
+                        <p>After a cancellation, the app asks after 14 days whether the cancellation confirmation has arrived. See “What happens after I cancel?”.</p>
                     </div>
                 </details>
 
@@ -522,6 +554,19 @@ export default {
                             <li><strong>Android:</strong> If you move to a new phone using Google backup, Pro is usually back automatically. Without Google backup, the app can’t tell that you had it before the switch. In that case, please write to kontakt@appvektor.com and include the order number from your Google Play purchase confirmation (it starts with “GPA.”).</li>
                             <li>Bought the app before the switch and Pro is missing after reinstalling? Email us at kontakt@appvektor.com and we’ll help you.</li>
                         </ul>
+                    </div>
+                </details>
+
+                <details class="hilfe-frage">
+                    <summary>What happens after I cancel?</summary>
+                    <div class="hilfe-antwort">
+                        <ul>
+                            <li><strong>Confirmation:</strong> 14 days after “Mark subscription as canceled”, the app asks when you open it whether the cancellation confirmation has arrived. If you allow notifications, you also get a notification. “Yes” adds the “Confirmation received” check mark to the card; “Later” asks again in 7 days.</li>
+                            <li><strong>No confirmation yet:</strong> Tap “No”. The app writes a ready-made letter asking for the confirmation and the end date of the contract. It asks again in 14 days.</li>
+                            <li><strong>Savings:</strong> Below the totals, you see how much your cancellations save you each year (the yearly cost of the canceled subscriptions). If a contract is still running, the savings only count from its end date.</li>
+                            <li><strong>Changed your mind?</strong> Tap “Edit” and then “Undo cancellation”.</li>
+                        </ul>
+                        <p>You can set or remove the “Confirmation received” check mark on the card at any time.</p>
                     </div>
                 </details>
 

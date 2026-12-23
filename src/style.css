@@ -772,3 +772,45 @@ p { margin: 0; }
     .hilfe-antwort ol, .hilfe-antwort ul { padding-left: min(1.25rem, 6.25vw); }
 }
 .hilfe-inhalt { -webkit-hyphens: auto; hyphens: auto; }
+
+/* ---- Ab 2.2.0: Kündigung bestätigt, Ersparnis, Nachfrage, Weiterempfehlen ---- */
+/* Haken am gekündigten Eintrag: ruhig, mit großer Tippfläche */
+.bestaetigt-haken { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 2rem; padding: 0 0.25rem; font-size: 0.75rem; color: var(--muted-foreground); cursor: pointer; overflow-wrap: anywhere; }
+.bestaetigt-haken input { width: 1.05rem; height: 1.05rem; flex-shrink: 0; margin: 0; accent-color: var(--accent-lime); }
+.bestaetigt-haken.ist-bestaetigt { color: var(--accent-lime); font-weight: 600; }
+/* Bearbeiten: "Kündigung zurücknehmen" unter dem Vertragsende */
+.zuruecknehmen-btn { align-self: flex-start; margin-top: 0.5rem; white-space: normal; height: auto; min-height: 2rem; padding-top: 0.375rem; padding-bottom: 0.375rem; text-align: left; max-width: 100%; }
+/* Ersparnis durch Kündigungen: eine leise Zeile unter den Summen */
+.stat-ersparnis { grid-column: 1 / -1; font-size: 0.75rem; color: var(--muted-foreground); overflow-wrap: anywhere; }
+/* Nachfrage "Bestätigung da?" */
+.nachfrage-toast-icon { background: color-mix(in oklch, var(--accent-violet) 20%, transparent); color: var(--accent-violet); box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--accent-violet) 30%, transparent); }
+/* Fußzeile: "App weiterempfehlen" sieht aus wie die Links daneben */
+.footer-empfehlen { font-size: inherit; text-decoration: underline; text-decoration-color: oklch(1 0 0 / 0.2); text-underline-offset: 2px; min-height: 2rem; overflow-wrap: anywhere; }
+.footer-empfehlen:hover { color: var(--foreground); }
+
+/* Große Systemschrift (z. B. 200 %) auf schmalen Handys (ab 2.2.0): Karten, Bearbeiten-Formular
+   und Hinweise brechen um statt über den Rand zu ragen. Die Grenzen sind so gewählt, dass sich
+   bei normaler Schrift (320 px und breiter) nichts ändert. */
+.badge, .abo-meta { white-space: normal; max-width: 100%; overflow-wrap: break-word; }
+.abo-status-pill, .bestaetigt-haken { max-width: 100%; min-width: 0; }
+.bestaetigt-haken span { min-width: 0; overflow-wrap: break-word; }
+.abo-edit-aktionen { flex-wrap: wrap; }
+.abo-edit-aktionen .btn { white-space: normal; height: auto; min-height: 2rem; max-width: 100%; text-align: left; }
+.abo-edit-form .form-row { flex-wrap: wrap; }
+.abo-edit-form .form-row > .form-group { flex: 1 1 6rem; }
+.faelligkeit-toast-title, .sicherung-toast .faelligkeit-toast-title { min-width: 0; overflow-wrap: break-word; -webkit-hyphens: auto; hyphens: auto; }
+@media (max-width: 480px) {
+    .abo-karte { padding: min(1.125rem, 5.7vw) min(1.125rem, 5.7vw) min(1.125rem, 5.7vw) min(1.25rem, 6.3vw); }
+    .abo-top { gap: min(0.75rem, 3.75vw); }
+    .abo-icon { width: min(2.5rem, 12.5vw); height: min(2.5rem, 12.5vw); }
+    .faelligkeit-toast { padding: min(1.25rem, 6.25vw); left: min(1rem, 5vw); right: min(1rem, 5vw); }
+    .faelligkeit-toast-header { gap: min(0.75rem, 3.75vw); }
+    .faelligkeit-toast-icon { width: min(2.25rem, 11.25vw); height: min(2.25rem, 11.25vw); }
+}
+.modal-aktionen .btn { white-space: normal; height: auto; min-height: 2rem; max-width: 100%; text-align: left; }
+.abo-edit-form .frist-eingabe { flex-wrap: wrap; }
+.abo-edit-form .frist-eingabe .frist-einheit { flex: 1 1 6rem; }
+.schalter-text { min-width: 0; overflow-wrap: break-word; }
+.vertragsdaten legend { max-width: 100%; overflow-wrap: break-word; white-space: normal; }
+/* Hinweise beim Start nie höher als der Bildschirm (große Schrift): dann scrollt der Hinweis selbst. */
+.faelligkeit-toast { max-height: calc(100dvh - 2rem - env(safe-area-inset-top) - env(safe-area-inset-bottom)); overflow-y: auto; overscroll-behavior: contain; }

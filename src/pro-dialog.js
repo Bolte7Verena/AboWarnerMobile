@@ -189,11 +189,20 @@ export async function pruefeNeuenEintrag() {
 // beim nächsten Start.
 let dankLaeuft = false;
 
+// true, solange der Danke-Hinweis offen ist (oder gerade geöffnet wird). Die Hinweise beim
+// Start (index.js) warten dann bis zum nächsten Start: Kommt die Antwort des Stores schon,
+// während die Liste gezeichnet wird, ist der Danke-Hinweis bereits gezeigt und gemerkt.
+export function dankAktiv() {
+    return dankLaeuft;
+}
+
 export async function zeigeDankFallsFaellig() {
     if (dankLaeuft) return;
     const info = verwaltung().info();
     if (!info.dankFaellig) return;
-    if (document.querySelector('.modal-overlay:not([hidden])')) return;
+    // Ab 2.2.0 nie zusammen mit einem anderen Hinweis (z.B. wenn der Store erst nach
+    // dem Start antwortet und schon der Fristen-Hinweis steht): dann beim nächsten Start.
+    if (document.querySelector('.modal-overlay:not([hidden]), .faelligkeit-toast')) return;
     dankLaeuft = true;
     try {
         await verwaltung().merkeDankGezeigt();

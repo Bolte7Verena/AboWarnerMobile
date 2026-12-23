@@ -23,6 +23,7 @@
 		AB5E00012F00000000000001 /* TextErkennungPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB5E00012F00000000000002 /* TextErkennungPlugin.swift */; };
 		CAFE00012F00000000000001 /* KaufPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = CAFE00012F00000000000002 /* KaufPlugin.swift */; };
 		A11E00012F00000000000001 /* MailSicherungPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = A11E00012F00000000000002 /* MailSicherungPlugin.swift */; };
+		A11E00022F00000000000001 /* BewertungPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = A11E00022F00000000000002 /* BewertungPlugin.swift */; };
 		AB5E00012F00000000000003 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = AB5E00012F00000000000004 /* InfoPlist.strings */; };
 /* End PBXBuildFile section */
 
@@ -46,6 +47,7 @@
 		AB5E00012F00000000000002 /* TextErkennungPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TextErkennungPlugin.swift; sourceTree = "<group>"; };
 		CAFE00012F00000000000002 /* KaufPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KaufPlugin.swift; sourceTree = "<group>"; };
 		A11E00012F00000000000002 /* MailSicherungPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MailSicherungPlugin.swift; sourceTree = "<group>"; };
+		A11E00022F00000000000002 /* BewertungPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BewertungPlugin.swift; sourceTree = "<group>"; };
 		AB5E00012F00000000000005 /* de */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = de; path = de.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		AB5E00012F00000000000006 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		AB5E00012F00000000000007 /* es */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = es; path = es.lproj/InfoPlist.strings; sourceTree = "<group>"; };
@@ -108,6 +110,7 @@
 				AB5E00012F00000000000002 /* TextErkennungPlugin.swift */,
 				CAFE00012F00000000000002 /* KaufPlugin.swift */,
 				A11E00012F00000000000002 /* MailSicherungPlugin.swift */,
+				A11E00022F00000000000002 /* BewertungPlugin.swift */,
 				50379B222058CBB4000EE86E /* capacitor.config.json */,
 				504EC3071FED79650016851F /* AppDelegate.swift */,
 				504EC30B1FED79650016851F /* Main.storyboard */,
@@ -257,6 +260,7 @@
 				AB5E00012F00000000000001 /* TextErkennungPlugin.swift in Sources */,
 				CAFE00012F00000000000001 /* KaufPlugin.swift in Sources */,
 				A11E00012F00000000000001 /* MailSicherungPlugin.swift in Sources */,
+				A11E00022F00000000000001 /* BewertungPlugin.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

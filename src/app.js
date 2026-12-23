@@ -17,6 +17,9 @@ import { ermittleHauptwaehrung, normalisiereWaehrung } from './waehrungen.js';
 import { fuelleWaehrungsAuswahl, waehrungsOptionen } from './waehrungsauswahl.js';
 import { erzeugeUebersichtPdf, dateinameUebersicht } from './uebersicht-pdf.js';
 import { setzeAnzahlEintraege, pruefeNeuenEintrag } from './pro-dialog.js';
+import { markiereGekuendigt, nimmKuendigungZurueck, setzeBestaetigt, beantworte, wartetAufBestaetigung } from './kuendigungsbestaetigung.js';
+import { berechneErsparnis } from './ersparnis.js';
+import { ersparnisText, gekuendigtMeldung } from './ersparnistexte.js';
 
 // Nach jeder Datenänderung: Liste neu zeichnen UND die nativen
 // Benachrichtigungen neu planen — sonst blieben z.B. nach einer Kündigung
@@ -154,6 +157,19 @@ function renderStatistiken(statsGrid, statistiken) {
     ].join('');
 }
 
+// Ersparnis durch Kündigungen (ab 2.2.0): ruhige Zeile unter den Summen, immer über
+// alle Einträge (nicht gefiltert) plus gelöschte Kündigungen (Archiv), in der
+// Hauptwährung. Nichts zu sparen: keine Zeile. Läuft ein gekündigter Vertrag noch,
+// sagt der Satz "sobald ... endet" statt "sparst" (Texte: ersparnistexte.js).
+function renderErsparnis(statsGrid, alleAbos, hauptwaehrung) {
+    const text = ersparnisText(berechneErsparnis(alleAbos, window.api.ersparnisArchiv(), hauptwaehrung, new Date()), hauptwaehrung);
+    if (!text) return;
+    const zeile = document.createElement('p');
+    zeile.className = 'stat-ersparnis';
+    zeile.textContent = text;
+    statsGrid.appendChild(zeile);
+}
+
 // Farbe der Karte/des Etiketts. Richtet sich nach der Frist, die auf der
 // Karte angezeigt wird ("Kündigung möglich bis ..."), siehe
 // ermittleFristStatus in calculator.js.
@@ -242,6 +258,7 @@ function erzeugeAboAnsicht(abo, tageBisZahlung, effektivesZahlungsdatum) {
             <div class="abo-bottom-info">
                 ${statusBadge}
                 ${erzeugeStatusPill(abo, tageBisZahlung)}
+                ${abo.gekuendigt ? `<label class="bestaetigt-haken${abo.bestaetigt === true ? ' ist-bestaetigt' : ''}"><input type="checkbox" class="bestaetigt-input"${abo.bestaetigt === true ? ' checked' : ''}><span>${escapeHtml(t('karte.bestaetigt'))}</span></label>` : ''}
             </div>
             <div class="abo-aktionen">
                 <button type="button" class="btn btn-outline btn-sm edit-btn">${ICON_EDIT} ${t('knopf.bearbeiten')}</button>
@@ -337,6 +354,7 @@ function erzeugeAboBearbeitenFormular(abo) {
                     <div class="date-picker-popover" hidden></div>
                 </div>
                 <input type="hidden" data-feld="gekuendigtZum" value="${escapeAttr(abo.gekuendigtZum || '')}">
+                <button type="button" class="btn btn-outline btn-sm zuruecknehmen-btn">${escapeHtml(t('zuruecknehmen.knopf'))}</button>
             </div>` : ''}
             <fieldset class="vertragsdaten">
                 <legend>${t('edit.vertragsdaten')} <span class="legend-hinweis">${t('edit.vertragsdatenHinweis')}</span></legend>
@@ -391,6 +409,34 @@ function verdrahteAboAnsicht(kachel, abo) {
         // separater Schritt innerhalb des Modals (siehe kuendigungsschreiben.js).
         kuendigenBtn.addEventListener('click', () => oeffneKuendigungsschreibenModal(abo));
     }
+    // Haken "Bestätigung erhalten" (ab 2.2.0): jederzeit setzen und wieder wegnehmen.
+    const haken = kachel.querySelector('.bestaetigt-input');
+    if (haken) {
+        haken.addEventListener('change', async () => {
+            haken.disabled = true;
+            await aendereGespeichertesAbo(abo.id, (gespeichert) => setzeBestaetigt(gespeichert, haken.checked, new Date()));
+        });
+    }
+}
+
+// Liest den Eintrag frisch aus dem Speicher, ändert ihn und zeichnet neu.
+// Rückgabe: der gespeicherte Eintrag oder null (nicht gefunden bzw. Speicherfehler).
+async function aendereGespeichertesAbo(id, aenderung) {
+    const abo = (await window.api.loadAbos()).find((a) => a.id === id);
+    if (!abo) {
+        await nachDatenaenderung();
+        return null;
+    }
+    const neu = aenderung(abo);
+    try {
+        await window.api.updateAbo(neu);
+    } catch (error) {
+        await meldeSpeicherfehler();
+        await nachDatenaenderung();
+        return null;
+    }
+    await nachDatenaenderung();
+    return neu;
 }
 
 // --- "Daten sichern": eine zentrale Stelle unter der Liste (ab 2.0.2) ---
@@ -517,7 +563,7 @@ async function stelleSicherungWiederHer(datei) {
     }
 
     try {
-        await window.api.ersetzeAlleAbos(pruefung.abos);
+        await window.api.ersetzeAlleAbos(pruefung.abos, pruefung.ersparnis);
     } catch (error) {
         zeigeDatenStatus(t('daten.wiederherstellenFehler'), 'fehler');
         return;
@@ -596,6 +642,17 @@ function zeigeBearbeitenModus(kachel, abo) {
         kachel.querySelector('.probe-datum-gruppe').hidden = !probeSchalter.checked;
     });
     if (abo.gekuendigt) verdrahteDatumsfeld(kachel.querySelector('.abo-edit-form'), 'gekuendigtZum');
+    // "Kündigung zurücknehmen" (ab 2.2.0): Eintrag läuft wieder, Ersparnis, Nachfrage und
+    // Mitteilung entfallen. Ungespeicherte Änderungen im Formular werden verworfen.
+    kachel.querySelector('.zuruecknehmen-btn')?.addEventListener('click', async () => {
+        const ja = await frageBestaetigung({
+            titel: t('zuruecknehmen.titel'),
+            text: t('zuruecknehmen.text', { name: abo.name }),
+            bestaetigenText: t('zuruecknehmen.ja'),
+            abbrechenText: t('knopf.abbrechen')
+        });
+        if (ja) await aendereGespeichertesAbo(abo.id, nimmKuendigungZurueck);
+    });
 
     kachel.querySelector('.cancel-edit-btn').addEventListener('click', () => zeigeAbos());
 
@@ -734,6 +791,7 @@ export async function zeigeAbos() {
     // Die Hauptwährung richtet sich nach allen Abos, damit sie beim Filtern nicht springt.
     const statistiken = berechneStatistiken(sichtbareAbos, alleAbos, ermittleHauptwaehrung(alleAbos));
     renderStatistiken(statsGrid, statistiken);
+    renderErsparnis(statsGrid, alleAbos, statistiken.hauptwaehrung);
 
     // Statuszeile Kostenlos / Pro: zählt alle Einträge (Abos und Verträge).
     setzeAnzahlEintraege(alleAbos.length);
@@ -782,13 +840,47 @@ window.aboKuendigen = async (id) => {
         bestaetigenText: t('gekuendigt.speichern')
     });
     if (!gekuendigtZum) return;
+    // Ab 2.2.0 mit dem Tag der Kündigung (für "Bestätigung da?" in 14 Tagen).
+    const gekuendigt = markiereGekuendigt(abo, gekuendigtZum, new Date());
     try {
-        await window.api.updateAbo({ ...abo, gekuendigt: true, gekuendigtZum });
+        await window.api.updateAbo(gekuendigt);
     } catch (error) {
         await meldeSpeicherfehler();
+        await nachDatenaenderung();
+        return;
     }
     await nachDatenaenderung();
+    await zeigeMeldung({ titel: t('gekuendigt.gespeichertTitel'), text: gekuendigtMeldung(gekuendigt) });
 };
+
+
+// Antwort auf "Ist die Kündigungsbestätigung da?" (ab 2.2.0, Hinweis beim Start):
+// 'ja' -> Haken; 'nein' -> Nachfass-Schreiben, in 14 Tagen wieder; 'spaeter' -> 7 Tage Ruhe.
+export async function beantworteNachfrage(id, antwort) {
+    const neu = await aendereGespeichertesAbo(id, (abo) => (wartetAufBestaetigung(abo) ? beantworte(abo, antwort, new Date()) : abo));
+    if (neu && antwort === 'nein') oeffneKuendigungsschreibenModal(neu, { nachfass: true });
+}
+
+// Bitte um Bewertung (ab 2.2.0, nur iPhone): kurz nachdem ein neuer Eintrag gespeichert
+// und das Formular geschlossen ist. Nicht, solange ein anderer Hinweis, ein Fenster
+// oder die Tastatur offen ist oder die App im Hintergrund liegt. Die Regeln (Anzahl,
+// Tage) prüft bewertung.js. Fehler sind egal: Es ist nur eine Bitte.
+export const BEWERTUNG_WARTEZEIT_MS = 1500;
+
+export function frageBewertungNachSpeichern() {
+    setTimeout(async () => {
+        try {
+            if (document.hidden) return;
+            if (document.querySelector('.faelligkeit-toast, .modal-overlay:not([hidden])')) return;
+            const aktiv = document.activeElement;
+            if (aktiv && aktiv.matches && aktiv.matches('input, select, textarea')) return;
+            if (window.api.speicherGesperrt()) return;
+            await window.api.bewertung.anfragen(await window.api.loadAbos());
+        } catch (error) {
+            // Nur eine Bitte: nie stören.
+        }
+    }, BEWERTUNG_WARTEZEIT_MS);
+}
 
 // Doppeltes Tippen auf "Speichern" darf das Abo nicht zweimal anlegen.
 let speichertGerade = false;

@@ -10,9 +10,12 @@
  *   automatisch aus dem Abo (Bearbeiten-Formular), nichts doppelt eintippen.
  * - Leere optionale Angaben fallen im Schreiben weg, statt als
  *   [Platzhalter] stehen zu bleiben.
+ * - Ab 2.2.0 auch als Nachfass-Schreiben ("Bestätigung da?" -> "Nein"):
+ *   gleiches Fenster, Bitte um schriftliche Bestätigung mit Datum des
+ *   Vertragsendes, ohne "Als gekündigt markieren".
  */
 
-import { ermittleKuendigungsfrist, ersteZahlungNach, istProbezeitLaufend } from './calculator.js';
+import { ermittleKuendigungsfrist, ersteZahlungNach, istProbezeitLaufend, parseDatumISO } from './calculator.js';
 import { t, tAnzahl, aufzaehlung, formatiereDatum } from './i18n.js';
 import { istEigeneAnschrift, ladeAbsenderDaten, speichereAbsenderDaten } from './absender.js';
 import { erzeugeBriefPdf } from './brief-pdf.js';
@@ -54,11 +57,11 @@ export function zuDateiSicheremNamen(text) {
 
 // Reiner Text ohne DOM-Zugriff — exportiert, damit er per Unit-Test
 // prüfbar ist. Aufbau und Formulierungen je Land: briefe.js.
-export function erzeugeSchreibenText(abo, absender, heute = new Date(), fassung = briefFassung(), einschreiben = false) {
-    return briefText(erzeugeBloecke(abo, absender, heute, fassung, einschreiben));
+export function erzeugeSchreibenText(abo, absender, heute = new Date(), fassung = briefFassung(), einschreiben = false, nachfass = false) {
+    return briefText(erzeugeBloecke(abo, absender, heute, fassung, einschreiben, nachfass));
 }
 
-function erzeugeBloecke(abo, absender, heute, fassung, einschreiben) {
+function erzeugeBloecke(abo, absender, heute, fassung, einschreiben, nachfass = false) {
     const text = (wert) => String(wert || '').trim();
     const name = text(absender.name) || t('brief.platzhalterName');
     const strasse = text(absender.strasse) || t('brief.platzhalterStrasse');
@@ -76,7 +79,7 @@ function erzeugeBloecke(abo, absender, heute, fassung, einschreiben) {
         vertrag: text(abo.vertragsnummer),
         kunde: text(abo.kundennummer),
         abo: abo.name
-    }, heute, einschreiben);
+    }, heute, einschreiben, nachfass ? { gekuendigtAm: parseDatumISO(abo.gekuendigtAm) } : null);
 }
 
 function erzeugeFristHinweis(abo) {
@@ -100,17 +103,19 @@ function erzeugeVertragsdatenHinweis(abo) {
     return tAnzahl('brief.tipp', fehlend.length, { liste: aufzaehlung(fehlend) });
 }
 
-export function oeffneKuendigungsschreibenModal(abo) {
+// nachfass: true = Nachfass-Schreiben (Bitte um Kündigungsbestätigung, ab 2.2.0).
+export function oeffneKuendigungsschreibenModal(abo, { nachfass = false } = {}) {
     const gespeicherterAbsender = ladeAbsenderDaten();
-    const fristHinweis = erzeugeFristHinweis(abo);
+    const fristHinweis = nachfass ? escapeHtml(t('nachfass.hinweis')) : erzeugeFristHinweis(abo);
+    const titel = t(nachfass ? 'nachfass.titel' : 'brief.titel', { name: abo.name });
     const vertragsdatenHinweis = erzeugeVertragsdatenHinweis(abo);
 
     const overlay = document.createElement('div');
-    overlay.className = 'modal-overlay';
+    overlay.className = nachfass ? 'modal-overlay nachfass-overlay' : 'modal-overlay';
     overlay.innerHTML = `
         <div class="glass-strong modal-dialog">
             <div class="modal-header">
-                <h2 class="modal-title">${escapeHtml(t('brief.titel', { name: abo.name }))}</h2>
+                <h2 class="modal-title">${escapeHtml(titel)}</h2>
                 <button type="button" class="modal-close-btn" aria-label="${escapeHtml(t('knopf.schliessen'))}">${ICON_X}</button>
             </div>
             ${fristHinweis ? `<p class="modal-subline">${fristHinweis}</p>` : ''}
@@ -155,7 +160,7 @@ export function oeffneKuendigungsschreibenModal(abo) {
             <div class="modal-aktionen">
                 <button type="button" class="btn btn-primary btn-sm copy-btn">${t('brief.kopieren')}</button>
                 <button type="button" class="btn btn-outline btn-sm export-schreiben-btn">${ICON_DOWNLOAD} ${t('brief.teilen')}</button>
-                <button type="button" class="btn btn-outline btn-sm mark-cancelled-btn">${t('brief.markieren')}</button>
+                ${nachfass ? '' : `<button type="button" class="btn btn-outline btn-sm mark-cancelled-btn">${t('brief.markieren')}</button>`}
             </div>
             <p class="modal-copy-status" aria-live="polite"></p>
         </div>
@@ -186,7 +191,7 @@ export function oeffneKuendigungsschreibenModal(abo) {
             ? t('brief.absenderKurz', { name: aktuellerAbsender.name, ort: aktuellerAbsender.plzOrt })
             : t('brief.bitteAusfuellen');
         // Von Hand Geändertes im Brief bleibt erhalten (siehe aktualisiereBrief).
-        const neu = erzeugeBloecke(abo, aktuellerAbsender, new Date(), briefFassung(), einschreiben.checked);
+        const neu = erzeugeBloecke(abo, aktuellerAbsender, new Date(), briefFassung(), einschreiben.checked, nachfass);
         overlay.querySelector('.empfaenger-warnung').hidden = !istEigeneAnschrift(abo.vertragspartner, aktuellerAbsender);
         textarea.value = bloecke.length > 0 ? aktualisiereBrief(textarea.value, bloecke, neu) : briefText(neu);
         bloecke = neu;
@@ -232,11 +237,11 @@ export function oeffneKuendigungsschreibenModal(abo) {
     });
 
     overlay.querySelector('.export-schreiben-btn').addEventListener('click', async () => {
-        const dateiname = `${t('datei.schreiben')}-${zuDateiSicheremNamen(abo.name)}-${heuteIsoKompakt()}.pdf`;
+        const dateiname = `${t(nachfass ? 'datei.nachfass' : 'datei.schreiben')}-${zuDateiSicheremNamen(abo.name)}-${heuteIsoKompakt()}.pdf`;
         try {
             // Genau der Text aus dem Feld, mit fetter Betreffzeile.
             const betreff = (bloecke.find((b) => b.art === 'betreff') || { text: '' }).text.split('\n')[0];
-            const pdf = erzeugeBriefPdf(textarea.value, { titel: t('brief.titel', { name: abo.name }), fettZeilen: [betreff] });
+            const pdf = erzeugeBriefPdf(textarea.value, { titel, fettZeilen: [betreff] });
             const ergebnis = await window.api.exportPdf(pdf, dateiname, t('teilen.schreiben'));
             if (ergebnis.abgebrochen) {
                 copyStatus.textContent = '';
@@ -251,8 +256,9 @@ export function oeffneKuendigungsschreibenModal(abo) {
     // Bewusster, separater Schritt: das Abo wird NICHT allein durchs Öffnen
     // dieses Schreibens als gekündigt markiert, sondern erst hier auf
     // explizite Bestätigung hin (window.aboKuendigen ist in app.js definiert).
-    overlay.querySelector('.mark-cancelled-btn').addEventListener('click', () => {
+    overlay.querySelector('.mark-cancelled-btn')?.addEventListener('click', () => {
         window.aboKuendigen(abo.id);
         schliessen();
     });
+    return overlay;
 }

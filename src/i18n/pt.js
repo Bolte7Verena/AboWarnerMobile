@@ -346,6 +346,33 @@ export default {
     'fuss.datenschutz': 'Privacidade',
     'fuss.impressum': 'Informações legais',
     'fuss.kontakt': 'Contato',
+    // Ab 2.2.0 (Auftrag 2): Bestätigung da?, Ersparnis, Kündigung zurücknehmen, Weiterempfehlen
+    'karte.bestaetigt': 'Confirmação recebida',
+    'zuruecknehmen.knopf': 'Desfazer cancelamento',
+    'zuruecknehmen.titel': 'Desfazer o cancelamento?',
+    'zuruecknehmen.text': '“{name}” volta a contar como em andamento. A data de término e a marcação “Confirmação recebida” são removidas, e a economia deixa de contar.',
+    'zuruecknehmen.ja': 'Desfazer',
+    'gekuendigt.gespeichertTitel': 'Salva como cancelada',
+    'gekuendigt.sparst': 'Você economiza {betrag} por ano.',
+    'gekuendigt.sparstAb': 'A partir do fim do contrato, em {datum}, você vai economizar {betrag} por ano.',
+    'gekuendigt.nachfrage': 'Daqui a {anzahl} dias, o app vai perguntar se a confirmação do cancelamento chegou.',
+    'ersparnis.summe': 'Com os seus {anzahl} cancelamentos, você economiza {betrag} por ano.',
+    'ersparnis.summe.eins': 'Com o seu cancelamento, você economiza {betrag} por ano.',
+    'ersparnis.summeLaufend': 'Com os seus {anzahl} cancelamentos, você vai pagar {betrag} a menos por ano quando todos os contratos cancelados tiverem terminado.',
+    'ersparnis.summeLaufend.eins': 'Com o seu cancelamento, você vai pagar {betrag} a menos por ano quando o contrato terminar.',
+    'nachfrage.titel': 'A confirmação do cancelamento chegou?',
+    'nachfrage.text': 'Em {datum}, você marcou “{name}” como cancelada. O fornecedor já confirmou o cancelamento?',
+    'nachfrage.ja': 'Sim',
+    'nachfrage.nein': 'Não',
+    'nachfrage.spaeter': 'Mais tarde',
+    'nachfass.titel': 'Pedido de confirmação – {name}',
+    'nachfass.hinweis': 'Envie esta carta para o fornecedor. O app vai perguntar de novo daqui a 14 dias.',
+    'datei.nachfass': 'Confirmacao-cancelamento',
+    'mitteilung.bestaetigungTitel': 'Confirmação do cancelamento',
+    'mitteilung.bestaetigungText': '{name}: a confirmação do seu cancelamento já chegou?',
+    'empfehlen.knopf': 'Recomendar o app',
+    'empfehlen.titel': 'Abo-Warner Pro',
+    'empfehlen.text': 'Eu acompanho minhas assinaturas e contratos com o Abo-Warner Pro: prazos de cancelamento, custos e cartas de cancelamento prontas. Tudo fica no celular.',
     'fuss.von': 'Um produto da AppVektor',
     'rechtlich.datenschutz': 'Política de privacidade',
     'rechtlich.impressum': 'Informações legais',
@@ -377,6 +404,10 @@ export default {
 
                 <p><strong>Backups (opcional):</strong> Se você tocar em “Criar backup” ou “Backup por e-mail”, o app cria no seu aparelho um arquivo com todos os seus cadastros, incluindo número do contrato, número de cliente e endereço do fornecedor. Com “Backup por e-mail”, o app passa esse arquivo como anexo para o app de e-mail do seu aparelho ou, se não houver nenhum, para o menu de compartilhamento. O app não envia nada sozinho. Você decide no seu app de e-mail se o e-mail é enviado e para quem. Se você o enviar, o seu provedor de e-mail o transmite e ele fica depois na sua caixa de e-mail (por exemplo, na pasta “Enviados”) até você apagá-lo; para isso vale a política de privacidade do seu provedor de e-mail. A AppVektor não recebe o arquivo. Para poder lembrar você de fazer backup, o app guarda no armazenamento local do app apenas quando e de que forma foi feito o último backup, quando algo foi alterado pela última vez, desde quando existem cadastros e se você escolheu “Mais tarde”.</p>
 
+                <p><strong>Cancelamentos, confirmação e economia:</strong> Quando você marca um item como cancelado, o app também salva nele o dia em que você fez isso, se a confirmação do cancelamento chegou e quando vai perguntar de novo. Se você excluir um item cancelado, o app guarda no armazenamento local apenas o valor, a moeda, a periodicidade e a data de término desse cancelamento (sem o nome), para que a economia continue contando. Essas informações também ficam no arquivo de backup. Elas não são transmitidas.</p>
+                <p><strong>Pedido de avaliação (só iPhone):</strong> De vez em quando, o app pergunta, pela interface da Apple, se a Apple deve mostrar a janela de avaliação da App Store. Quem decide se ela aparece é a Apple. Se você avaliar o app, a Apple trata a avaliação conforme a política de privacidade dela; o app não fica sabendo se nem como você avaliou. No armazenamento local do app fica salvo apenas quando foi feito o último pedido.</p>
+                <p><strong>Recomendar o app (opcional):</strong> O botão “Recomendar o app” abre o menu de compartilhamento do seu aparelho com um texto curto e o endereço abo-warner-pro.com. Você decide se e para quem envia; o app não fica sabendo e não transmite nada por conta própria.</p>
+
                 <h3>3. Registros de servidor, hospedagem e serviços externos</h3>
                 <p>A AppVektor não opera nenhum servidor que receba dados do app; por isso, a AppVektor não possui registros de servidor sobre o seu uso do app. As fontes usadas pelo app ficam salvas localmente no app; o app não carrega conteúdo de servidores externos. Não há serviços de análise, rastreamento ou publicidade integrados. Se você obtiver o app em uma loja de aplicativos (por exemplo, Apple App Store ou Google Play), o operador da loja trata os dados resultantes sob sua própria responsabilidade.</p>
                 <p>No final do app há um link para appvektor.com. Se você tocar nele, o site abre no navegador do seu aparelho; lá vale a política de privacidade do site. O próprio app não transmite nenhum dado nesse processo.</p>
@@ -387,7 +418,7 @@ export default {
                 <p>O Abo-Warner Pro não usa cookies, software de análise nem rastreamento de usuários.</p>
 
                 <h3>5. Prazo de armazenamento</h3>
-                <p>Seus dados ficam salvos localmente até que você os exclua ou altere no app, ou até que você desinstale o app. A cópia de segurança automática é atualizada a cada alteração. Se você restaurar um backup, o app mantém no aparelho a lista anterior de assinaturas até a próxima restauração. Se o arquivo de assinaturas estava danificado, o arquivo danificado é guardado no aparelho até que você desinstale o app. Aos dados de um backup do aparelho se aplicam as regras da Apple ou do Google. Um backup enviado por e-mail fica na sua caixa de e-mail até você apagá-lo lá; desinstalar o app não o apaga.</p>
+                <p>Seus dados ficam salvos localmente até que você os exclua ou altere no app, ou até que você desinstale o app. A cópia de segurança automática é atualizada a cada alteração. Se você restaurar um backup, o app mantém no aparelho a lista anterior de assinaturas até a próxima restauração. Se o arquivo de assinaturas estava danificado, o arquivo danificado é guardado no aparelho até que você desinstale o app. Aos dados de um backup do aparelho se aplicam as regras da Apple ou do Google. Um backup enviado por e-mail fica na sua caixa de e-mail até você apagá-lo lá; desinstalar o app não o apaga. A economia guardada de cancelamentos excluídos fica no armazenamento local do app até você desinstalá-lo.</p>
 
                 <h3>6. Seus direitos</h3>
                 <p>Como o app salva todos os dados exclusivamente no seu aparelho, você pode exercer a qualquer momento seus direitos de acesso, retificação e exclusão (art. 15, 16 e 17 do RGPD) diretamente pelas funções “Editar”, “Excluir” e “Criar backup” (em “Proteger seus dados”) do app. Para outras solicitações, use o endereço de contato indicado nas informações legais. Você também tem o direito de apresentar uma reclamação a uma autoridade de proteção de dados (art. 77 do RGPD).</p>
@@ -505,6 +536,7 @@ export default {
                             <li><strong>Backup:</strong> ao abrir o app, se o seu último backup tiver 60 dias e você tiver alterado algo desde então. Se você nunca fez backup, 60 dias depois do seu primeiro cadastro.</li>
                         </ul>
                         <p>As notificações só aparecem se você permitir. Com “Cancele quando quiser”, o app não lembra você de nenhum prazo, só do fim de um período de teste.</p>
+                        <p>Depois de um cancelamento, o app pergunta após 14 dias se a confirmação chegou. Veja “O que acontece depois de cancelar?”.</p>
                     </div>
                 </details>
 
@@ -518,6 +550,19 @@ export default {
                             <li><strong>Android:</strong> se você passar para um celular novo usando o backup do Google, o Pro normalmente volta automaticamente. Sem o backup do Google, o app não consegue saber que você já o tinha antes da mudança. Nesse caso, escreva para kontakt@appvektor.com e informe o número do pedido que está na confirmação de compra do Google Play (ele começa com “GPA.”).</li>
                             <li>Você comprou o app antes da mudança e o Pro sumiu depois de reinstalar? Escreva para kontakt@appvektor.com e nós vamos ajudar você.</li>
                         </ul>
+                    </div>
+                </details>
+
+                <details class="hilfe-frage">
+                    <summary>O que acontece depois de cancelar?</summary>
+                    <div class="hilfe-antwort">
+                        <ul>
+                            <li><strong>Confirmação:</strong> 14 dias depois de “Marcar assinatura como cancelada”, o app pergunta ao abrir se a confirmação do cancelamento chegou. Se você permitir notificações, também recebe uma notificação. “Sim” coloca no cartão a marcação “Confirmação recebida”; “Mais tarde” pergunta de novo daqui a 7 dias.</li>
+                            <li><strong>Sem confirmação:</strong> Toque em “Não”. O app escreve uma carta pronta para você pedir a confirmação e a data de término do contrato. Daqui a 14 dias ele pergunta de novo.</li>
+                            <li><strong>Economia:</strong> Abaixo dos totais, você vê quanto economiza por ano com os seus cancelamentos (o custo anual das assinaturas canceladas). Se um contrato ainda estiver em andamento, a economia só conta a partir da data de término.</li>
+                            <li><strong>Desistiu de cancelar?</strong> Toque em “Editar” e depois em “Desfazer cancelamento”.</li>
+                        </ul>
+                        <p>Você pode marcar ou desmarcar “Confirmação recebida” no cartão a qualquer momento.</p>
                     </div>
                 </details>
 

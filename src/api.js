@@ -19,6 +19,9 @@ import { t, tAnzahl, formatiereDatum as formatiereDatumAnzeige } from './i18n.js
 import { erzeugeProVerwaltung } from './pro.js';
 import { SICHERUNGSSTAND_KEY, leseStand, schreibeStand, ergaenzeErstenEintrag, merkeAenderung, merkeSicherung, merkeWiederherstellung, merkeSpaeter, letzteSicherungInfo, ermittleErinnerung } from './sicherungsstand.js';
 import { formatiereDatumISO } from './calculator.js';
+import { sicherungsInhalt } from './sicherung.js';
+import { ERSPARNIS_KEY, leseArchiv, archivNachLoeschen, fuehreArchiveZusammen } from './ersparnis.js';
+import { BEWERTUNG_KEY, leseBewertungsStand, ersterEintragZeit, darfBewertungAnfragen } from './bewertung.js';
 
 // Eigenes, in der App enthaltenes Plugin (kein Fremdpaket): Texterkennung auf
 // dem Gerät. iOS: ios/App/App/TextErkennungPlugin.swift (Apple Vision),
@@ -37,6 +40,15 @@ const Kauf = registerPlugin('Kauf');
 // Android: android/app/src/main/java/com/abowarner/pro/MailSicherungPlugin.java.
 // Die App verschickt nichts selbst, keine neue Berechtigung.
 const MailSicherung = registerPlugin('MailSicherung');
+
+// Eigenes Plugin "Bitte um Bewertung" (ab 2.2.0), nur iPhone: ruft das offizielle
+// Bewertungsfenster von Apple auf (ios/App/App/BewertungPlugin.swift, StoreKit).
+// Ob und wann es erscheint, entscheidet Apple. Android: bewusst nicht eingebaut
+// (Begründung in store-assets/BERICHT-2.2.0-AUFTRAG2.md).
+const Bewertung = registerPlugin('Bewertung');
+
+// Adresse für "App weiterempfehlen" (ab 2.2.0).
+export const WEBSEITE = 'https://abo-warner-pro.com';
 
 // Dateizugriff für speicher.js: app-eigenes, dauerhaftes Datenverzeichnis.
 const dateien = {
@@ -111,19 +123,44 @@ async function mitAenderung(vorgang) {
     return ergebnis;
 }
 
+// --- Ersparnis-Archiv (ab 2.2.0, siehe ersparnis.js): gelöschte Kündigungen ---
+function holeArchiv() {
+    try {
+        return leseArchiv(lokal.lies(ERSPARNIS_KEY));
+    } catch (error) {
+        return [];
+    }
+}
+
+function schreibeArchiv(archiv) {
+    try {
+        lokal.schreibe(ERSPARNIS_KEY, JSON.stringify(archiv));
+    } catch (error) {
+        // Zusatzfunktion: ein voller Speicher darf das Löschen nicht verhindern.
+    }
+}
+
+// --- Bitte um Bewertung (ab 2.2.0, siehe bewertung.js) ---
+function holeBewertungsStand() {
+    try {
+        return leseBewertungsStand(lokal.lies(BEWERTUNG_KEY));
+    } catch (error) {
+        return leseBewertungsStand('');
+    }
+}
+
 function sicherungsDateiname() {
     return `abo-warner-export-${formatiereDatumISO(new Date())}.json`;
 }
 
-// Schreibt die normale Sicherungsdatei (JSON-Liste der Abos, Format unverändert seit
-// 2.0.1) in den Cache-Ordner. Rückgabe: { dateiname, anzahl }.
+// Schreibt die normale Sicherungsdatei in den Cache-Ordner. Rückgabe: { dateiname, anzahl }.
 async function schreibeSicherungsdatei() {
     const abos = await ladeFuerAusgabe();
     const dateiname = sicherungsDateiname();
     await Filesystem.writeFile({
         path: dateiname,
         directory: Directory.Cache,
-        data: JSON.stringify(abos, null, 2),
+        data: sicherungsInhalt(abos, holeArchiv()),
         encoding: Encoding.UTF8
     });
     return { dateiname, anzahl: abos.length };
@@ -170,7 +207,19 @@ window.api = {
     // werden konnte. Die Oberfläche muss ihn anzeigen.
     saveAbo: (neuesAbo) => mitAenderung(() => speicher.aendere((abos) => [...abos, neuesAbo])),
 
-    deleteAbo: (id) => mitAenderung(() => speicher.aendere((abos) => abos.filter((abo) => abo.id !== id))),
+    // Gelöschte Kündigung: ihre Ersparnis bleibt im Archiv (erst nach dem Speichern).
+    deleteAbo: (id) => mitAenderung(async () => {
+        let geloescht = null;
+        const ergebnis = await speicher.aendere((abos) => {
+            geloescht = abos.find((abo) => abo.id === id) || null;
+            return abos.filter((abo) => abo.id !== id);
+        });
+        if (geloescht) schreibeArchiv(archivNachLoeschen(holeArchiv(), geloescht));
+        return ergebnis;
+    }),
+
+    // Ersparnis-Archiv für die Übersicht (siehe ersparnis.js).
+    ersparnisArchiv: () => holeArchiv(),
 
     updateAbo: (aktualisiertesAbo) => mitAenderung(() => speicher.aendere((abos) => {
         if (!abos.some((abo) => abo.id === aktualisiertesAbo.id)) throw new Error('Abo nicht gefunden');
@@ -241,11 +290,58 @@ window.api = {
     // zusätzliches Sicherheitsnetz wird der bisherige Bestand vorher in
     // einer eigenen Datei im App-Datenverzeichnis abgelegt (überschreibt nur
     // die vorherige dieser Art, wird nirgendwohin übertragen).
-    ersetzeAlleAbos: async (neueAbos) => {
+    // ersparnis: gelöschte Kündigungen aus der Sicherung (ab 2.2.0), werden mit den
+    // vorhandenen zusammengeführt (jede id nur einmal, siehe ersparnis.js).
+    ersetzeAlleAbos: async (neueAbos, ersparnis = []) => {
         const ergebnis = await speicher.ersetze(neueAbos, (bisherige) =>
             dateien.schreibe('abos-vor-wiederherstellung.json', JSON.stringify(bisherige, null, 2)));
         aendereStand((stand) => merkeWiederherstellung(stand, Date.now()));
+        if (ersparnis.length > 0) schreibeArchiv(fuehreArchiveZusammen(holeArchiv(), ersparnis));
         return ergebnis;
+    },
+
+    // Bitte um Bewertung (ab 2.2.0): fragt Apples Fenster an, wenn die Regeln in
+    // bewertung.js es erlauben. Rückgabe: true, wenn angefragt wurde.
+    bewertung: {
+        anfragen: async (abos) => {
+            const jetzt = Date.now();
+            const plattform = Capacitor.isNativePlatform() ? Capacitor.getPlatform() : 'web';
+            const darf = darfBewertungAnfragen({
+                plattform,
+                anzahl: abos.length,
+                ersterEintrag: ersterEintragZeit(abos, holeStand().ersterEintrag, jetzt),
+                letzteAnfrage: holeBewertungsStand().letzteAnfrage,
+                jetzt
+            });
+            if (!darf) return false;
+            // Zuerst merken: Auch wenn Apple das Fenster nicht zeigt, erst in 120 Tagen wieder.
+            try {
+                lokal.schreibe(BEWERTUNG_KEY, JSON.stringify({ letzteAnfrage: jetzt }));
+            } catch (error) {
+                return false;
+            }
+            await Bewertung.anfragen();
+            return true;
+        }
+    },
+
+    // "App weiterempfehlen" (ab 2.2.0): normales Teilen-Menü mit Text und Adresse.
+    // Abbrechen ist kein Fehler.
+    weiterempfehlen: async () => {
+        const inhalt = { title: t('empfehlen.titel'), text: t('empfehlen.text'), url: WEBSEITE };
+        try {
+            if (Capacitor.isNativePlatform()) {
+                await Share.share({ ...inhalt, dialogTitle: t('empfehlen.titel') });
+            } else if (navigator.share) {
+                await navigator.share(inhalt);
+            } else {
+                return { erfolgreich: false, nichtVerfuegbar: true };
+            }
+            return { erfolgreich: true };
+        } catch (error) {
+            if (/cancel|abort/i.test(`${error?.name || ''} ${error?.message || ''}`)) return { erfolgreich: false, abgebrochen: true };
+            throw error;
+        }
     },
 
     // "Übersicht als PDF": bytes ist die lokal erzeugte PDF-Datei (Uint8Array).

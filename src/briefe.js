@@ -156,6 +156,57 @@ const FASSUNGEN = {
     }
 };
 
+// Nachfass-Schreiben (ab 2.2.0, "Bestätigung da?" -> "Nein"): Bitte um schriftliche
+// Bestätigung der Kündigung mit dem Datum des Vertragsendes. d = Tag der Kündigung
+// (ausgeschrieben wie das Briefdatum) oder '' bei Einträgen ohne gespeichertes Datum.
+const NACHFASS_FR = {
+    betreff: (a) => zeilen(`Objet : demande de confirmation de résiliation – ${a.abo}`, a.vertrag && `Numéro de contrat : ${a.vertrag}`, a.kunde && `Numéro de client : ${a.kunde}`),
+    kern: (d) => `${d ? `Le ${d}, je vous ai informés` : 'Je vous ai informés'} de ma décision de résilier le contrat mentionné en objet. À ce jour, je n’ai reçu aucune confirmation.`,
+    bestaetigung: (email) => `Je vous remercie de bien vouloir me confirmer cette résiliation par écrit${email ? `, à l’adresse ${email},` : ''} en précisant la date de fin du contrat.`
+};
+
+const NACHFASS = {
+    de: {
+        betreff: (a) => zeilen(`Bitte um Kündigungsbestätigung: ${a.abo}`, a.vertrag && `Vertragsnummer: ${a.vertrag}`, a.kunde && `Kundennummer: ${a.kunde}`),
+        kern: (d) => `${d ? `am ${d} habe ich` : 'ich habe'} den oben genannten Vertrag gekündigt. Eine Bestätigung der Kündigung habe ich bisher nicht erhalten.`,
+        bestaetigung: (email) => `Bitte bestätigen Sie mir die Kündigung schriftlich${email ? ` per E-Mail an ${email}` : ''} und nennen Sie mir dabei das Datum, an dem der Vertrag endet.`
+    },
+    'en-GB': {
+        betreff: (a) => zeilen(`Request for confirmation of cancellation – ${a.abo}`, a.vertrag && `Contract number: ${a.vertrag}`, a.kunde && `Customer number: ${a.kunde}`),
+        kern: (d) => `${d ? `On ${d} I gave notice` : 'I have given notice'} to cancel the above contract. I have not yet received confirmation of the cancellation.`,
+        bestaetigung: (email) => `Please confirm the cancellation in writing${email ? ` by email to ${email}` : ''} and let me know the date on which the contract ends.`
+    },
+    'en-US': {
+        betreff: (a) => zeilen(`Re: Request for cancellation confirmation – ${a.abo}`, a.vertrag && `Contract number: ${a.vertrag}`, a.kunde && `Customer number: ${a.kunde}`),
+        kern: (d) => `${d ? `On ${d}, I requested` : 'I have requested'} cancellation of the contract listed above. I have not yet received confirmation.`,
+        bestaetigung: (email) => `Please send me written confirmation of the cancellation${email ? ` by email at ${email}` : ''}, including the date on which the contract ends.`
+    },
+    'es-ES': {
+        betreff: (a) => zeilen(`Asunto: solicitud de confirmación de baja – ${a.abo}`, a.vertrag && `Número de contrato: ${a.vertrag}`, a.kunde && `Número de cliente: ${a.kunde}`),
+        kern: (d) => `${d ? `El ${d} les comuniqué` : 'Les comuniqué'} mi decisión de dar de baja el contrato arriba indicado. Hasta la fecha no he recibido confirmación.`,
+        bestaetigung: (email) => `Les ruego que me confirmen la baja por escrito${email ? `, en la dirección de correo electrónico ${email},` : ''} indicando la fecha de finalización del contrato.`
+    },
+    'es-LA': {
+        betreff: (a) => zeilen(`Asunto: solicitud de confirmación de cancelación – ${a.abo}`, a.vertrag && `Número de contrato: ${a.vertrag}`, a.kunde && `Número de cliente: ${a.kunde}`),
+        kern: (d) => `${d ? `El ${d} solicité` : 'Solicité'} la cancelación del contrato arriba indicado. Hasta la fecha no he recibido ninguna confirmación.`,
+        bestaetigung: (email) => `Les agradeceré que me confirmen la cancelación por escrito${email ? `, al correo electrónico ${email},` : ''} indicando la fecha de terminación del contrato.`
+    },
+    'fr-FR': NACHFASS_FR,
+    'fr-BE': NACHFASS_FR,
+    'fr-CH': NACHFASS_FR,
+    'fr-CA': NACHFASS_FR,
+    'pt-BR': {
+        betreff: (a) => zeilen(`Assunto: solicitação de confirmação de cancelamento – ${a.abo}`, a.vertrag && `Número do contrato: ${a.vertrag}`, a.kunde && `Número de cliente: ${a.kunde}`),
+        kern: (d) => `${d ? `Em ${d}, solicitei` : 'Solicitei'} o cancelamento do contrato acima indicado. Até o momento, não recebi nenhuma confirmação.`,
+        bestaetigung: (email) => `Peço que confirmem o cancelamento por escrito${email ? `, pelo e-mail ${email},` : ''} informando a data de encerramento do contrato.`
+    },
+    'pt-PT': {
+        betreff: (a) => zeilen(`Assunto: pedido de confirmação da denúncia do contrato – ${a.abo}`, a.vertrag && `Número do contrato: ${a.vertrag}`, a.kunde && `Número de cliente: ${a.kunde}`),
+        kern: (d) => `${d ? `Em ${d}, comuniquei` : 'Comuniquei'} a denúncia do contrato acima identificado. Até à data, não recebi qualquer confirmação.`,
+        bestaetigung: (email) => `Agradeço que me confirmem a cessação do contrato por escrito${email ? `, para o endereço ${email},` : ''} indicando a respetiva data.`
+    }
+};
+
 export const BRIEF_FASSUNGEN = Object.keys(FASSUNGEN);
 
 const STANDARD_REIHENFOLGE = ['absender', 'versandart', 'empfaenger', 'datum', 'betreff', 'anrede', 'kern', 'bestaetigung', 'gruss'];
@@ -163,10 +214,13 @@ const STANDARD_REIHENFOLGE = ['absender', 'versandart', 'empfaenger', 'datum', '
 // Bausteine des Briefs in Reihenfolge: [{ art, text }]. Leere Angaben entfallen.
 //   angaben: { absender: [Zeilen], empfaenger, name, email, plzOrt, vertrag, kunde, abo }
 //   einschreiben: nur dann steht der Versandvermerk im Brief.
-export function briefBloecke(fassung, angaben, heute, einschreiben = false) {
-    const f = FASSUNGEN[fassung] || FASSUNGEN['en-GB'];
+//   nachfass: { gekuendigtAm: Date|null } -> Nachfass-Schreiben statt Kündigung (ab 2.2.0).
+export function briefBloecke(fassung, angaben, heute, einschreiben = false, nachfass = null) {
+    const grund = FASSUNGEN[fassung] ? fassung : 'en-GB';
+    const f = nachfass ? { ...FASSUNGEN[grund], ...NACHFASS[grund] } : FASSUNGEN[grund];
     // Deutsch: Datum wie bisher TT.MM.JJJJ, sonst ausgeschrieben.
-    const datum = fassung === 'de' ? formatiereDatum(heute) : langesDatum(heute, f.locale);
+    const schreibeDatum = (d) => (grund === 'de' ? formatiereDatum(d) : langesDatum(d, f.locale));
+    const datum = schreibeDatum(heute);
     const bloecke = {
         absender: angaben.absender.filter(Boolean).join('\n'),
         empfaenger: angaben.empfaenger,
@@ -174,7 +228,7 @@ export function briefBloecke(fassung, angaben, heute, einschreiben = false) {
         datum: f.datum(datum, ortAus(angaben.plzOrt)),
         betreff: f.betreff(angaben),
         anrede: f.anrede,
-        kern: f.kern,
+        kern: nachfass ? f.kern(nachfass.gekuendigtAm ? schreibeDatum(nachfass.gekuendigtAm) : '') : f.kern,
         bestaetigung: f.bestaetigung(angaben.email),
         gruss: f.gruss
     };

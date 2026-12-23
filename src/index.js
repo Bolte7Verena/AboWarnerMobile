@@ -8,8 +8,10 @@
 /* global __TEST_STAND__ */
 import './api.js';
 import { initSprache, wendeAufDokumentAn } from './i18n.js';
-import { zeigeAbos, neuesAboSpeichern, initDatenSichern, aktualisiereBeiNeuemTag, sicherePerMail } from './app.js';
+import { zeigeAbos, neuesAboSpeichern, initDatenSichern, aktualisiereBeiNeuemTag, sicherePerMail, beantworteNachfrage, frageBewertungNachSpeichern } from './app.js';
 import { zeigeSicherungsErinnerungFallsNoetig } from './sicherungserinnerung.js';
+import { zeigeBestaetigungsNachfrageFallsNoetig } from './bestaetigungsnachfrage.js';
+import { initWeiterempfehlen } from './weiterempfehlen.js';
 import { initDatePicker } from './datepicker.js';
 import { initBetragsfeld } from './betragsfeld.js';
 import { loescheFeldFehler, initFristAuswahl } from './pflichtfelder.js';
@@ -19,7 +21,7 @@ import { initHilfe } from './hilfe.js';
 import { initSprachwahl } from './sprachwahl.js';
 import { initFotoEinlesen } from './texterkennung.js';
 import { seedDemoDatenFallsNoetig } from './demo-seed.js';
-import { initPro, pruefeNeuenEintrag, zeigeDankFallsFaellig } from './pro-dialog.js';
+import { initPro, pruefeNeuenEintrag, zeigeDankFallsFaellig, dankAktiv } from './pro-dialog.js';
 
 // Globales Binding für UI-Elemente
 window.zeigeAbos = zeigeAbos;
@@ -128,7 +130,11 @@ document.addEventListener('DOMContentLoaded', async () => {
 
         document.getElementById('btn-speichern').addEventListener('click', async (e) => {
             e.preventDefault();
-            if (await neuesAboSpeichern()) schliesseAboModal();
+            if (await neuesAboSpeichern()) {
+                schliesseAboModal();
+                // Nur iPhone, nur unter den Bedingungen in bewertung.js (ab 2.2.0).
+                frageBewertungNachSpeichern();
+            }
         });
         document.getElementById('input-suche').addEventListener('input', () => zeigeAbos());
         document.addEventListener('visibilitychange', () => {
@@ -142,6 +148,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         initHilfe();
         initSprachwahl();
         initPro();
+        initWeiterempfehlen();
 
         initBetragsfeld(document.getElementById('input-kosten'));
 
@@ -180,22 +187,46 @@ document.addEventListener('DOMContentLoaded', async () => {
         // 5. Erst jetzt: App-UI rendern
         const alleAbos = await zeigeAbos();
 
-        // 6. Fälligkeitshinweis: bewusst in einem EIGENEN try/catch, getrennt
+        // 6. Hinweise beim Start (ab 2.2.0 immer höchstens einer), in dieser Reihenfolge:
+        //    Danke-Hinweis für Bestandskäufer, Fristen, "Bestätigung da?", alte Sicherung.
+        //    Was nicht drankommt, erscheint bei einem späteren Start.
+        // Der Danke-Hinweis kann schon offen sein (Store hat während zeigeAbos geantwortet),
+        // ebenso eine andere Meldung (z.B. Abo-Datei beschädigt): dann kein weiterer Hinweis.
+        let dankFaellig = dankAktiv() || !!document.querySelector('.modal-overlay:not([hidden])');
+        try {
+            dankFaellig = dankFaellig || window.api.pro.info().dankFaellig === true;
+        } catch (proFehler) {
+            // Pro-Stand unbekannt: wie ohne Danke-Hinweis.
+        }
+
+        // Fälligkeitshinweis: bewusst in einem EIGENEN try/catch, getrennt
         // vom restlichen Start-Ablauf. So kann ein Fehler an anderer Stelle
         // (z.B. bei der weiter unten folgenden nativen Benachrichtigungs-
         // Berechtigungsabfrage) den Hinweis niemals stillschweigend
         // unterdrücken — beide Plattformen sollen sich hier identisch
         // verhalten, unabhängig davon, was sonst noch im Start-Ablauf passiert.
-        let fristHinweisGezeigt = false;
-        try {
-            fristHinweisGezeigt = zeigeFaelligkeitshinweisFallsNoetig(alleAbos);
-        } catch (hinweisFehler) {
-            console.error('Fälligkeitshinweis konnte nicht angezeigt werden:', hinweisFehler);
+        let hinweisGezeigt = dankFaellig;
+        if (!hinweisGezeigt) {
+            try {
+                hinweisGezeigt = zeigeFaelligkeitshinweisFallsNoetig(alleAbos);
+            } catch (hinweisFehler) {
+                console.error('Fälligkeitshinweis konnte nicht angezeigt werden:', hinweisFehler);
+            }
         }
 
-        // 6b. Erinnerung an eine Sicherung (ab 2.2.0): nur, wenn kein Fristen-Hinweis kam.
+        // 6a. "Ist die Kündigungsbestätigung da?" (ab 2.2.0): nur ohne Danke und Fristen.
+        if (!hinweisGezeigt) {
+            try {
+                hinweisGezeigt = zeigeBestaetigungsNachfrageFallsNoetig(alleAbos, { antworte: beantworteNachfrage });
+            } catch (nachfrageFehler) {
+                console.error('Nachfrage zur Kündigungsbestätigung konnte nicht angezeigt werden:', nachfrageFehler);
+            }
+        }
+
+        // 6b. Erinnerung an eine Sicherung (ab 2.2.0): nur, wenn kein anderer Hinweis kam.
+        // Wird trotzdem immer aufgerufen: Sie merkt sich beim ersten Start den Beginn der Einträge.
         try {
-            zeigeSicherungsErinnerungFallsNoetig(alleAbos, { fristHinweisGezeigt, sichern: sicherePerMail });
+            zeigeSicherungsErinnerungFallsNoetig(alleAbos, { fristHinweisGezeigt: hinweisGezeigt, sichern: sicherePerMail });
         } catch (erinnerungFehler) {
             console.error('Sicherungs-Erinnerung konnte nicht angezeigt werden:', erinnerungFehler);
         }

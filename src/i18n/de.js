@@ -348,6 +348,33 @@ export default {
     'fuss.datenschutz': 'Datenschutz',
     'fuss.impressum': 'Impressum',
     'fuss.kontakt': 'Kontakt',
+    // Ab 2.2.0 (Auftrag 2): Bestätigung da?, Ersparnis, Kündigung zurücknehmen, Weiterempfehlen
+    'karte.bestaetigt': 'Bestätigung erhalten',
+    'zuruecknehmen.knopf': 'Kündigung zurücknehmen',
+    'zuruecknehmen.titel': 'Kündigung zurücknehmen?',
+    'zuruecknehmen.text': '„{name}“ gilt dann wieder als laufend. Vertragsende und Haken „Bestätigung erhalten“ werden entfernt, die Ersparnis zählt nicht mehr.',
+    'zuruecknehmen.ja': 'Zurücknehmen',
+    'gekuendigt.gespeichertTitel': 'Als gekündigt gespeichert',
+    'gekuendigt.sparst': 'Du sparst {betrag} im Jahr.',
+    'gekuendigt.sparstAb': 'Ab dem Vertragsende am {datum} sparst du {betrag} im Jahr.',
+    'gekuendigt.nachfrage': 'In {anzahl} Tagen fragt die App nach, ob die Kündigungsbestätigung da ist.',
+    'ersparnis.summe': 'Durch deine {anzahl} Kündigungen sparst du {betrag} im Jahr.',
+    'ersparnis.summe.eins': 'Durch deine Kündigung sparst du {betrag} im Jahr.',
+    'ersparnis.summeLaufend': 'Durch deine {anzahl} Kündigungen zahlst du {betrag} weniger im Jahr, sobald alle gekündigten Verträge beendet sind.',
+    'ersparnis.summeLaufend.eins': 'Durch deine Kündigung zahlst du {betrag} weniger im Jahr, sobald der Vertrag endet.',
+    'nachfrage.titel': 'Ist die Kündigungsbestätigung da?',
+    'nachfrage.text': 'Du hast „{name}“ am {datum} als gekündigt markiert. Hat der Anbieter die Kündigung inzwischen bestätigt?',
+    'nachfrage.ja': 'Ja',
+    'nachfrage.nein': 'Nein',
+    'nachfrage.spaeter': 'Später',
+    'nachfass.titel': 'Bitte um Bestätigung – {name}',
+    'nachfass.hinweis': 'Schick dem Anbieter dieses Schreiben. In 14 Tagen fragt die App noch einmal nach.',
+    'datei.nachfass': 'Kuendigungsbestaetigung',
+    'mitteilung.bestaetigungTitel': 'Kündigungsbestätigung',
+    'mitteilung.bestaetigungText': '{name}: Ist die Bestätigung deiner Kündigung angekommen?',
+    'empfehlen.knopf': 'App weiterempfehlen',
+    'empfehlen.titel': 'Abo-Warner Pro',
+    'empfehlen.text': 'Ich behalte meine Abos und Verträge mit Abo-Warner Pro im Blick: Kündigungsfristen, Kosten und fertige Kündigungsschreiben. Alles bleibt auf dem Handy.',
     'fuss.von': 'Von AppVektor',
     'rechtlich.datenschutz': 'Datenschutzerklärung',
     'rechtlich.impressum': 'Impressum',
@@ -377,6 +404,10 @@ export default {
 
                 <p><strong>Sichern (freiwillig):</strong> Tippst du auf „Sicherung erstellen“ oder „Per E-Mail sichern“, erstellt die App auf deinem Gerät eine Datei mit allen deinen Einträgen, auch mit Vertragsnummer, Kundennummer und Anschrift des Anbieters. Bei „Per E-Mail sichern“ übergibt die App diese Datei als Anhang an das Mailprogramm deines Geräts, gibt es keines, an das Teilen-Menü. Die App verschickt selbst nichts. Ob und an wen die Mail geht, entscheidest du im Mailprogramm. Verschickst du sie, überträgt sie dein E-Mail-Anbieter, und sie liegt danach in deinem Postfach (z.B. im Ordner „Gesendet“), bis du sie löschst; dafür gelten die Datenschutzbestimmungen deines E-Mail-Anbieters. AppVektor erhält die Datei nicht. Damit die App dich an eine Sicherung erinnern kann, speichert sie im lokalen Speicher der App nur, wann und auf welchem Weg zuletzt gesichert wurde, wann zuletzt etwas geändert wurde, seit wann Einträge vorhanden sind und ob du „Später“ gewählt hast.</p>
 
+                <p><strong>Kündigungen, Bestätigung und Ersparnis:</strong> Markierst du einen Eintrag als gekündigt, speichert die App am Eintrag zusätzlich, an welchem Tag du das getan hast, ob die Kündigungsbestätigung da ist und wann sie wieder nachfragt. Löschst du einen gekündigten Eintrag, merkt sie sich im lokalen Speicher der App nur Betrag, Währung, Turnus und Vertragsende dieser Kündigung (ohne Namen), damit die Ersparnis erhalten bleibt. Diese Angaben stehen auch in der Sicherungsdatei. Sie werden nicht übertragen.</p>
+                <p><strong>Bitte um Bewertung (nur iPhone):</strong> Gelegentlich fragt die App über die Schnittstelle von Apple an, ob Apple das Bewertungsfenster des App Store zeigen soll. Ob es erscheint, entscheidet Apple. Bewertest du die App, verarbeitet Apple die Bewertung nach seinen Datenschutzbestimmungen; die App erfährt nicht, ob und wie du bewertet hast. Im lokalen Speicher der App steht nur, wann zuletzt angefragt wurde.</p>
+                <p><strong>App weiterempfehlen (freiwillig):</strong> Der Knopf „App weiterempfehlen“ öffnet das Teilen-Menü deines Geräts mit einem kurzen Text und der Adresse abo-warner-pro.com. Ob und an wen du ihn schickst, entscheidest du; die App erfährt es nicht und überträgt selbst nichts.</p>
+
                 <h3>3. Server-Logs, Hosting und externe Dienste</h3>
                 <p>AppVektor betreibt keinen Server, der Daten aus der App empfängt; entsprechend fallen bei AppVektor keine Server-Logs zu deiner Nutzung der App an. Die von der App verwendeten Schriftarten sind lokal in der App gespeichert; die App lädt keine Inhalte von externen Servern nach. Es werden keine Analyse-, Tracking- oder Werbedienste eingebunden. Beziehst du die App über einen App-Store (z. B. Apple App Store oder Google Play), verarbeitet dessen Betreiber die dabei anfallenden Daten in eigener Verantwortung.</p>
                 <p>Ganz unten in der App findest du einen Link zu appvektor.com. Tippst du ihn an, öffnet sich die Website im Browser deines Geräts; dort gilt die Datenschutzerklärung der Website. Die App selbst überträgt dabei keine Daten.</p>
@@ -387,7 +418,7 @@ export default {
                 <p>Abo-Warner Pro verwendet keine Cookies, keine Analyse-Software und kein Nutzer-Tracking.</p>
 
                 <h3>5. Speicherdauer</h3>
-                <p>Deine Daten bleiben lokal gespeichert, bis du sie über die App löschst, bearbeitest oder die App deinstallierst. Die automatische Sicherheitskopie wird bei jeder Änderung mit geändert. Stellst du eine Sicherung wieder her, behält die App die vorherige Abo-Liste bis zur nächsten Wiederherstellung auf dem Gerät. War die Abo-Datei beschädigt, wird die beschädigte Datei auf dem Gerät aufgehoben, bis du die App deinstallierst. Für Daten in einer Gerätesicherung gelten die Regeln von Apple oder Google. Eine per E-Mail verschickte Sicherung bleibt in deinem Postfach, bis du sie dort löschst; das Deinstallieren der App löscht sie nicht.</p>
+                <p>Deine Daten bleiben lokal gespeichert, bis du sie über die App löschst, bearbeitest oder die App deinstallierst. Die automatische Sicherheitskopie wird bei jeder Änderung mit geändert. Stellst du eine Sicherung wieder her, behält die App die vorherige Abo-Liste bis zur nächsten Wiederherstellung auf dem Gerät. War die Abo-Datei beschädigt, wird die beschädigte Datei auf dem Gerät aufgehoben, bis du die App deinstallierst. Für Daten in einer Gerätesicherung gelten die Regeln von Apple oder Google. Eine per E-Mail verschickte Sicherung bleibt in deinem Postfach, bis du sie dort löschst; das Deinstallieren der App löscht sie nicht. Gemerkte Ersparnisse gelöschter Kündigungen bleiben im lokalen Speicher der App, bis du die App deinstallierst.</p>
 
                 <h3>6. Deine Rechte</h3>
                 <p>Da die App alle Daten ausschließlich lokal auf deinem Gerät speichert, kannst du dein Recht auf Auskunft, Berichtigung und Löschung (Art. 15, 16, 17 DSGVO) jederzeit direkt über die Funktionen „Bearbeiten“, „Löschen“ und „Sicherung erstellen“ (unter „Daten sichern“) in der App ausüben. Für weitergehende Anfragen wende dich an die im Impressum genannte Kontaktadresse. Zudem steht dir ein Beschwerderecht bei einer Datenschutz-Aufsichtsbehörde zu (Art. 77 DSGVO).</p>
@@ -503,6 +534,7 @@ export default {
                             <li><strong>Sicherung:</strong> beim Öffnen der App, wenn deine letzte Sicherung 60 Tage alt ist und du seitdem etwas geändert hast. Hast du noch nie gesichert, 60 Tage nach dem ersten Eintrag.</li>
                         </ul>
                         <p>Mitteilungen kommen nur, wenn du sie erlaubst. Bei „Jederzeit kündbar“ erinnert dich die App nicht an eine Frist, nur an das Ende einer Probezeit.</p>
+                        <p>Nach einer Kündigung fragt die App nach 14 Tagen, ob die Kündigungsbestätigung da ist. Mehr dazu unter „Was passiert nach dem Kündigen?“.</p>
                     </div>
                 </details>
 
@@ -516,6 +548,19 @@ export default {
                             <li><strong>Android:</strong> Ziehst du mit der Google-Sicherung auf ein neues Handy um, ist Pro normalerweise wieder da. Ohne Google-Sicherung kann die App nicht erkennen, dass du sie schon vor der Umstellung hattest. Schreib dann bitte an kontakt@appvektor.com und gib die Bestellnummer aus der Kaufbestätigung von Google Play an (sie beginnt mit „GPA.“).</li>
                             <li>Du hast die App schon vor der Umstellung gekauft und Pro fehlt nach einer Neuinstallation? Schreib uns an kontakt@appvektor.com, wir helfen dir.</li>
                         </ul>
+                    </div>
+                </details>
+
+                <details class="hilfe-frage">
+                    <summary>Was passiert nach dem Kündigen?</summary>
+                    <div class="hilfe-antwort">
+                        <ul>
+                            <li><strong>Bestätigung:</strong> 14 Tage nach „Abo als gekündigt markieren“ fragt die App beim Öffnen, ob die Kündigungsbestätigung da ist. Erlaubst du Mitteilungen, kommt zusätzlich eine Mitteilung. „Ja“ setzt auf der Karte den Haken „Bestätigung erhalten“, „Später“ fragt in 7 Tagen wieder.</li>
+                            <li><strong>Keine Bestätigung bekommen:</strong> Tippe auf „Nein“. Die App schreibt dir ein fertiges Schreiben, mit dem du die Bestätigung und das Vertragsende anforderst. In 14 Tagen fragt sie noch einmal.</li>
+                            <li><strong>Ersparnis:</strong> Unter den Summen steht, wie viel du durch deine Kündigungen im Jahr sparst (die Jahreskosten der gekündigten Abos). Läuft ein Vertrag noch, zählt sie erst ab dem Vertragsende.</li>
+                            <li><strong>Doch nicht gekündigt?</strong> Tippe auf „Bearbeiten“ und dann auf „Kündigung zurücknehmen“.</li>
+                        </ul>
+                        <p>Den Haken „Bestätigung erhalten“ kannst du auf der Karte jederzeit setzen oder wieder wegnehmen.</p>
                     </div>
                 </details>
 

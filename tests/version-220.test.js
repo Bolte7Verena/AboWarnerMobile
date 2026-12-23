@@ -8,7 +8,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { SPRACHEN, t, setzeSprache } from '../src/i18n.js';
-import { pruefeSicherung, dekodiereDatei } from '../src/sicherung.js';
+import { pruefeSicherung, dekodiereDatei, sicherungsInhalt } from '../src/sicherung.js';
 import {
     leseStand, schreibeStand, leererStand, kalenderTage, aeltesteIdZeit, ergaenzeErstenEintrag,
     merkeAenderung, merkeSicherung, merkeWiederherstellung, merkeSpaeter, letzteSicherungInfo, ermittleErinnerung,
@@ -168,8 +168,10 @@ test('Alte Sicherungen bleiben lesbar (2.0.1-Format, Objekt mit "abos", 2.1.0 mi
     const r = pruefeSicherung(JSON.stringify([voll]));
     assert.ok(r.ok);
     assert.equal(r.abos[0].vertragspartner, 'Musterfirma');
-    // Sicherungsformat ist unverändert: genau das JSON-Array, das exportAbos schreibt
-    assert.match(lies('src/api.js'), /data: JSON\.stringify\(abos, null, 2\)/);
+    // Sicherungsformat: ohne gelöschte Kündigungen weiter genau das JSON-Array (ab 2.2.0
+    // sonst ein Objekt mit "abos", siehe tests/version-220b.test.js)
+    assert.match(lies('src/api.js'), /data: sicherungsInhalt\(abos, holeArchiv\(\)\)/);
+    assert.equal(sicherungsInhalt([voll], []), JSON.stringify([voll], null, 2));
 });
 
 test('Wiederherstellen: Dateiauswahl nicht auf .json beschränkt, Android ganz ohne Filter, Inhalt entscheidet', () => {
@@ -240,11 +242,12 @@ const fragen = (html) => [...html.matchAll(/<details class="hilfe-frage">\s*<sum
 test('Hilfe: Fragen in der verlangten Reihenfolge, danach die übrigen Inhalte', () => {
     const de = fragen(SPRACHEN.de['hilfe.inhalt']);
     assert.deepEqual(de.slice(0, 8).map((f) => f.frage), FRAGEN_DE);
-    assert.deepEqual(de.slice(8).map((f) => f.frage), ['Was bedeutet die Frist?', 'Was bedeuten Rot, Gelb und Grün?', 'In welcher Währung stehen die Summen?']);
+    // Ab 2.2.0 (Auftrag 2) kommt "Was passiert nach dem Kündigen?" dazu.
+    assert.deepEqual(de.slice(8).map((f) => f.frage), ['Was passiert nach dem Kündigen?', 'Was bedeutet die Frist?', 'Was bedeuten Rot, Gelb und Grün?', 'In welcher Währung stehen die Summen?']);
     for (const l of LANG) {
         const html = SPRACHEN[l]['hilfe.inhalt'];
-        assert.equal(fragen(html).length, 11, l);
-        assert.equal((html.match(/<details/g) || []).length, 11, `${l}: alles steckt in Fragen`);
+        assert.equal(fragen(html).length, 12, l);
+        assert.equal((html.match(/<details/g) || []).length, 12, `${l}: alles steckt in Fragen`);
         assert.ok(!html.includes('<h3>'), `${l}: keine alten Überschriften`);
         assert.match(html, /hilfe-schluss/, `${l}: "Noch Fragen?" am Ende`);
     }
@@ -360,6 +363,7 @@ test('Sicherung zählt nur, wenn das Handy kein Abbrechen meldet (Code-Prüfung 
 test('Erinnerung nicht gleichzeitig mit dem Fristen-Hinweis (Code-Prüfung)', () => {
     const e = lies('src/sicherungserinnerung.js');
     assert.match(e, /if \(!erinnerung \|\| fristHinweisGezeigt\) return false;/);
-    assert.match(lies('src/index.js'), /fristHinweisGezeigt = zeigeFaelligkeitshinweisFallsNoetig\(alleAbos\)/);
+    assert.match(lies('src/index.js'), /hinweisGezeigt = zeigeFaelligkeitshinweisFallsNoetig\(alleAbos\)/);
+    assert.match(lies('src/index.js'), /zeigeSicherungsErinnerungFallsNoetig\(alleAbos, \{ fristHinweisGezeigt: hinweisGezeigt,/);
     assert.match(lies('src/faelligkeitshinweis.js'), /if \(roteAbos\.length === 0\) return false;/);
 });

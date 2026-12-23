@@ -182,7 +182,7 @@ try {
             await ev(`document.getElementById('btn-hilfe').click()`);
             await warte(100);
             const hilfe = await ev(`(() => { const d = [...document.querySelectorAll('#hilfe-modal-overlay details.hilfe-frage')]; return { anzahl: d.length, offen: d.filter((x) => x.open).length, fokus: document.activeElement.id }; })()`);
-            pruefe(`${k} Hilfe: 11 Fragen, alle zu, Fokus auf Schließen`, hilfe.anzahl === 11 && hilfe.offen === 0 && hilfe.fokus === 'btn-hilfe-schliessen', JSON.stringify(hilfe));
+            pruefe(`${k} Hilfe: 12 Fragen, alle zu, Fokus auf Schließen`, hilfe.anzahl === 12 && hilfe.offen === 0 && hilfe.fokus === 'btn-hilfe-schliessen', JSON.stringify(hilfe));
             pruefe(`${k} Hilfe zu: Layout`, (await ev(LAYOUT_PRUEFUNG)).length === 0, JSON.stringify(await ev(LAYOUT_PRUEFUNG)));
             await bild(`${k}-3-hilfe`);
             // per Tastatur (wie Vorleseprogramm/Schalter): Fokus auf erste Frage, Enter öffnet

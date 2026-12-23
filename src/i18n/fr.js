@@ -347,6 +347,33 @@ export default {
     'fuss.datenschutz': 'Confidentialité',
     'fuss.impressum': 'Mentions légales',
     'fuss.kontakt': 'Contact',
+    // Ab 2.2.0 (Auftrag 2): Bestätigung da?, Ersparnis, Kündigung zurücknehmen, Weiterempfehlen
+    'karte.bestaetigt': 'Confirmation reçue',
+    'zuruecknehmen.knopf': 'Annuler la résiliation',
+    'zuruecknehmen.titel': 'Annuler la résiliation ?',
+    'zuruecknehmen.text': '« {name} » sera de nouveau considéré comme en cours. La date de fin et la coche « Confirmation reçue » sont supprimées, et l’économie n’est plus comptée.',
+    'zuruecknehmen.ja': 'Annuler la résiliation',
+    'gekuendigt.gespeichertTitel': 'Enregistré comme résilié',
+    'gekuendigt.sparst': 'Vous économisez {betrag} par an.',
+    'gekuendigt.sparstAb': 'À partir de la fin du contrat, le {datum}, vous économiserez {betrag} par an.',
+    'gekuendigt.nachfrage': 'Dans {anzahl} jours, l’application vous demandera si la confirmation de résiliation est arrivée.',
+    'ersparnis.summe': 'Grâce à vos {anzahl} résiliations, vous économisez {betrag} par an.',
+    'ersparnis.summe.eins': 'Grâce à votre résiliation, vous économisez {betrag} par an.',
+    'ersparnis.summeLaufend': 'Grâce à vos {anzahl} résiliations, vous paierez {betrag} de moins par an dès que tous les contrats résiliés auront pris fin.',
+    'ersparnis.summeLaufend.eins': 'Grâce à votre résiliation, vous paierez {betrag} de moins par an dès la fin du contrat.',
+    'nachfrage.titel': 'Avez-vous reçu la confirmation de résiliation ?',
+    'nachfrage.text': 'Vous avez marqué « {name} » comme résilié le {datum}. Le prestataire a-t-il confirmé la résiliation ?',
+    'nachfrage.ja': 'Oui',
+    'nachfrage.nein': 'Non',
+    'nachfrage.spaeter': 'Plus tard',
+    'nachfass.titel': 'Demande de confirmation – {name}',
+    'nachfass.hinweis': 'Envoyez ce courrier au prestataire. L’application vous reposera la question dans 14 jours.',
+    'datei.nachfass': 'Confirmation-resiliation',
+    'mitteilung.bestaetigungTitel': 'Confirmation de résiliation',
+    'mitteilung.bestaetigungText': '{name} : avez-vous reçu la confirmation de votre résiliation ?',
+    'empfehlen.knopf': 'Recommander l’application',
+    'empfehlen.titel': 'Abo-Warner Pro',
+    'empfehlen.text': 'Je garde un œil sur mes abonnements et contrats avec Abo-Warner Pro : délais de résiliation, coûts et lettres de résiliation prêtes à l’emploi. Tout reste sur le téléphone.',
     'fuss.von': 'Un produit d’AppVektor',
     'rechtlich.datenschutz': 'Politique de confidentialité',
     'rechtlich.impressum': 'Mentions légales',
@@ -378,6 +405,10 @@ export default {
 
                 <p><strong>Sauvegardes (facultatif) :</strong> Si vous touchez « Créer une sauvegarde » ou « Sauvegarder par e-mail », l’application crée sur votre appareil un fichier contenant toutes vos entrées, y compris le numéro de contrat, le numéro de client et l’adresse du prestataire. Avec « Sauvegarder par e-mail », l’application transmet ce fichier en pièce jointe à l’application de messagerie de votre appareil ou, à défaut, au menu de partage. L’application n’envoie rien elle-même. Vous décidez dans votre messagerie si l’e-mail est envoyé et à qui. Si vous l’envoyez, votre fournisseur de messagerie le transmet et il se trouve ensuite dans votre boîte mail (p. ex. dans le dossier « Envoyés ») jusqu’à ce que vous le supprimiez ; la politique de confidentialité de votre fournisseur de messagerie s’applique. AppVektor ne reçoit pas le fichier. Pour pouvoir vous rappeler de sauvegarder, l’application enregistre dans sa mémoire locale uniquement quand et comment la dernière sauvegarde a été faite, quand une modification a eu lieu pour la dernière fois, depuis quand des entrées existent et si vous avez choisi « Plus tard ».</p>
 
+                <p><strong>Résiliations, confirmation et économies :</strong> Lorsque vous marquez une entrée comme résiliée, l’application enregistre aussi avec elle le jour où vous l’avez fait, si la confirmation de résiliation est arrivée et quand elle vous reposera la question. Si vous supprimez une entrée résiliée, elle ne conserve dans le stockage local de l’application que le montant, la devise, la périodicité et la date de fin de cette résiliation (sans le nom), afin que l’économie reste comptée. Ces informations figurent aussi dans le fichier de sauvegarde. Elles ne sont pas transmises.</p>
+                <p><strong>Demande d’évaluation (iPhone uniquement) :</strong> De temps en temps, l’application demande, via l’interface d’Apple, si Apple doit afficher la fenêtre d’évaluation de l’App Store. C’est Apple qui décide si elle apparaît. Si vous évaluez l’application, Apple traite l’évaluation selon sa politique de confidentialité ; l’application ne sait pas si ni comment vous l’avez évaluée. Le stockage local de l’application n’enregistre que la date de la dernière demande.</p>
+                <p><strong>Recommander l’application (facultatif) :</strong> Le bouton « Recommander l’application » ouvre le menu de partage de votre appareil avec un court texte et l’adresse abo-warner-pro.com. Vous décidez si vous l’envoyez et à qui ; l’application ne le sait pas et ne transmet rien elle-même.</p>
+
                 <h3>3. Journaux de serveur, hébergement et services externes</h3>
                 <p>AppVektor n’exploite aucun serveur recevant des données de l’application ; AppVektor ne dispose donc d’aucun journal de serveur concernant votre utilisation de l’application. Les polices utilisées par l’application sont enregistrées localement dans l’application ; l’application ne charge aucun contenu depuis des serveurs externes. Aucun service d’analyse, de suivi ou de publicité n’est intégré. Si vous obtenez l’application via une boutique d’applications (p. ex. Apple App Store ou Google Play), son exploitant traite les données qui en résultent sous sa propre responsabilité.</p>
                 <p>Tout en bas de l’application, vous trouverez un lien vers appvektor.com. Si vous le touchez, le site s’ouvre dans le navigateur de votre appareil ; la politique de confidentialité du site s’y applique. L’application elle-même ne transmet aucune donnée à cette occasion.</p>
@@ -388,7 +419,7 @@ export default {
                 <p>Abo-Warner Pro n’utilise ni cookies, ni logiciel d’analyse, ni suivi des utilisateurs.</p>
 
                 <h3>5. Durée de conservation</h3>
-                <p>Vos données restent enregistrées localement jusqu’à ce que vous les supprimiez ou les modifiiez dans l’application, ou jusqu’à la désinstallation de l’application. La copie de sécurité automatique est mise à jour à chaque modification. Si vous restaurez une sauvegarde, l’application conserve sur l’appareil la liste précédente des abonnements jusqu’à la restauration suivante. Si le fichier des abonnements était endommagé, le fichier endommagé est conservé sur l’appareil jusqu’à la désinstallation de l’application. Les données d’une sauvegarde de l’appareil sont soumises aux règles d’Apple ou de Google. Une sauvegarde envoyée par e-mail reste dans votre boîte mail jusqu’à ce que vous l’y supprimiez ; la désinstallation de l’application ne la supprime pas.</p>
+                <p>Vos données restent enregistrées localement jusqu’à ce que vous les supprimiez ou les modifiiez dans l’application, ou jusqu’à la désinstallation de l’application. La copie de sécurité automatique est mise à jour à chaque modification. Si vous restaurez une sauvegarde, l’application conserve sur l’appareil la liste précédente des abonnements jusqu’à la restauration suivante. Si le fichier des abonnements était endommagé, le fichier endommagé est conservé sur l’appareil jusqu’à la désinstallation de l’application. Les données d’une sauvegarde de l’appareil sont soumises aux règles d’Apple ou de Google. Une sauvegarde envoyée par e-mail reste dans votre boîte mail jusqu’à ce que vous l’y supprimiez ; la désinstallation de l’application ne la supprime pas. Les économies mémorisées des résiliations supprimées restent dans le stockage local de l’application jusqu’à sa désinstallation.</p>
 
                 <h3>6. Vos droits</h3>
                 <p>L’application enregistrant toutes les données exclusivement sur votre appareil, vous pouvez exercer à tout moment vos droits d’accès, de rectification et d’effacement (art. 15, 16 et 17 RGPD) directement via les fonctions « Modifier », « Supprimer » et « Créer une sauvegarde » (sous « Sauvegarder vos données ») de l’application. Pour toute autre demande, veuillez utiliser l’adresse de contact indiquée dans les mentions légales. Vous avez également le droit d’introduire une réclamation auprès d’une autorité de contrôle de la protection des données (art. 77 RGPD).</p>
@@ -506,6 +537,7 @@ export default {
                             <li><strong>Sauvegarde :</strong> à l’ouverture de l’application, si votre dernière sauvegarde date de 60 jours et que vous avez modifié quelque chose depuis. Si vous n’avez jamais sauvegardé, 60 jours après votre première entrée.</li>
                         </ul>
                         <p>Les notifications n’apparaissent que si vous les autorisez. Avec « Résiliable à tout moment », l’application ne vous rappelle aucun délai, seulement la fin d’une période d’essai.</p>
+                        <p>Après une résiliation, l’application vous demande au bout de 14 jours si la confirmation est arrivée. Voir « Que se passe-t-il après la résiliation ? ».</p>
                     </div>
                 </details>
 
@@ -519,6 +551,19 @@ export default {
                             <li><strong>Android :</strong> si vous passez à un nouveau téléphone avec la sauvegarde Google, Pro revient normalement automatiquement. Sans sauvegarde Google, l’application ne peut pas savoir que vous l’aviez avant le passage au nouveau modèle. Dans ce cas, écrivez à kontakt@appvektor.com en indiquant le numéro de commande figurant dans la confirmation d’achat de Google Play (il commence par « GPA. »).</li>
                             <li>Vous aviez acheté l’application avant le passage au nouveau modèle et Pro a disparu après une réinstallation ? Écrivez-nous à kontakt@appvektor.com, nous vous aiderons.</li>
                         </ul>
+                    </div>
+                </details>
+
+                <details class="hilfe-frage">
+                    <summary>Que se passe-t-il après la résiliation ?</summary>
+                    <div class="hilfe-antwort">
+                        <ul>
+                            <li><strong>Confirmation :</strong> 14 jours après « Marquer l’abonnement comme résilié », l’application vous demande à l’ouverture si la confirmation de résiliation est arrivée. Si vous autorisez les notifications, vous recevez aussi une notification. « Oui » ajoute la coche « Confirmation reçue » sur la carte ; « Plus tard » repose la question dans 7 jours.</li>
+                            <li><strong>Pas de confirmation :</strong> Touchez « Non ». L’application rédige un courrier prêt à l’emploi pour demander la confirmation et la date de fin du contrat. Elle repose la question dans 14 jours.</li>
+                            <li><strong>Économies :</strong> Sous les totaux, vous voyez combien vos résiliations vous font économiser par an (le coût annuel des abonnements résiliés). Si un contrat court encore, l’économie ne compte qu’à partir de sa date de fin.</li>
+                            <li><strong>Finalement pas résilié ?</strong> Touchez « Modifier », puis « Annuler la résiliation ».</li>
+                        </ul>
+                        <p>Vous pouvez cocher ou décocher « Confirmation reçue » sur la carte à tout moment.</p>
                     </div>
                 </details>
 
