@@ -147,3 +147,26 @@ test('Fund 11: Hilfe 12 Fragen, je Antwort höchstens 4 Schritte, je Schritt hö
         }
     }
 });
+
+test('Fund 9: Android „Per E-Mail sichern“ zählt nur eine gewählte Mail-App (Quelltext)', () => {
+    const java = lies('android/app/src/main/java/com/abowarner/pro/MailSicherungPlugin.java');
+    // Auswahl meldet die gewählte App über einen PendingIntent an einen eigenen Empfänger.
+    assert.match(java, /Intent\.createChooser\([^;]*getIntentSender\(\)\)/);
+    assert.match(java, /PendingIntent\.FLAG_MUTABLE/);
+    assert.match(java, /meldung\.setPackage\(context\.getPackageName\(\)\)/, 'ausdrücklich nur an die eigene App');
+    assert.match(java, /EXTRA_CHOSEN_COMPONENT/);
+    assert.match(java, /RECEIVER_NOT_EXPORTED/);
+    assert.match(java, /unregisterReceiver\(empfaenger\)/, 'nach Gebrauch abgemeldet');
+    // Das bloße Verlassen der App (Home-Taste, Bildschirm aus) zählt nicht mehr.
+    assert.doesNotMatch(java, /handleOnStop/);
+    assert.doesNotMatch(java, /verlassen \|\|/);
+    assert.match(java, /if \(gewaehlt \|\| result\.getResultCode\(\) == Activity\.RESULT_OK\)/);
+    // Nur ein Mailprogramm: direkt öffnen, Start gilt als gewählt.
+    assert.match(java, /start = ziele\.get\(0\);\s*\n\s*gewaehlt = true;/);
+    // Meldung nach der Rückkehr geht nicht verloren: kurz warten.
+    assert.match(java, /postDelayed\(wartenEnde, WARTEN_AUF_MELDUNG_MS\)/);
+    assert.match(java, /if \(wartenderAufruf != null\) schliesseAb\(wartenderAufruf, true\)/);
+    // Keine neue Berechtigung im eigenen Manifest.
+    const manifest = lies('android/app/src/main/AndroidManifest.xml');
+    assert.deepEqual([...manifest.matchAll(/<uses-permission[^>]*android:name="([^"]+)"/g)].map((m) => m[1]).sort(), ['android.permission.INTERNET']);
+});
