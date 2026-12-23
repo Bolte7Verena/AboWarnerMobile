@@ -80,5 +80,41 @@ Nebenbei behoben (derselbe Fehlertyp überall gesucht):
 - **Funktionstexte und FAQ der Webseite** (`resources.ts`) nennen die neuen Funktionen noch nicht. Der Auftrag nannte nur den Datenschutztext.
 - **FR-Schlüsselwörter (2.1.0):** 97 Zeichen, aber 103 Bytes. Apple nennt 100 Bytes als Grenze, App Store Connect hat das Feld am 22.12. trotzdem angenommen. Unverändert übernommen; bitte beim Eintragen auf eine Fehlermeldung achten.
 - **Mitteilungen:** Die App fragt wie bisher beim ersten Start nach der Erlaubnis. Für „Bestätigung da?“ kommt keine neue Abfrage dazu. Ist die Erlaubnis nicht erteilt, gibt es nur die Nachfrage in der App.
-- **Android-Stichtag:** Wer zwischen 27.12.2026 und der Veröffentlichung von 2.2.0 die alte Version 2.1.0 installiert, bekommt dort noch den alten Stichtag. Sein Bestand wird gespeichert, und er behält Pro auch nach dem Update. Das folgt aus „Bestandskäufer behalten Pro“, ist aber vielleicht nicht gewollt.
+- **Android-Stichtag:** Wer zwischen 27.12.2026 und der Veröffentlichung von 2.2.0 die alte Version 2.1.0 installiert, behält Pro auch nach dem Update. Jens hat am 23.12.2026 entschieden: in Ordnung.
 - **Apple-Grenzen für Store-Texte:** Ein Hilfsprogramm hat die Grenzen am 23.12. nachgelesen. Bei Apple konnte es den Wortlaut nicht bestätigen. Die Texte liegen weit unter allen Grenzen.
+
+## 7. Ergänzung (23.12.2026): „App bewerten“
+
+**Gebaut:**
+- Dezenter Knopf „App bewerten“ direkt neben „App weiterempfehlen“, Android und iPhone, 5 Sprachen:
+  - de „App bewerten“
+  - en „Rate this app“
+  - es „Valorar la app“
+  - fr „Évaluer l’application“
+  - pt „Avaliar o app“
+- Er öffnet nur die Seite der App im Store, über ein eigenes kleines Plugin „StoreSeite“:
+  - Android (`StoreSeitePlugin.java`): erst `market://details?id=com.abowarner.pro`, ersatzweise `https://play.google.com/store/apps/details?id=com.abowarner.pro`.
+  - iPhone (`StoreSeitePlugin.swift`): `https://apps.apple.com/app/id6824655836?action=write-review`.
+  - Die Adressen stehen fest im Plugin, auch im Testpaket mit der Endung .test.
+- Keine Bibliothek, keine neue Berechtigung (Manifest unverändert), kein Aufploppen, kein eigener Text, keine Bitte um eine gute Bewertung.
+- Lässt sich der Store nicht öffnen, kommt eine kurze Meldung, zum Beispiel „Store lässt sich nicht öffnen – … Du findest die App dort auch über die Suche.“
+- Das automatische Apple-Fenster bleibt wie gebaut, nur auf dem iPhone. Bei Android bleibt es wie entschieden ohne Bewertungs-Bibliothek.
+- Datenschutz: ein Satz in der App und auf der Webseite in 5 Sprachen. Der Knopf öffnet nur die Store-Seite, Apple bzw. Google verarbeiten, was man dort tut, und die App erfährt davon nichts.
+  - Webseite: datenschutz-2.2.0 1864aca, übernommen in kostenlos-pro 1709d0d, beide gepusht.
+  - Nicht veröffentlicht. Die Arbeitskopie steht wieder auf datenschutz-2.1.0 (live).
+
+**Geprüft:**
+- `npm test`: 483 von 483. Neu sind Prüfungen für Texte, Platz des Knopfs, Adressen, fehlende Bibliothek und Berechtigung sowie die Einbindung in Android und iPhone.
+  - Ein alter Test verbot jeden Sprachschlüssel mit „bewert“. Er erlaubt jetzt genau die drei Schlüssel des Knopfs; ein eigener Text vor Apples Fenster bleibt verboten.
+- `tools/pruefen-220b.mjs`: 522 von 522. Knopf in 5 Sprachen bei 320, 360 und 390 px. Store geht auf: keine Meldung, kein Apple-Fenster. Store geht nicht auf oder Fehler: genau eine Meldung, Layout geprüft. Dazu ein iPhone-Durchgang.
+- `tools/pruefen-220.mjs`: 389 von 389.
+- Fußzeile mit großer Schrift in 5 Sprachen bei 320, 360 und 390 px: Der Knopf liegt ganz im Bild, die Seite ist nicht breiter als der Bildschirm. Bilder angesehen.
+- Webseite: `tsc` ohne Fehler, Build läuft, 159 von 159 Inhaltsprüfungen.
+- `StoreSeitePlugin.java` kompiliert (compileReleaseJavaWithJavac).
+  - Gradle meldete danach einen Fehler, weil es die alte Datei `android/build/reports/problems/problems-report.html` nicht ersetzen durfte (Datei ist schreibgeschützt). Das betrifft nur diesen Gradle-Bericht, die Klassen sind erzeugt.
+
+**Nicht geprüft (nur am echten Handy):**
+- `StoreSeitePlugin.swift` ist nicht kompiliert (kein Xcode hier).
+- Ob sich die Play-Store-App bzw. der App Store direkt beim Bewerten öffnet.
+- Verhalten auf einem Android-Handy ohne Play Store; dort muss die Webadresse im Browser aufgehen.
+- Ob iOS den Ausweichfall je meldet; das ist praktisch nur ohne App Store denkbar.

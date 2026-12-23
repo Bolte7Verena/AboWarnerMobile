@@ -410,7 +410,8 @@ Geprüft im Code von update-2.0.2. Noch nicht in den Stores.
 - [x] Kündigung zurücknehmen (im Bearbeiten-Formular, mit Rückfrage)
 - [x] Ersparnis: nach dem Markieren „Du sparst X im Jahr“ (läuft der Vertrag noch: „ab Vertragsende“); Summe in der Übersicht in der Hauptwährung, „ca.“ bei Umrechnung; zurückgenommen = abgezogen; gelöschte Kündigung bleibt (Archiv ohne Namen); Kosten 0 = nichts; nichts doppelt, auch nach Sichern/Wiederherstellen
 - [x] Bitte um Bewertung nur iPhone (Apple-Fenster ohne eigenen Text; ≥ 3 Einträge, ≥ 21 Tage nach dem ersten, höchstens alle 120 Tage, nur nach Speichern mit geschlossenem Formular, nie mit anderem Hinweis); BewertungPlugin.swift
-- [ ] Bitte um Bewertung Android: NICHT eingebaut (Googles In-App-Review nennt erhobene Daten in der Datensicherheit; „keine Daten erhoben“ nicht belegbar); Begründung im Bericht
+- [x] Bitte um Bewertung Android: bewusst NICHT eingebaut (Googles In-App-Review nennt erhobene Daten in der Datensicherheit; „keine Daten erhoben“ nicht belegbar); Entscheidung Jens 23.12.2026: bleibt so
+- [x] „App bewerten“ (Ergänzung 23.12.2026): dezenter Knopf neben „App weiterempfehlen“, Android und iPhone, 5 Sprachen; öffnet nur die Store-Seite (Android market://details?id=com.abowarner.pro, ersatzweise https://play.google.com/store/apps/details?id=com.abowarner.pro; iPhone https://apps.apple.com/app/id6824655836?action=write-review); eigenes kleines Plugin StoreSeite (Java/Swift), keine Bibliothek, keine Berechtigung, kein Aufploppen, keine Bitte um gute Bewertung; geht der Store nicht auf: kurze Meldung; Apple-Fenster unverändert; Satz im Datenschutz (App, Webseite datenschutz-2.2.0 1864aca und kostenlos-pro 1709d0d, nicht veröffentlicht)
 - [x] „App weiterempfehlen“: dezenter Knopf beim AppVektor-Link, Teilen-Menü mit kurzem Text und https://abo-warner-pro.com; kein Preis, kein „kostenlos“, keine Berechtigung
 - [x] Stichtag Android 26.12.2026 einschließlich (Grenze 27.12.2026 12:00 UTC), iPhone bleibt 10.01.2027; gespeicherter Bestand bleibt; Tests; PLAN-KOSTENLOS nachgezogen
 - [x] Start: höchstens ein Hinweis, Reihenfolge Danke, Fristen, „Bestätigung da?“, alte Sicherung (Danke-Wettlauf mit Fristen behoben)
@@ -419,8 +420,8 @@ Geprüft im Code von update-2.0.2. Noch nicht in den Stores.
 - [x] Große Schrift: Karten, Formular, Fenster-Knöpfe, Hinweise brechen um statt abzuschneiden (alle Ansichten)
 - [x] Store-Texte 2.2.0 in 5 Sprachen vorbereitet (store-assets/store-texte-2.2.0.md), nichts eingetragen
 - [x] abo-warner-pro.com: Datenschutz 2.2.0 in 5 Sprachen (Zweig datenschutz-2.2.0 von datenschutz-2.1.0 = live; b3fcc88, bd9d409, 340a00d; in kostenlos-pro übernommen f3d7ced), Rechtsseiten brechen bei 320 px und großer Schrift um; gepusht, NICHT veröffentlicht
-- [x] Geprüft: 479 von 479 Tests, Browserprüfung tools/pruefen-220b.mjs 446 von 446 und tools/pruefen-220.mjs 389 von 389, Webseite 144 von 144 Inhaltsprüfungen
-- [ ] Auf echtem Handy prüfen: Apple-Bewertungsfenster, Mitteilung „Bestätigung da?“, Teilen-Menü Weiterempfehlen, Systemschriftgröße; BewertungPlugin.swift noch nicht kompiliert (kein Xcode hier)
+- [x] Geprüft (nach der Ergänzung): 483 von 483 Tests, Browserprüfung tools/pruefen-220b.mjs 522 von 522 und tools/pruefen-220.mjs 389 von 389, Webseite 159 von 159 Inhaltsprüfungen; StoreSeitePlugin.java kompiliert
+- [ ] Auf echtem Handy prüfen: Apple-Bewertungsfenster, Mitteilung „Bestätigung da?“, Teilen-Menü Weiterempfehlen, „App bewerten“ (Play-Store-App, Handy ohne Play Store, App Store), Systemschriftgröße; BewertungPlugin.swift und StoreSeitePlugin.swift noch nicht kompiliert (kein Xcode hier)
 - [ ] Danach: Versionsnummer, Store-Paket, Store-Texte eintragen, Webseite veröffentlichen (Entscheidung Jens)
 
 
