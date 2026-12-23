@@ -118,3 +118,10 @@ test('Fund 5: Deutsch überall „z.B.“, kein „z. B.“', () => {
     for (const [k, v] of Object.entries(SPRACHEN.de)) assert.doesNotMatch(String(v), /z\.[ \u00a0\u202f]B\./, k);
     assert.ok(Object.values(SPRACHEN.de).some((v) => String(v).includes('z.B.')));
 });
+
+// ---------- Fund 6: Deutsch „…“ mit Leerzeichen davor ----------
+
+test('Fund 6: Deutsch Auslassungspunkte mit Leerzeichen („Abos suchen …“)', () => {
+    assert.equal(SPRACHEN.de['suche.platzhalter'], 'Abos suchen …');
+    for (const [k, v] of Object.entries(SPRACHEN.de)) assert.doesNotMatch(String(v), /[A-Za-zäöüßÄÖÜ]…/, k);
+});

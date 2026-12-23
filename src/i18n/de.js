@@ -12,7 +12,7 @@ export default {
     'start.titel': 'Abo-Übersicht',
     'start.subline': 'Alles im Blick',
     'start.untertitel': 'Behalte alle Verträge, Kosten und Kündigungsfristen an einem Ort.',
-    'suche.platzhalter': 'Abos suchen…',
+    'suche.platzhalter': 'Abos suchen …',
     'knopf.neuesAbo': 'Neues Abo',
 
     // --- Übersichtskacheln ---
