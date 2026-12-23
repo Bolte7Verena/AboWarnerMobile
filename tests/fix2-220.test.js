@@ -195,3 +195,11 @@ test('Fund 9: Hilfe: kein Inhalt verloren, alle Sprachen gleich aufgebaut', () =
     assert.match(h('de'), /Kauf vor der Umstellung/);
     assert.match(h('en'), /purchase from before the switch/);
 });
+
+// ---------- Fund 10: EN „not even us“ ----------
+
+test('Fund 10: EN Hilfe „no one, including us, can bring your subscriptions back“', () => {
+    const h = SPRACHEN.en['hilfe.inhalt'];
+    assert.doesNotMatch(h, /not even us/);
+    assert.match(h, /no one, including us, can bring your subscriptions back: they were stored only on your phone\./);
+});

@@ -484,7 +484,7 @@ export default {
                             <li>Search your mailbox for an email with “Abo-Warner Pro: backup” in the subject. Or search your files for a file starting with “abo-warner-export”.</li>
                             <li>Save the file on your phone. Then tap “Restore backup” at the very bottom of the app and choose the file.</li>
                         </ol>
-                        <p>No backup found? Then unfortunately no one can bring your subscriptions back, not even us: they were stored only on your phone.</p>
+                        <p>No backup found? Then unfortunately no one, including us, can bring your subscriptions back: they were stored only on your phone.</p>
                         <p>If you set up your phone from a device backup (iCloud or Google), they may already be back.</p>
                     </div>
                 </details>
