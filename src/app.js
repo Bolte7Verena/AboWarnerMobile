@@ -692,8 +692,25 @@ function zeigeBearbeitenModus(kachel, abo) {
         const feld = (name) => form.querySelector(`[data-feld="${name}"]`).value;
         const fehlerEl = form.querySelector('.edit-fehler');
 
+        // Den Eintrag frisch lesen (ab 2.2.0, Fund 10): Während das Formular offen war, kann
+        // sich der gespeicherte Eintrag geändert haben (z.B. „Bestätigung da?“ beantwortet).
+        // Gespeichert werden nur die Felder dieses Formulars. Gibt es den Eintrag nicht mehr,
+        // wird nichts angelegt: Formular zu, Liste neu.
+        let gespeichert;
+        try {
+            gespeichert = (await window.api.loadAbos()).find((a) => a.id === abo.id);
+        } catch (error) {
+            if (fehlerEl) fehlerEl.textContent = t('speichern.fehlerFormular');
+            meldeSpeicherfehler();
+            return;
+        }
+        if (!gespeichert) {
+            await nachDatenaenderung();
+            return;
+        }
+
         const aktualisiertesAbo = {
-            ...abo,
+            ...gespeichert,
             name: feld('name').trim(),
             kosten: parseBetrag(feld('kosten')),
             waehrung: feld('waehrung').trim(),
@@ -708,7 +725,7 @@ function zeigeBearbeitenModus(kachel, abo) {
             vertragspartner: feld('vertragspartner').trim(),
             ...probeFelder(form.querySelector('[data-feld="probeabo"]').checked, feld('probeEndeAm'))
         };
-        if (abo.gekuendigt) {
+        if (gespeichert.gekuendigt && form.querySelector('[data-feld="gekuendigtZum"]')) {
             const gekuendigtZum = feld('gekuendigtZum');
             // Leer lassen ist erlaubt (dann gilt das Abo wie bisher als beendet).
             if (gekuendigtZum) aktualisiertesAbo.gekuendigtZum = gekuendigtZum;
@@ -872,8 +889,21 @@ window.aboKuendigen = async (id) => {
         abbrechenText: t('gekuendigt.nein')
     });
     if (!gekuendigtZum) return;
+    // Frisch lesen (Fund 10): Während das Fenster offen war, kann sich der Eintrag geändert
+    // haben oder gelöscht worden sein. Dann nichts anlegen, nur die Liste neu zeichnen.
+    let aktuell;
+    try {
+        aktuell = (await window.api.loadAbos()).find((a) => a.id === id);
+    } catch (error) {
+        await meldeSpeicherfehler();
+        return;
+    }
+    if (!aktuell) {
+        await nachDatenaenderung();
+        return;
+    }
     // Ab 2.2.0 mit dem Tag der Kündigung (für "Bestätigung da?" in 14 Tagen).
-    const gekuendigt = markiereGekuendigt(abo, gekuendigtZum, new Date());
+    const gekuendigt = markiereGekuendigt(aktuell, gekuendigtZum, new Date());
     try {
         await window.api.updateAbo(gekuendigt);
     } catch (error) {
