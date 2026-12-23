@@ -204,9 +204,9 @@ export default {
     'mail.auswahl': 'Elegir app de correo',
     'mail.text': 'Adjunta va tu copia de seguridad de Abo-Warner Pro ({anzahl}, a fecha de {datum}).\n\nAsí la restauras, p. ej. en un móvil nuevo:\n1. Descarga el archivo adjunto de este correo y guárdalo en el móvil (p. ej. en «Archivos» o «Descargas»).\n2. Abre Abo-Warner Pro y, abajo del todo, en «Proteger tus datos», toca «Restaurar copia de seguridad».\n3. Elige el archivo guardado.\n\nAtención: al restaurar, las suscripciones del móvil se sustituyen por las de la copia.\n\nEl archivo contiene los datos de tus contratos. Guarda bien este correo y no lo reenvíes.',
     'erinnerung.altTitel': 'Tu última copia tiene {anzahl} días',
-    'erinnerung.altText': 'Desde entonces has cambiado algo. Haz una copia de tus suscripciones para no perder nada si pierdes o cambias de móvil.',
+    'erinnerung.altText': 'Desde entonces has cambiado algo. Haz una copia de tus suscripciones para no perder nada si pierdes el móvil o cambias de móvil.',
     'erinnerung.nieTitel': 'Tus suscripciones aún no tienen copia',
-    'erinnerung.nieText': 'Desde hace {anzahl} días solo están en este móvil. Haz una copia para no perder nada si pierdes o cambias de móvil.',
+    'erinnerung.nieText': 'Desde hace {anzahl} días solo están en este móvil. Haz una copia para no perder nada si pierdes el móvil o cambias de móvil.',
     'erinnerung.spaeter': 'Más tarde',
 
     'pro.freischalten': 'Desbloquear sin límite',

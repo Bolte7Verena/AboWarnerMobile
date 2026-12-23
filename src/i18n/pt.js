@@ -204,9 +204,9 @@ export default {
     'mail.auswahl': 'Escolher app de e-mail',
     'mail.text': 'Em anexo está o seu backup do Abo-Warner Pro ({anzahl}, de {datum}).\n\nComo restaurar, por exemplo, em um celular novo:\n1. Baixe o arquivo anexado a este e-mail e salve-o no celular (por exemplo, em “Arquivos” ou “Downloads”).\n2. Abra o Abo-Warner Pro e, bem no final, em “Proteger seus dados”, toque em “Restaurar backup”.\n3. Escolha o arquivo salvo.\n\nAtenção: ao restaurar, as assinaturas do celular são substituídas pelas do backup.\n\nO arquivo contém os dados dos seus contratos. Guarde bem este e-mail e não o encaminhe.',
     'erinnerung.altTitel': 'Seu último backup tem {anzahl} dias',
-    'erinnerung.altText': 'Desde então você alterou algo. Faça backup das suas assinaturas para não perder nada se perder ou trocar de celular.',
+    'erinnerung.altText': 'Desde então você alterou algo. Faça backup das suas assinaturas para não perder nada se você perder o celular ou trocar de aparelho.',
     'erinnerung.nieTitel': 'Suas assinaturas ainda não têm backup',
-    'erinnerung.nieText': 'Há {anzahl} dias elas estão salvas apenas neste celular. Faça um backup para não perder nada se perder ou trocar de celular.',
+    'erinnerung.nieText': 'Há {anzahl} dias elas estão salvas apenas neste celular. Faça um backup para não perder nada se você perder o celular ou trocar de aparelho.',
     'erinnerung.spaeter': 'Mais tarde',
 
     'pro.freischalten': 'Desbloquear sem limite',
