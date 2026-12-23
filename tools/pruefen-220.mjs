@@ -15,6 +15,7 @@ import { spawn } from 'child_process';
 import fs from 'fs';
 import path from 'path';
 import os from 'os';
+import { layoutPruefung } from './layout-pruefung.mjs';
 
 const ZIEL = path.resolve(process.argv[2] || process.env.AWP_PRUEF_ZIEL || 'pruefung-220');
 fs.mkdirSync(ZIEL, { recursive: true });
@@ -79,22 +80,9 @@ function pruefe(name, ok, info = '') {
     if (!ok) { fehlerAnzahl++; console.log('FEHLER', name, info); }
 }
 
-// Läuft in der Seite: alles, was über den Rand ragt oder abgeschnitten ist.
-const LAYOUT_PRUEFUNG = `(() => {
-    const w = innerWidth, aus = [];
-    const scrollt = (el) => { for (let p = el.parentElement; p; p = p.parentElement) { const s = getComputedStyle(p); if (/(auto|scroll)/.test(s.overflowX) && p.scrollWidth > p.clientWidth) return true; } return false; };
-    if (document.documentElement.scrollWidth > w + 0.5) aus.push('Seite breiter als Bildschirm: ' + document.documentElement.scrollWidth);
-    for (const el of document.querySelectorAll('body *')) {
-        if (el.closest('[hidden]') || el.closest('script,style,svg') || el.id === '__x') continue;
-        const r = el.getBoundingClientRect();
-        if (!r.width || !r.height) continue;
-        const s = getComputedStyle(el);
-        if (s.visibility === 'hidden' || s.display === 'none') continue;
-        if ((r.right > w + 0.5 || r.left < -0.5) && !scrollt(el)) aus.push('ragt raus: ' + (el.className || el.tagName) + ' (in #' + (el.parentElement.closest('[id]')?.id || '-') + ') ' + Math.round(r.left) + '..' + Math.round(r.right));
-        if (el.scrollWidth > el.clientWidth + 1 && /hidden|clip/.test(s.overflowX) && el.children.length === 0 && el.textContent.trim()) aus.push('abgeschnitten: ' + (el.className || el.tagName) + ' "' + el.textContent.trim().slice(0, 40) + '"');
-    }
-    return [...new Set(aus)].slice(0, 12);
-})()`;
+// Layout-Prüfung: siehe tools/layout-pruefung.mjs (misst gegen die eingestellte Breite).
+let breite = 360;
+
 
 try {
     const { targetId } = await send('Target.createTarget', { url: 'about:blank' });
@@ -110,6 +98,7 @@ try {
         skript = (await c('Page.addScriptToEvaluateOnNewDocument', { source: `(${nachbauInSeite})(${JSON.stringify(p)})` })).identifier;
     }
     async function groesse(w, h) {
+        breite = w;
         await c('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 2, mobile: true, screenWidth: w, screenHeight: h });
     }
     async function lade(lang) {
@@ -172,7 +161,7 @@ try {
             pruefe(`${k} Kopf: Hilfe-Knopf einzeilig mit Wort`, kopf.zeilen === 1 && kopf.txt.length > 2 && kopf.hoehe <= 40, JSON.stringify(kopf));
             pruefe(`${k} Kopf: nichts verdrängt (App-Name ganz, Knopf im Bild)`, kopf.nameGanz && kopf.bw <= kopf.w, JSON.stringify(kopf));
             pruefe(`${k} Kopf: Name für Vorleseprogramm = sichtbarer Text`, kopf.label === null);
-            pruefe(`${k} leer: Layout`, (await ev(LAYOUT_PRUEFUNG)).length === 0, JSON.stringify(await ev(LAYOUT_PRUEFUNG)));
+            pruefe(`${k} leer: Layout`, (await ev(layoutPruefung(breite))).length === 0, JSON.stringify(await ev(layoutPruefung(breite))));
             await bild(`${k}-1-start`);
             await bild(`${k}-1b-leer`, '.leer-start');
             // 2. Daten sichern (noch nie gesichert)
@@ -183,7 +172,7 @@ try {
             await warte(100);
             const hilfe = await ev(`(() => { const d = [...document.querySelectorAll('#hilfe-modal-overlay details.hilfe-frage')]; return { anzahl: d.length, offen: d.filter((x) => x.open).length, fokus: document.activeElement.id }; })()`);
             pruefe(`${k} Hilfe: 12 Fragen, alle zu, Fokus auf Schließen`, hilfe.anzahl === 12 && hilfe.offen === 0 && hilfe.fokus === 'btn-hilfe-schliessen', JSON.stringify(hilfe));
-            pruefe(`${k} Hilfe zu: Layout`, (await ev(LAYOUT_PRUEFUNG)).length === 0, JSON.stringify(await ev(LAYOUT_PRUEFUNG)));
+            pruefe(`${k} Hilfe zu: Layout`, (await ev(layoutPruefung(breite))).length === 0, JSON.stringify(await ev(layoutPruefung(breite))));
             await bild(`${k}-3-hilfe`);
             // per Tastatur (wie Vorleseprogramm/Schalter): Fokus auf erste Frage, Enter öffnet
             await ev(`document.querySelector('#hilfe-modal-overlay summary').focus()`);
@@ -193,7 +182,7 @@ try {
             pruefe(`${k} Hilfe: Enter klappt die Frage auf`, await ev(`document.querySelector('#hilfe-modal-overlay details').open`));
             await ev(`document.querySelectorAll('#hilfe-modal-overlay details').forEach((d) => { d.open = true; })`);
             await warte(100);
-            pruefe(`${k} Hilfe offen: Layout`, (await ev(LAYOUT_PRUEFUNG)).length === 0, JSON.stringify(await ev(LAYOUT_PRUEFUNG)));
+            pruefe(`${k} Hilfe offen: Layout`, (await ev(layoutPruefung(breite))).length === 0, JSON.stringify(await ev(layoutPruefung(breite))));
             await ev(`document.querySelectorAll('#hilfe-modal-overlay details').forEach((d, i) => { d.open = i === 0 || i === 7; })`);
             await bild(`${k}-4-hilfe-offen`);
             await ev(`document.getElementById('btn-hilfe-schliessen').click()`);
@@ -201,7 +190,7 @@ try {
             await ev(`window.__antwort.mail = 'kein'; document.getElementById('btn-sicherung-mail').click()`);
             await warte(400);
             pruefe(`${k} Mail: ohne Mailprogramm Meldung`, await ev(`!!document.querySelector('.bestaetigung-overlay')`));
-            pruefe(`${k} Mail-Meldung: Layout`, (await ev(LAYOUT_PRUEFUNG)).length === 0, JSON.stringify(await ev(LAYOUT_PRUEFUNG)));
+            pruefe(`${k} Mail-Meldung: Layout`, (await ev(layoutPruefung(breite))).length === 0, JSON.stringify(await ev(layoutPruefung(breite))));
             await bild(`${k}-5-kein-mail`);
             await ev(`document.querySelector('.bestaetigung-abbrechen-btn').click()`);
             await warte(200);
@@ -213,14 +202,14 @@ try {
             pruefe(`${k} Erinnerung: erscheint bei 70 Tagen`, await ev(`!!document.querySelector('.sicherung-toast')`));
             pruefe(`${k} Erinnerung: nennt 70 Tage`, /70/.test(await text('.sicherung-toast h2')), await text('.sicherung-toast h2'));
             pruefe(`${k} Daten: "vor 70 Tagen"`, /70/.test(await text('#daten-letzte')), await text('#daten-letzte'));
-            pruefe(`${k} Erinnerung: Layout`, (await ev(LAYOUT_PRUEFUNG)).length === 0, JSON.stringify(await ev(LAYOUT_PRUEFUNG)));
+            pruefe(`${k} Erinnerung: Layout`, (await ev(layoutPruefung(breite))).length === 0, JSON.stringify(await ev(layoutPruefung(breite))));
             await bild(`${k}-6-erinnerung`);
             await bild(`${k}-6b-toast`, '.sicherung-toast');
             await ev(`document.querySelector('.sicherung-toast-spaeter').click()`);
             await lade(lang);
             pruefe(`${k} Erinnerung: nach "Später" Ruhe`, !(await ev(`!!document.querySelector('.sicherung-toast')`)));
             // Mit Liste: Kopf und Karten
-            pruefe(`${k} Liste: Layout`, (await ev(LAYOUT_PRUEFUNG)).length === 0, JSON.stringify(await ev(LAYOUT_PRUEFUNG)));
+            pruefe(`${k} Liste: Layout`, (await ev(layoutPruefung(breite))).length === 0, JSON.stringify(await ev(layoutPruefung(breite))));
         }
     }
 
@@ -330,19 +319,42 @@ try {
     await lade('de');
     pruefe('Nie gesichert, 59 Tage: keine Erinnerung', !(await ev(`!!document.querySelector('.sicherung-toast')`)));
 
-    // Große Schrift (200 %) bei 320 px: Hilfe bleibt bedienbar
+    // Große Schrift (200 %) bei 320, 360 und 390 px: Start, Liste, Hilfe, Daten sichern.
+    // Ohne Ausnahme für die Kopfzeile (Prüfbericht 2.2.0 Runde 1, Fund 12).
     for (const lang of SPRACHEN) {
-        await groesse(320, 640);
-        await frisch(lang);
-        await ev(`document.documentElement.style.fontSize = '200%'`);
-        await ev(`document.getElementById('btn-hilfe').click(); document.querySelectorAll('#hilfe-modal-overlay details').forEach((d, i) => { d.open = i === 0; })`);
-        await warte(200);
-        const l = await ev(LAYOUT_PRUEFUNG);
-        pruefe(`${lang}-320 große Schrift: Hilfe ohne Überlauf`, l.filter((x) => !/site-header|brand|kopf|hilfe-btn/.test(x)).length === 0, JSON.stringify(l));
-        await bild(`${lang}-320-9-grosse-schrift-hilfe`);
-        await ev(`document.getElementById('btn-hilfe-schliessen').click()`);
-        await bild(`${lang}-320-9-grosse-schrift-start`);
-        await ev(`document.documentElement.style.fontSize = ''`);
+        for (const [w, h] of BREITEN) {
+            const k = `${lang}-${w} große Schrift`;
+            await groesse(w, h);
+            await frisch(lang);
+            await ev(`document.documentElement.style.fontSize = '200%'`);
+            await warte(200);
+            let l = await ev(layoutPruefung(breite));
+            pruefe(`${k}: leere Liste und Kopf`, l.length === 0, JSON.stringify(l));
+            await bild(`${lang}-${w}-9-grosse-schrift-start`);
+            await ev(`document.getElementById('btn-hilfe').click(); document.querySelectorAll('#hilfe-modal-overlay details').forEach((d) => { d.open = true; })`);
+            await warte(200);
+            l = await ev(layoutPruefung(breite));
+            pruefe(`${k}: Hilfe ganz offen`, l.length === 0, JSON.stringify(l));
+            await ev(`document.querySelectorAll('#hilfe-modal-overlay details').forEach((d, i) => { d.open = i === 0; })`);
+            await bild(`${lang}-${w}-9-grosse-schrift-hilfe`);
+            await ev(`document.getElementById('btn-hilfe-schliessen').click()`);
+            await ev(`window.api.ersetzeAlleAbos(${JSON.stringify(EINTRAEGE(false))}).then(() => 1)`);
+            await lade(lang);
+            await ev(`document.documentElement.style.fontSize = '200%'; document.querySelectorAll('.faelligkeit-toast').forEach((t) => t.remove())`);
+            await warte(200);
+            l = await ev(layoutPruefung(breite));
+            pruefe(`${k}: Liste mit Kacheln und Karten`, l.length === 0, JSON.stringify(l));
+            await bild(`${lang}-${w}-9-grosse-schrift-liste`);
+            await ev(`document.querySelector('.daten-panel').scrollIntoView()`);
+            l = await ev(layoutPruefung(breite));
+            pruefe(`${k}: Daten sichern`, l.length === 0, JSON.stringify(l));
+            await ev(`document.querySelector('.abo-karte .edit-btn').click()`);
+            await warte(300);
+            l = await ev(layoutPruefung(breite));
+            pruefe(`${k}: Bearbeiten`, l.length === 0, JSON.stringify(l));
+            await bild(`${lang}-${w}-9-grosse-schrift-bearbeiten`, '.abo-edit-form');
+            await ev(`document.documentElement.style.fontSize = ''`);
+        }
     }
     pruefe('keine Fehler in der Seite', seitenFehler.length === 0, seitenFehler.slice(0, 5).join(' | '));
 } finally {

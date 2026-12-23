@@ -8,6 +8,7 @@ import { spawn } from 'child_process';
 import fs from 'fs';
 import path from 'path';
 import os from 'os';
+import { layoutPruefung } from './layout-pruefung.mjs';
 
 const ZIEL = path.resolve(process.argv[2] || process.env.AWP_PRUEF_ZIEL || 'pruefung-220b');
 fs.mkdirSync(ZIEL, { recursive: true });
@@ -77,22 +78,9 @@ function pruefe(name, ok, info = '') {
     if (!ok) { fehlerAnzahl++; console.log('FEHLER', name, info); }
 }
 
-// Läuft in der Seite: alles, was über den Rand ragt oder abgeschnitten ist.
-const LAYOUT_PRUEFUNG = `(() => {
-    const w = innerWidth, aus = [];
-    const scrollt = (el) => { for (let p = el.parentElement; p; p = p.parentElement) { const s = getComputedStyle(p); if (/(auto|scroll)/.test(s.overflowX) && p.scrollWidth > p.clientWidth) return true; } return false; };
-    if (document.documentElement.scrollWidth > w + 0.5) aus.push('Seite breiter als Bildschirm: ' + document.documentElement.scrollWidth);
-    for (const el of document.querySelectorAll('body *')) {
-        if (el.closest('[hidden]') || el.closest('script,style,svg') || el.id === '__x') continue;
-        const r = el.getBoundingClientRect();
-        if (!r.width || !r.height) continue;
-        const s = getComputedStyle(el);
-        if (s.visibility === 'hidden' || s.display === 'none') continue;
-        if ((r.right > w + 0.5 || r.left < -0.5) && !scrollt(el)) aus.push('ragt raus: ' + (el.className || el.tagName) + ' (in #' + (el.parentElement.closest('[id]')?.id || '-') + ') ' + Math.round(r.left) + '..' + Math.round(r.right));
-        if (el.scrollWidth > el.clientWidth + 1 && /hidden|clip/.test(s.overflowX) && el.children.length === 0 && el.textContent.trim()) aus.push('abgeschnitten: ' + (el.className || el.tagName) + ' "' + el.textContent.trim().slice(0, 40) + '"');
-    }
-    return [...new Set(aus)].slice(0, 12);
-})()`;
+// Layout-Prüfung: siehe tools/layout-pruefung.mjs (misst gegen die eingestellte Breite).
+let breite = 360;
+
 
 try {
     const { targetId } = await send('Target.createTarget', { url: 'about:blank' });
@@ -108,6 +96,7 @@ try {
         skript = (await c('Page.addScriptToEvaluateOnNewDocument', { source: `(${nachbauInSeite})(${JSON.stringify(p)})` })).identifier;
     }
     async function groesse(w, h) {
+        breite = w;
         await c('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 2, mobile: true, screenWidth: w, screenHeight: h });
     }
     async function lade(lang) {
@@ -155,7 +144,7 @@ try {
     ];
 
     const text = (sel) => ev(`(document.querySelector(${JSON.stringify(sel)})?.textContent || '').trim()`);
-    const layout = async (name, filter = () => true) => { const l = (await ev(LAYOUT_PRUEFUNG)).filter(filter); pruefe(`${name}: Layout`, l.length === 0, JSON.stringify(l)); };
+    const layout = async (name, filter = () => true) => { const l = (await ev(layoutPruefung(breite))).filter(filter); pruefe(`${name}: Layout`, l.length === 0, JSON.stringify(l)); };
     const vorTagen = (tage) => heuteIso(-tage);
     const id = (tageAlt, nr) => 'abo_' + (Date.now() - tageAlt * 86400000 + nr);
     // Einträge: gekündigt und wartend (Nachfrage fällig), gekündigt mit Haken, laufend
@@ -395,38 +384,38 @@ try {
     await neuerEintrag('Neu 5');
     pruefe('Bewertung Android: nie angefragt', (await bewertungen()) === 0 && !(await ev(`localStorage.getItem('abo-warner:bewertung')`)));
 
-    // ---------- Große Schrift (200 %) bei 320 px ----------
-    for (const lang of SPRACHEN) {
-        await groesse(320, 640);
+    // ---------- Große Schrift (200 %) bei 320, 360 und 390 px (ohne Ausnahme für den Kopf) ----------
+    for (const lang of SPRACHEN) for (const [gw, gh] of BREITEN) {
+        await groesse(gw, gh);
         await mitListe(lang, LISTE(false));
         await ev(`document.documentElement.style.fontSize = '200%'`);
         await warte(200);
-        await layout(`${lang}-320 große Schrift: Nachfrage und Liste`, (x) => !/site-header|brand|kopf|hilfe-btn/.test(x));
-        await bild(`${lang}-320-10-grosse-schrift-nachfrage`);
-        await bild(`${lang}-320-10b-grosse-schrift-karte`, '.abo-karte.gekuendigt');
+        await layout(`${lang}-${gw} große Schrift: Nachfrage und Liste`);
+        await bild(`${lang}-${gw}-10-grosse-schrift-nachfrage`);
+        await bild(`${lang}-${gw}-10b-grosse-schrift-karte`, '.abo-karte.gekuendigt');
         await ev(`document.querySelector('.nachfrage-nein').click()`);
         await warte(600);
-        await layout(`${lang}-320 große Schrift: Nachfass`, (x) => !/site-header|brand|kopf|hilfe-btn/.test(x));
-        await bild(`${lang}-320-10c-grosse-schrift-nachfass`);
+        await layout(`${lang}-${gw} große Schrift: Nachfass`);
+        await bild(`${lang}-${gw}-10c-grosse-schrift-nachfass`);
         await ev(`document.querySelector('.nachfass-overlay .modal-close-btn').click()`);
         await warte(200);
         await ev(`document.querySelector('.abo-karte.gekuendigt .edit-btn').click()`);
         await warte(300);
-        await layout(`${lang}-320 große Schrift: Zurücknehmen`, (x) => !/site-header|brand|kopf|hilfe-btn/.test(x));
-        await bild(`${lang}-320-10d-grosse-schrift-zuruecknehmen`, '.abo-edit-form');
+        await layout(`${lang}-${gw} große Schrift: Zurücknehmen`);
+        await bild(`${lang}-${gw}-10d-grosse-schrift-zuruecknehmen`, '.abo-edit-form');
         await ev(`document.querySelector('.cancel-edit-btn').click()`);
         await warte(300);
         await ev(`document.getElementById('btn-weiterempfehlen').scrollIntoView()`);
-        await layout(`${lang}-320 große Schrift: Fußzeile`, (x) => !/site-header|brand|kopf|hilfe-btn/.test(x));
-        await bild(`${lang}-320-10e-grosse-schrift-fuss`, '.site-footer');
+        await layout(`${lang}-${gw} große Schrift: Fußzeile`);
+        await bild(`${lang}-${gw}-10e-grosse-schrift-fuss`, '.site-footer');
         await ev(`[...document.querySelectorAll('.abo-karte')].find((x) => x.textContent.includes('Streaming-Abo')).querySelector('.cancel-btn').click()`);
         await warte(300);
         await ev(`document.querySelector('.mark-cancelled-btn').click()`);
         await warte(300);
         await ev(`document.querySelector('.bestaetigung-ok-btn').click()`);
         await warte(600);
-        await layout(`${lang}-320 große Schrift: Meldung nach dem Kündigen`, (x) => !/site-header|brand|kopf|hilfe-btn/.test(x));
-        await bild(`${lang}-320-10f-grosse-schrift-gekuendigt`);
+        await layout(`${lang}-${gw} große Schrift: Meldung nach dem Kündigen`);
+        await bild(`${lang}-${gw}-10f-grosse-schrift-gekuendigt`);
         await ev(`document.documentElement.style.fontSize = ''`);
     }
     pruefe('keine Fehler in der Seite', seitenFehler.length === 0, seitenFehler.slice(0, 5).join(' | '));
