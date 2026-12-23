@@ -111,3 +111,10 @@ test('Fund 4: nach dem Doppelpunkt klein in EN, ES, FR, PT (Hilfe, Datenschutz, 
     // Deutsch bleibt groß (ganze Sätze nach dem Doppelpunkt)
     assert.match(inSprache('de', () => t('hilfe.inhalt')), /Android:<\/strong> Mit/);
 });
+
+// ---------- Fund 5: Deutsch einheitlich „z.B.“ ----------
+
+test('Fund 5: Deutsch überall „z.B.“, kein „z. B.“', () => {
+    for (const [k, v] of Object.entries(SPRACHEN.de)) assert.doesNotMatch(String(v), /z\.[ \u00a0\u202f]B\./, k);
+    assert.ok(Object.values(SPRACHEN.de).some((v) => String(v).includes('z.B.')));
+});
