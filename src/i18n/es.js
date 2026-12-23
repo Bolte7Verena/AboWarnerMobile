@@ -536,7 +536,7 @@ export default {
                         <ul>
                             <li><strong>Plazo de cancelación:</strong> 7 días antes de que termine, con una notificación y al abrir la app, y la tarjeta se pone en rojo. Con «Cancela cuando quieras», la app no te avisa de ningún plazo.</li>
                             <li><strong>Periodo de prueba:</strong> 3 días antes de que termine, también con «Cancela cuando quieras». <strong>Suscripción cancelada:</strong> el último día: «… termina hoy.»</li>
-                            <li><strong>Copia de seguridad:</strong> al abrir la app, si tu última copia tiene 60 días y has cambiado algo desde entonces. Si no consta ninguna copia, 60 días después de tu primera entrada.</li>
+                            <li><strong>Copia de seguridad:</strong> al abrir la app, si tu última copia tiene 60 días y has cambiado algo desde entonces. Si no consta ninguna copia, como muy pronto 60 días después de tu primera entrada.</li>
                         </ul>
                         <p>Las notificaciones solo llegan si las permites. Después de una cancelación, la app pregunta a los 14 días si ha llegado la confirmación (ver «¿Qué pasa después de cancelar?»).</p>
                     </div>

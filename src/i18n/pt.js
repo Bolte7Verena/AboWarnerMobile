@@ -536,7 +536,7 @@ export default {
                         <ul>
                             <li><strong>Prazo de cancelamento:</strong> 7 dias antes de terminar, com uma notificação e ao abrir o app, e o cartão fica vermelho. Com “Cancele quando quiser”, o app não lembra você de nenhum prazo.</li>
                             <li><strong>Período de teste:</strong> 3 dias antes de o teste terminar, também com “Cancele quando quiser”. <strong>Assinatura cancelada:</strong> no último dia: “… termina hoje.”</li>
-                            <li><strong>Backup:</strong> ao abrir o app, se o seu último backup tiver 60 dias e você tiver alterado algo desde então. Se nenhum backup estiver registrado, 60 dias depois do seu primeiro cadastro.</li>
+                            <li><strong>Backup:</strong> ao abrir o app, se o seu último backup tiver 60 dias e você tiver alterado algo desde então. Se nenhum backup estiver registrado, no mínimo 60 dias depois do seu primeiro cadastro.</li>
                         </ul>
                         <p>As notificações só aparecem se você permitir. Depois de um cancelamento, o app pergunta após 14 dias se a confirmação chegou (veja “O que acontece depois de cancelar?”).</p>
                     </div>

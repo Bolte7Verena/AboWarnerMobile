@@ -537,7 +537,7 @@ export default {
                         <ul>
                             <li><strong>Délai de résiliation :</strong> 7 jours avant sa fin, par une notification et à l’ouverture de l’application, et la carte devient alors rouge. Avec « Résiliable à tout moment », l’application ne vous rappelle aucun délai.</li>
                             <li><strong>Période d’essai :</strong> 3 jours avant la fin de l’essai, aussi avec « Résiliable à tout moment ». <strong>Abonnement résilié :</strong> le dernier jour : « … prend fin aujourd’hui. »</li>
-                            <li><strong>Sauvegarde :</strong> à l’ouverture de l’application, si votre dernière sauvegarde remonte à 60 jours et que vous avez modifié quelque chose depuis. Si aucune sauvegarde n’est connue, 60 jours après votre première entrée.</li>
+                            <li><strong>Sauvegarde :</strong> à l’ouverture de l’application, si votre dernière sauvegarde remonte à 60 jours et que vous avez modifié quelque chose depuis. Si aucune sauvegarde n’est connue, au plus tôt 60 jours après votre première entrée.</li>
                         </ul>
                         <p>Les notifications n’apparaissent que si vous les autorisez. Après une résiliation, l’application vous demande au bout de 14 jours si la confirmation est arrivée (voir « Que se passe-t-il après la résiliation ? »).</p>
                     </div>

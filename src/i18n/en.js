@@ -540,7 +540,7 @@ export default {
                         <ul>
                             <li><strong>Cancellation deadline:</strong> 7 days before it ends, with a notification and when you open the app, and the card then turns red. With “Cancel anytime”, the app does not remind you of a deadline.</li>
                             <li><strong>Free trial:</strong> 3 days before the trial ends, also with “Cancel anytime”. <strong>Canceled subscription:</strong> on the last day: “… ends today.”</li>
-                            <li><strong>Backup:</strong> when you open the app, if your last backup is 60 days old and you have changed something since. If no backup is recorded, 60 days after your first entry.</li>
+                            <li><strong>Backup:</strong> when you open the app, if your last backup is 60 days old and you have changed something since. If no backup is recorded, at the earliest 60 days after your first entry.</li>
                         </ul>
                         <p>Notifications only appear if you allow them. After a cancellation, the app asks after 14 days whether the confirmation has arrived (see “What happens after I cancel?”).</p>
                     </div>

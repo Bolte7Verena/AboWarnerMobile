@@ -284,3 +284,16 @@ test('Fund 18: richtige Zeiten bleiben unverändert, ohne jetzt wird nichts begr
     assert.match(api, /leseStand\(text, Date\.now\(\)\)/);
     assert.match(api, /lokal\.schreibe\(SICHERUNGSSTAND_KEY, schreibeStand\(stand\)\)/);
 });
+
+// ---------- Nachtrag: Hilfe „frühestens 60 Tage“ ----------
+
+test('Hilfe: ohne vermerkte Sicherung „frühestens“ 60 Tage nach dem ersten Eintrag (5 Sprachen)', () => {
+    const erwartet = {
+        de: 'Ist keine Sicherung vermerkt, frühestens 60 Tage nach dem ersten Eintrag.',
+        en: 'If no backup is recorded, at the earliest 60 days after your first entry.',
+        es: 'Si no consta ninguna copia, como muy pronto 60 días después de tu primera entrada.',
+        fr: 'Si aucune sauvegarde n’est connue, au plus tôt 60 jours après votre première entrée.',
+        pt: 'Se nenhum backup estiver registrado, no mínimo 60 dias depois do seu primeiro cadastro.'
+    };
+    for (const lang of LANG) assert.ok(SPRACHEN[lang]['hilfe.inhalt'].includes(erwartet[lang]), lang);
+});
