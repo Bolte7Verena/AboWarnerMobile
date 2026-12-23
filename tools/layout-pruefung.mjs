@@ -7,6 +7,7 @@
 // Geprüft wird:
 //  - Seite breiter als der Bildschirm, Elemente ragen links/rechts heraus
 //  - abgeschnittener Text (overflow hidden/clip, auch "…")
+//  - Text, der aus seinem Kasten über den Bildschirm oder einen abschneidenden Vorfahren ragt
 //  - Datums- und Auswahlfelder, deren Inhalt nicht ganz zu sehen ist, und Platzhalter leerer Felder
 //  - Knöpfe, Bilder und Felder, die sich gegenseitig überdecken
 //  - Wörter und Zahlen (ab 3 Zeichen), die mitten im Wort umbrechen, außer an einem weichen
@@ -27,6 +28,28 @@ export function layoutPruefung(breite) {
         const s = getComputedStyle(el);
         if ((r.right > w + 0.5 || r.left < -0.5) && !scrollt(el) && s.position !== 'fixed') aus.push('ragt raus: ' + name(el) + ' ' + Math.round(r.left) + '..' + Math.round(r.right));
         if (el.children.length === 0 && el.textContent.trim() && /hidden|clip/.test(s.overflowX) && el.scrollWidth > el.clientWidth + 1) aus.push('abgeschnitten: ' + name(el) + ' "' + el.textContent.trim().slice(0, 40) + '"');
+    }
+    // Text, der aus seinem Kasten ragt (z.B. "white-space: nowrap" oder ein langes Wort bei
+    // großer Schrift): Der Kasten bleibt schmal, ein Vorfahr mit "overflow: hidden" schneidet
+    // den Text unsichtbar ab, scrollWidth bleibt gleich. Darum wird der Text selbst gemessen,
+    // gegen den Bildschirm und den nächsten abschneidenden Vorfahren (Prüfbericht 2.2.0 Runde 2, Fund 16).
+    const textBereich = document.createRange();
+    for (const el of alle) {
+        if (el.closest('.sr-only, [aria-hidden="true"]') || scrollt(el) || getComputedStyle(el).position === 'fixed') continue;
+        const texte = [...el.childNodes].filter((k) => k.nodeType === 3 && k.data.trim());
+        if (!texte.length) continue;
+        let links = 0, rechts = w;
+        for (let p = el; p && p !== document.documentElement; p = p.parentElement) {
+            const ps = getComputedStyle(p);
+            if (ps.overflowX !== 'visible' || ps.overflowY !== 'visible') { const pr = p.getBoundingClientRect(); links = Math.max(links, pr.left); rechts = Math.min(rechts, pr.right); break; }
+        }
+        for (const k of texte) {
+            textBereich.selectNodeContents(k);
+            const rs = [...textBereich.getClientRects()].filter((x) => x.width > 0);
+            if (!rs.length) continue;
+            const r0 = Math.max(...rs.map((x) => x.right)), l0 = Math.min(...rs.map((x) => x.left));
+            if (r0 > rechts + 1 || l0 < links - 1) aus.push('Text ragt raus: ' + name(el) + ' "' + k.data.trim().slice(0, 40) + '" ' + Math.round(l0) + '..' + Math.round(r0) + ' statt ' + Math.round(links) + '..' + Math.round(rechts));
+        }
     }
     // Datums- und Auswahlfelder: steht der ganze Inhalt im Feld?
     const leinwand = document.createElement('canvas').getContext('2d');
