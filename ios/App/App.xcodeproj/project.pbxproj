@@ -22,6 +22,7 @@
 		D2B701BCD85B791CDB0CBE6E /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 51E991A7B243F5752387C86C /* Foundation.framework */; };
 		AB5E00012F00000000000001 /* TextErkennungPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB5E00012F00000000000002 /* TextErkennungPlugin.swift */; };
 		CAFE00012F00000000000001 /* KaufPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = CAFE00012F00000000000002 /* KaufPlugin.swift */; };
+		A11E00012F00000000000001 /* MailSicherungPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = A11E00012F00000000000002 /* MailSicherungPlugin.swift */; };
 		AB5E00012F00000000000003 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = AB5E00012F00000000000004 /* InfoPlist.strings */; };
 /* End PBXBuildFile section */
 
@@ -44,6 +45,7 @@
 		FD1F28BEEBEAEF36109EF315 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		AB5E00012F00000000000002 /* TextErkennungPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TextErkennungPlugin.swift; sourceTree = "<group>"; };
 		CAFE00012F00000000000002 /* KaufPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KaufPlugin.swift; sourceTree = "<group>"; };
+		A11E00012F00000000000002 /* MailSicherungPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MailSicherungPlugin.swift; sourceTree = "<group>"; };
 		AB5E00012F00000000000005 /* de */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = de; path = de.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		AB5E00012F00000000000006 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		AB5E00012F00000000000007 /* es */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = es; path = es.lproj/InfoPlist.strings; sourceTree = "<group>"; };
@@ -105,6 +107,7 @@
 				9582B6822FE993A50072D4E8 /* SceneDelegate.swift */,
 				AB5E00012F00000000000002 /* TextErkennungPlugin.swift */,
 				CAFE00012F00000000000002 /* KaufPlugin.swift */,
+				A11E00012F00000000000002 /* MailSicherungPlugin.swift */,
 				50379B222058CBB4000EE86E /* capacitor.config.json */,
 				504EC3071FED79650016851F /* AppDelegate.swift */,
 				504EC30B1FED79650016851F /* Main.storyboard */,
@@ -253,6 +256,7 @@
 				9582B6832FE993A70072D4E8 /* SceneDelegate.swift in Sources */,
 				AB5E00012F00000000000001 /* TextErkennungPlugin.swift in Sources */,
 				CAFE00012F00000000000001 /* KaufPlugin.swift in Sources */,
+				A11E00012F00000000000001 /* MailSicherungPlugin.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

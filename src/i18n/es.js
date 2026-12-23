@@ -24,6 +24,12 @@ export default {
     // --- Lista, filtros, tarjetas ---
     'filter.alle': 'Todas',
     'liste.leer': 'No se han encontrado suscripciones.',
+    // Leere Liste beim ersten Start (ab 2.2.0); Beispiele durch Komma getrennt.
+    'leer.titel': '¿Qué pagas con regularidad?',
+    'leer.text': 'Apunta aquí todo lo que se cobra con regularidad, no solo suscripciones de streaming. Por ejemplo:',
+    'leer.beispiele': 'Alquiler,Luz,Móvil,Seguro,Gimnasio,Streaming',
+    'leer.privat': 'Sin acceso al banco, sin internet: todo se queda en tu móvil.',
+    'leer.knopf': 'Añadir la primera entrada',
     'status.kritisch': 'Crítico',
     'status.warnung': 'Pronto',
     'status.sicher': 'Seguro',
@@ -157,7 +163,7 @@ export default {
     'speicher.gesperrtText': 'En este momento no se puede leer o reparar de forma segura tu archivo de suscripciones. No se ha borrado nada. Para no perder datos, no se puede guardar. Comprueba si queda espacio libre, cierra la app por completo y vuelve a abrirla. Ayuda: kontakt@appvektor.com',
 
     'daten.titel': 'Proteger tus datos',
-    'daten.text': 'Tus suscripciones solo están guardadas en este dispositivo. Crea de vez en cuando una copia de seguridad y guárdala en un lugar seguro, p. ej. en tu nube o enviándola a tu propio correo.',
+    'daten.text': 'Tus suscripciones solo están guardadas en este dispositivo. Haz una copia de vez en cuando; lo más fácil es enviártela por correo.',
     'daten.erstellen': 'Crear copia de seguridad',
     'daten.wiederherstellen': 'Restaurar copia de seguridad',
     'daten.pdf': 'Resumen en PDF',
@@ -179,6 +185,29 @@ export default {
     'daten.wiederhergestellt': 'Copia de seguridad restaurada: {anzahl}.',
     'daten.pdfErstellt': 'PDF creado: {pfad}',
     'daten.pdfFehler': 'No se pudo crear el PDF. Inténtalo de nuevo.',
+    // Per E-Mail sichern, letzte Sicherung, Erinnerung (ab 2.2.0)
+    'daten.perMail': 'Enviar copia por correo',
+    'daten.mailHinweis': 'Por correo: el archivo contiene los datos de tus contratos y después queda en tu buzón. La app no envía nada por sí misma.',
+    'daten.letzteHeute': 'Última copia: hoy',
+    'daten.letzteGestern': 'Última copia: ayer',
+    'daten.letzteTage': 'Última copia: hace {anzahl} días',
+    'daten.letzteNie': 'Aún no hay ninguna copia en este dispositivo.',
+    'daten.wegMail': '(por correo)',
+    'daten.wegDatei': '(como archivo)',
+    'daten.mailUebergeben': 'Copia entregada a tu app de correo. En la carpeta «Enviados» verás si se ha enviado el correo.',
+    'daten.mailEntwurf': 'El correo se ha guardado como borrador en tu app de correo. La copia solo estará en tu buzón cuando lo envíes.',
+    'daten.mailFehler': 'No se ha podido hacer la copia por correo. Inténtalo de nuevo o usa «Crear copia de seguridad».',
+    'daten.keinMailTitel': 'No hay ninguna app de correo',
+    'daten.keinMailText': 'En este móvil no hay ninguna app de correo configurada que pueda recibir la copia como adjunto. Puedes pasar el archivo con el menú de compartir, p. ej. a otra app de correo o a tu nube.',
+    'daten.teilenMenue': 'Abrir menú de compartir',
+    'mail.betreff': 'Abo-Warner Pro: Copia de seguridad del {datum}',
+    'mail.auswahl': 'Elegir app de correo',
+    'mail.text': 'Adjunta va tu copia de seguridad de Abo-Warner Pro ({anzahl}, a fecha de {datum}).\n\nAsí la restauras, p. ej. en un móvil nuevo:\n1. Descarga el archivo adjunto de este correo y guárdalo en el móvil (p. ej. en «Archivos» o «Descargas»).\n2. Abre Abo-Warner Pro y, abajo del todo, en «Proteger tus datos», toca «Restaurar copia de seguridad».\n3. Elige el archivo guardado.\n\nAtención: al restaurar, las suscripciones del móvil se sustituyen por las de la copia.\n\nEl archivo contiene los datos de tus contratos. Guarda bien este correo y no lo reenvíes.',
+    'erinnerung.altTitel': 'Tu última copia tiene {anzahl} días',
+    'erinnerung.altText': 'Desde entonces has cambiado algo. Haz una copia de tus suscripciones para no perder nada si pierdes o cambias de móvil.',
+    'erinnerung.nieTitel': 'Tus suscripciones aún no tienen copia',
+    'erinnerung.nieText': 'Desde hace {anzahl} días solo están en este móvil. Haz una copia para no perder nada si pierdes o cambias de móvil.',
+    'erinnerung.spaeter': 'Más tarde',
 
     'pro.freischalten': 'Desbloquear sin límite',
     'pro.wiederherstellen': 'Restaurar compras',
@@ -346,6 +375,8 @@ export default {
                 <p><strong>Leer desde una foto (opcional):</strong> Solo cuando tocas «Leer desde una foto» y después «Hacer foto» o «Elegir imagen», la app abre la cámara o el selector de imágenes de tu dispositivo; solo entonces tu dispositivo puede pedirte permiso. La imagen se analiza exclusivamente en tu dispositivo (iPhone: el reconocimiento de texto «Vision» de Apple, incluido en el sistema operativo; Android: el reconocimiento de texto Tesseract incluido en la app). No se guarda ni se transmite; los archivos temporales se eliminan después de la lectura. Los datos reconocidos solo se introducen en el formulario como propuesta y se guardan únicamente cuando tú mismo tocas «Guardar suscripción». No se transmite nada al proveedor ni a terceros.</p>
                 <p><strong>Compra dentro de la app (opcional):</strong> Si compras Pro, la compra la gestiona Apple (App Store) o Google (Google Play); se aplican sus políticas de privacidad. Para ello, la app consulta en tu dispositivo al App Store o a Google Play si existe una compra y comprueba desde cuándo la app está comprada o instalada. En tu dispositivo solo se guarda el estado de Pro: si Pro está desbloqueado, por qué motivo (compra o versión anterior), si ya se mostró el aviso único de agradecimiento y cuándo se creó este estado. La app no transmite datos al proveedor; de Apple o Google, el proveedor solo recibe los datos de la compra que estos facilitan a los proveedores de apps. En Android, la interfaz de compra de Google incluye un servicio de registro de Google; la app no tiene permiso de acceso a internet, por lo que este servicio no puede enviar nada desde la app.</p>
 
+                <p><strong>Copias de seguridad (voluntario):</strong> Si tocas «Crear copia de seguridad» o «Enviar copia por correo», la app crea en tu dispositivo un archivo con todas tus entradas, incluidos el número de contrato, el número de cliente y la dirección del proveedor. Con «Enviar copia por correo», la app pasa este archivo como adjunto a la app de correo de tu dispositivo o, si no hay ninguna, al menú de compartir. La app no envía nada por sí misma. Tú decides en tu app de correo si se envía el correo y a quién. Si lo envías, lo transmite tu proveedor de correo y después queda en tu buzón (p. ej. en la carpeta «Enviados») hasta que lo borres; para ello se aplica la política de privacidad de tu proveedor de correo. AppVektor no recibe el archivo. Para poder recordarte que hagas una copia, la app guarda en su almacenamiento local solo cuándo y de qué forma hiciste la última copia, cuándo se cambió algo por última vez, desde cuándo hay entradas y si elegiste «Más tarde».</p>
+
                 <h3>3. Registros del servidor, alojamiento y servicios externos</h3>
                 <p>AppVektor no opera ningún servidor que reciba datos de la app; por lo tanto, AppVektor no tiene registros del servidor sobre tu uso de la app. Las fuentes que usa la app están guardadas localmente en la app; la app no carga contenidos de servidores externos. No hay servicios de análisis, seguimiento ni publicidad integrados. Si obtienes la app en una tienda de aplicaciones (p. ej. Apple App Store o Google Play), su operador trata los datos generados bajo su propia responsabilidad.</p>
                 <p>Al final de la app encontrarás un enlace a appvektor.com. Si lo tocas, el sitio web se abre en el navegador de tu dispositivo; allí se aplica la política de privacidad del sitio web. La app en sí no transmite ningún dato en este proceso.</p>
@@ -356,7 +387,7 @@ export default {
                 <p>Abo-Warner Pro no utiliza cookies, software de análisis ni seguimiento de usuarios.</p>
 
                 <h3>5. Plazo de conservación</h3>
-                <p>Tus datos permanecen guardados localmente hasta que los elimines o los modifiques en la app, o hasta que desinstales la app. La copia de respaldo automática se actualiza con cada cambio. Si restauras una copia de seguridad, la app conserva en el dispositivo la lista anterior de suscripciones hasta la siguiente restauración. Si el archivo de suscripciones estaba dañado, el archivo dañado se conserva en el dispositivo hasta que desinstales la app. A los datos de una copia de seguridad del dispositivo se les aplican las reglas de Apple o Google.</p>
+                <p>Tus datos permanecen guardados localmente hasta que los elimines o los modifiques en la app, o hasta que desinstales la app. La copia de respaldo automática se actualiza con cada cambio. Si restauras una copia de seguridad, la app conserva en el dispositivo la lista anterior de suscripciones hasta la siguiente restauración. Si el archivo de suscripciones estaba dañado, el archivo dañado se conserva en el dispositivo hasta que desinstales la app. A los datos de una copia de seguridad del dispositivo se les aplican las reglas de Apple o Google. Una copia enviada por correo se queda en tu buzón hasta que la borres allí; desinstalar la app no la borra.</p>
 
                 <h3>6. Tus derechos</h3>
                 <p>Como la app guarda todos los datos exclusivamente en tu dispositivo, puedes ejercer en cualquier momento tus derechos de acceso, rectificación y supresión (art. 15, 16 y 17 RGPD) directamente con las funciones «Editar», «Eliminar» y «Crear copia de seguridad» (en «Proteger tus datos») de la app. Para otras solicitudes, utiliza la dirección de contacto indicada en el aviso legal. También tienes derecho a presentar una reclamación ante una autoridad de control de protección de datos (art. 77 RGPD).</p>
@@ -390,62 +421,134 @@ export default {
 
     'hilfe.titel': 'Ayuda',
     'hilfe.inhalt': `
-                <h3>¿Qué hace la app?</h3>
-                <p>Abo-Warner Pro tiene bajo control tus suscripciones y contratos: cuánto cuestan, cuándo pagas y hasta cuándo puedes cancelar. 7 días antes de que termine un plazo de cancelación, la app te avisa con una notificación, si permites las notificaciones. Todos tus datos se quedan solo en tu móvil.</p>
+                <p class="hilfe-einleitung">Toca una pregunta para ver la respuesta.</p>
 
-                <h3>¿Cómo añado una suscripción?</h3>
-                <ol>
-                    <li>Toca «Nueva suscripción».</li>
-                    <li>Si quieres: toca «Leer desde una foto» y haz una foto de una factura o de una confirmación del contrato (o elige una captura de pantalla). La app te propone los datos que reconoce y tú los revisas. La imagen solo se lee en tu móvil y no se guarda.</li>
-                    <li>Introduce el nombre, el coste y la frecuencia de pago (cada cuánto pagas, p. ej. mensual).</li>
-                    <li>Elige la fecha del próximo pago.</li>
-                    <li>Introduce el plazo de preaviso en días, semanas o meses (ver más abajo).</li>
-                    <li>¿Estás en un periodo de prueba gratuito? Activa «Periodo de prueba» y elige cuándo termina. La tarjeta mostrará «La prueba termina el …» y la app te avisará 3 días antes.</li>
-                    <li>Si quieres: en «Más datos», introduce el número de contrato, el número de cliente y la dirección del proveedor. Aparecerán automáticamente en tu carta de cancelación.</li>
-                    <li>Toca «Guardar suscripción».</li>
-                </ol>
-                <p>Puedes cambiarlo todo más tarde con «Editar» en la tarjeta.</p>
+                <details class="hilfe-frage">
+                    <summary>Tengo un móvil nuevo. ¿Y ahora qué?</summary>
+                    <div class="hilfe-antwort">
+                        <ol>
+                            <li>En el móvil antiguo: abajo del todo, en «Proteger tus datos», toca «Enviar copia por correo» y envíate el correo a ti mismo.</li>
+                            <li>En el móvil nuevo: instala Abo-Warner Pro, abre el correo y guarda el archivo adjunto.</li>
+                            <li>En la app, toca «Restaurar copia de seguridad» y elige el archivo.</li>
+                            <li>¿Tienes Pro? Toca «Restaurar compras». Más información en «¿Gratis o Pro?».</li>
+                        </ol>
+                        <p>¿Ya no tienes el móvil antiguo? Consulta «Mis datos han desaparecido. ¿Y ahora qué?».</p>
+                    </div>
+                </details>
 
-                <h3>¿Qué significa el plazo de preaviso?</h3>
-                <p>El plazo de preaviso indica con cuánta antelación al próximo pago debe llegar tu cancelación al proveedor. Lo encontrarás en tu contrato. Introdúcelo tal como aparece allí: escribe el número y elige al lado días, semanas o meses. Si pone p. ej. «3 meses», elige 3 y «Meses». La app calcula entonces con meses de calendario reales.</p>
-                <p>La app calcula la fecha y la muestra en cada tarjeta: «Cancelar hasta el …». Cuando esa fecha ha pasado, te muestra la siguiente posibilidad.</p>
-                <p>Si la suscripción se puede cancelar en cualquier momento (p. ej. muchos servicios de streaming), elige «Cancela cuando quieras» en lugar de un número. La tarjeta se queda en verde y la app no te recuerda ningún plazo. Durante un periodo de prueba sí te avisa. Si no conoces el plazo, consulta tu contrato en lugar de elegir esta opción.</p>
+                <details class="hilfe-frage">
+                    <summary>Mis datos han desaparecido. ¿Y ahora qué?</summary>
+                    <div class="hilfe-antwort">
+                        <ol>
+                            <li>Busca en tu correo un mensaje con «Abo-Warner Pro: Copia de seguridad» en el asunto, o en tus archivos uno que empiece por «abo-warner-export».</li>
+                            <li>Guarda el archivo en el móvil.</li>
+                            <li>En la app, toca abajo del todo «Restaurar copia de seguridad» y elige el archivo.</li>
+                        </ol>
+                        <p>¿No encuentras ninguna copia? Entonces, por desgracia, nadie puede recuperar tus suscripciones, tampoco nosotros: solo estaban en tu móvil. Si configuraste el móvil a partir de una copia del dispositivo (iCloud o Google), puede que ya estén de vuelta.</p>
+                    </div>
+                </details>
 
-                <h3>¿Qué significan el rojo, el amarillo y el verde?</h3>
-                <ul class="hilfe-farben">
-                    <li><span class="hilfe-punkt rot" aria-hidden="true"></span><strong>Rojo:</strong> Quedan 7 días o menos hasta la fecha límite de cancelación. Actúa ahora si ya no quieres la suscripción. Al inicio de estos 7 días recibirás una notificación.</li>
-                    <li><span class="hilfe-punkt gelb" aria-hidden="true"></span><strong>Amarillo:</strong> Quedan 30 días o menos.</li>
-                    <li><span class="hilfe-punkt gruen" aria-hidden="true"></span><strong>Verde:</strong> Quedan más de 30 días, o se puede cancelar siempre.</li>
-                    <li><span class="hilfe-punkt grau" aria-hidden="true"></span><strong>Etiqueta gris «Cancelada, termina el …»:</strong> La suscripción está cancelada. Hasta esa fecha, la tarjeta se queda en su sitio habitual, porque hasta entonces sigues pagando. Después se vuelve más pálida y pasa al final de la lista.</li>
-                </ul>
+                <details class="hilfe-frage">
+                    <summary>¿Cómo protejo mis datos?</summary>
+                    <div class="hilfe-antwort">
+                        <p>Tus suscripciones solo están guardadas en este móvil. Si borras la app o pierdes el móvil, desaparecen. Abajo del todo, en «Proteger tus datos», encontrarás:</p>
+                        <ul>
+                            <li><strong>Enviar copia por correo:</strong> pasa la copia de seguridad como adjunto a tu app de correo. Envíatela a ti mismo. El archivo contiene los datos de tus contratos y después queda en tu buzón.</li>
+                            <li><strong>Crear copia de seguridad:</strong> guarda todas las suscripciones en un archivo (termina en .json), p. ej. en tu nube.</li>
+                            <li><strong>Restaurar copia de seguridad:</strong> vuelve a cargar ese archivo, p. ej. en un móvil nuevo. Atención: las suscripciones del móvil se reemplazarán.</li>
+                            <li><strong>Resumen en PDF:</strong> solo para leer, imprimir o compartir. No es una copia de seguridad: con el PDF no se puede restaurar nada.</li>
+                        </ul>
+                    </div>
+                </details>
 
-                <h3>¿En qué moneda aparecen los totales?</h3>
-                <p>En tu moneda principal. La app la propone según tus suscripciones y tu país. Puedes cambiarla con el globo terráqueo de arriba a la derecha. Si tienes suscripciones en otras monedas, la app las convierte con un tipo de cambio fijo de referencia y añade «aprox.», porque no consulta tipos de cambio en internet.</p>
+                <details class="hilfe-frage">
+                    <summary>¿Qué puedo apuntar?</summary>
+                    <div class="hilfe-antwort">
+                        <p>Todo lo que pagas con regularidad, no solo suscripciones de streaming: por ejemplo, el alquiler, la luz, el móvil, un seguro o el gimnasio. Mensual, trimestral, semestral o anual.</p>
+                        <p>También periodos de prueba: activa «Periodo de prueba» y elige cuándo termina. La tarjeta mostrará «La prueba termina el …».</p>
+                        <p>En «Más datos» puedes introducir el número de contrato, el número de cliente y la dirección del proveedor. Aparecerán automáticamente en tu carta de cancelación.</p>
+                    </div>
+                </details>
 
-                <h3>¿Cómo cancelo?</h3>
-                <ol>
-                    <li>Toca «Cancelar contrato» en la tarjeta.</li>
-                    <li>La app te prepara una carta de cancelación lista para enviar. Tu nombre y tu dirección solo tienes que introducirlos una vez.</li>
-                    <li>Copia la carta o compártela como PDF y envíasela al proveedor. La app no envía nada por sí misma. Lo mejor es enviarla de forma que tengas un justificante (p. ej. un correo con acuse de recibo o una carta certificada).</li>
-                    <li>Toca «Marcar suscripción como cancelada» y elige el fin del contrato. Hasta entonces, la suscripción se queda en la lista, porque sigues pagando. El último día recibirás una notificación: «… termina hoy.»</li>
-                </ol>
+                <details class="hilfe-frage">
+                    <summary>¿Cómo añado algo?</summary>
+                    <div class="hilfe-antwort">
+                        <ol>
+                            <li>Toca «Nueva suscripción».</li>
+                            <li>Introduce el nombre, el coste y la frecuencia de pago (cada cuánto pagas) y elige la fecha del próximo pago.</li>
+                            <li>Introduce el plazo de preaviso de tu contrato: un número y días, semanas o meses. O elige «Cancela cuando quieras».</li>
+                            <li>Toca «Guardar suscripción». Puedes cambiarlo todo más tarde con «Editar» en la tarjeta.</li>
+                        </ol>
+                        <p>Es más rápido con «Leer desde una foto»: haz una foto de una factura o de una confirmación del contrato (o elige una captura de pantalla). La app te propone los datos que reconoce y tú los revisas. La imagen solo se lee en tu móvil y no se guarda.</p>
+                    </div>
+                </details>
 
-                <h3>¿Cómo protejo mis datos?</h3>
-                <p>Tus suscripciones solo están guardadas en este móvil. Si borras la app o pierdes el móvil, desaparecen. Por eso, al final, en «Proteger tus datos», encontrarás:</p>
-                <ul>
-                    <li><strong>Crear copia de seguridad:</strong> guarda todas las suscripciones en un archivo (termina en .json). Solo con él puedes restaurarlas. Guárdalo en un lugar seguro, p. ej. en tu nube o enviándolo a tu propio correo.</li>
-                    <li><strong>Restaurar copia de seguridad:</strong> vuelve a cargar exactamente ese archivo, p. ej. en un móvil nuevo. Atención: las suscripciones del móvil se reemplazarán.</li>
-                    <li><strong>Resumen en PDF:</strong> una lista solo para leer, imprimir o compartir. No es una copia de seguridad: con el PDF no se puede restaurar nada.</li>
-                </ul>
+                <details class="hilfe-frage">
+                    <summary>¿Cómo cancelo?</summary>
+                    <div class="hilfe-antwort">
+                        <ol>
+                            <li>Toca «Cancelar contrato» en la tarjeta.</li>
+                            <li>La app te prepara una carta de cancelación lista para enviar. Tu nombre y tu dirección solo tienes que introducirlos una vez.</li>
+                            <li>Copia la carta o compártela como PDF y envíasela al proveedor. La app no envía nada por sí misma. Lo mejor es enviarla de forma que tengas un justificante (p. ej. un correo con acuse de recibo o una carta certificada).</li>
+                            <li>Toca «Marcar suscripción como cancelada» y elige el fin del contrato. Hasta entonces, la suscripción se queda en la lista, porque sigues pagando.</li>
+                        </ol>
+                    </div>
+                </details>
 
-                <h3>¿Gratis o Pro?</h3>
-                <p>Hasta {grenze} suscripciones o contratos son gratis, con todas las funciones. Para más, está Pro: un pago único, no una suscripción. «Desbloquear sin límite» y «Restaurar compras» están abajo del todo, en «Proteger tus datos».</p>
-                <p>Si ya tenías la app antes del cambio a este modelo, tienes Pro automáticamente. En un iPhone nuevo o tras reinstalar la app, toca «Restaurar compras».</p>
-                <p>Android: Si pasas a un móvil nuevo con la copia de seguridad de Google, Pro suele volver automáticamente. Sin la copia de seguridad de Google, la app no puede saber que ya la tenías antes del cambio. En ese caso, escribe a kontakt@appvektor.com e indica el número de pedido de la confirmación de compra de Google Play (empieza por «GPA.»).</p>
-                <p>Si compraste Pro en la app, toca «Restaurar compras» en cualquier dispositivo. Inicia sesión con la misma cuenta de Apple o de Google que usaste para comprar.</p>
-                <p>¿Compraste la app antes del cambio y Pro no aparece tras reinstalarla? Escríbenos a kontakt@appvektor.com y te ayudamos.</p>
+                <details class="hilfe-frage">
+                    <summary>¿Cuándo me avisa la app?</summary>
+                    <div class="hilfe-antwort">
+                        <ul>
+                            <li><strong>Plazo de cancelación:</strong> 7 días antes de que termine, con una notificación y al abrir la app. La tarjeta se pone en rojo.</li>
+                            <li><strong>Periodo de prueba:</strong> 3 días antes de que termine.</li>
+                            <li><strong>Suscripción cancelada:</strong> el último día: «… termina hoy.»</li>
+                            <li><strong>Copia de seguridad:</strong> al abrir la app, si tu última copia tiene 60 días y has cambiado algo desde entonces. Si nunca has hecho una copia, 60 días después de tu primera entrada.</li>
+                        </ul>
+                        <p>Las notificaciones solo llegan si las permites. Con «Cancela cuando quieras», la app no te avisa de ningún plazo, solo del fin de un periodo de prueba.</p>
+                    </div>
+                </details>
 
-                <h3>¿Tienes preguntas?</h3>
-                <p>Toca «Contacto» al final de la app y escríbenos.</p>
+                <details class="hilfe-frage">
+                    <summary>¿Gratis o Pro?</summary>
+                    <div class="hilfe-antwort">
+                        <p>Hasta {grenze} suscripciones o contratos son gratis, con todas las funciones. Para más, está Pro: un pago único, no una suscripción. «Desbloquear sin límite» y «Restaurar compras» están abajo del todo, en «Proteger tus datos».</p>
+                        <ul>
+                            <li><strong>Compraste Pro en la app:</strong> toca «Restaurar compras» en cualquier dispositivo. Inicia sesión con la misma cuenta de Apple o de Google que usaste para comprar.</li>
+                            <li><strong>Ya tenías la app antes del cambio:</strong> tienes Pro automáticamente. En un iPhone nuevo o tras reinstalar la app, toca «Restaurar compras».</li>
+                            <li><strong>Android:</strong> Si pasas a un móvil nuevo con la copia de seguridad de Google, Pro suele volver automáticamente. Sin la copia de seguridad de Google, la app no puede saber que ya la tenías antes del cambio. En ese caso, escribe a kontakt@appvektor.com e indica el número de pedido de la confirmación de compra de Google Play (empieza por «GPA.»).</li>
+                            <li>¿Compraste la app antes del cambio y Pro no aparece tras reinstalarla? Escríbenos a kontakt@appvektor.com y te ayudamos.</li>
+                        </ul>
+                    </div>
+                </details>
+
+                <details class="hilfe-frage">
+                    <summary>¿Qué significa el plazo de preaviso?</summary>
+                    <div class="hilfe-antwort">
+                        <p>El plazo de preaviso indica con cuánta antelación al próximo pago debe llegar tu cancelación al proveedor. Lo encontrarás en tu contrato. Introdúcelo tal como aparece allí: escribe el número y elige al lado días, semanas o meses. Si pone p. ej. «3 meses», elige 3 y «Meses». La app calcula entonces con meses de calendario reales.</p>
+                        <p>La app calcula la fecha y la muestra en cada tarjeta: «Cancelar hasta el …». Cuando esa fecha ha pasado, te muestra la siguiente posibilidad.</p>
+                        <p>Si la suscripción se puede cancelar en cualquier momento (p. ej. muchos servicios de streaming), elige «Cancela cuando quieras» en lugar de un número. La tarjeta se queda en verde y la app no te recuerda ningún plazo. Durante un periodo de prueba sí te avisa. Si no conoces el plazo, consulta tu contrato en lugar de elegir esta opción.</p>
+                    </div>
+                </details>
+
+                <details class="hilfe-frage">
+                    <summary>¿Qué significan el rojo, el amarillo y el verde?</summary>
+                    <div class="hilfe-antwort">
+                        <ul class="hilfe-farben">
+                            <li><span class="hilfe-punkt rot" aria-hidden="true"></span><strong>Rojo:</strong> Quedan 7 días o menos hasta la fecha límite de cancelación. Actúa ahora si ya no quieres la suscripción. Al inicio de estos 7 días recibirás una notificación.</li>
+                            <li><span class="hilfe-punkt gelb" aria-hidden="true"></span><strong>Amarillo:</strong> Quedan 30 días o menos.</li>
+                            <li><span class="hilfe-punkt gruen" aria-hidden="true"></span><strong>Verde:</strong> Quedan más de 30 días, o se puede cancelar siempre.</li>
+                            <li><span class="hilfe-punkt grau" aria-hidden="true"></span><strong>Etiqueta gris «Cancelada, termina el …»:</strong> La suscripción está cancelada. Hasta esa fecha, la tarjeta se queda en su sitio habitual, porque hasta entonces sigues pagando. Después se vuelve más pálida y pasa al final de la lista.</li>
+                        </ul>
+                    </div>
+                </details>
+
+                <details class="hilfe-frage">
+                    <summary>¿En qué moneda aparecen los totales?</summary>
+                    <div class="hilfe-antwort">
+                        <p>En tu moneda principal. La app la propone según tus suscripciones y tu país. Puedes cambiarla con el globo terráqueo de arriba a la derecha. Si tienes suscripciones en otras monedas, la app las convierte con un tipo de cambio fijo de referencia y añade «aprox.», porque no consulta tipos de cambio en internet.</p>
+                    </div>
+                </details>
+
+                <p class="hilfe-schluss"><strong>¿Tienes preguntas?</strong> Toca «Contacto» al final de la app y escríbenos.</p>
             `
 };

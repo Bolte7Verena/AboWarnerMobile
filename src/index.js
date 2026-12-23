@@ -8,7 +8,8 @@
 /* global __TEST_STAND__ */
 import './api.js';
 import { initSprache, wendeAufDokumentAn } from './i18n.js';
-import { zeigeAbos, neuesAboSpeichern, initDatenSichern, aktualisiereBeiNeuemTag } from './app.js';
+import { zeigeAbos, neuesAboSpeichern, initDatenSichern, aktualisiereBeiNeuemTag, sicherePerMail } from './app.js';
+import { zeigeSicherungsErinnerungFallsNoetig } from './sicherungserinnerung.js';
 import { initDatePicker } from './datepicker.js';
 import { initBetragsfeld } from './betragsfeld.js';
 import { loescheFeldFehler, initFristAuswahl } from './pflichtfelder.js';
@@ -185,10 +186,18 @@ document.addEventListener('DOMContentLoaded', async () => {
         // Berechtigungsabfrage) den Hinweis niemals stillschweigend
         // unterdrücken — beide Plattformen sollen sich hier identisch
         // verhalten, unabhängig davon, was sonst noch im Start-Ablauf passiert.
+        let fristHinweisGezeigt = false;
         try {
-            zeigeFaelligkeitshinweisFallsNoetig(alleAbos);
+            fristHinweisGezeigt = zeigeFaelligkeitshinweisFallsNoetig(alleAbos);
         } catch (hinweisFehler) {
             console.error('Fälligkeitshinweis konnte nicht angezeigt werden:', hinweisFehler);
+        }
+
+        // 6b. Erinnerung an eine Sicherung (ab 2.2.0): nur, wenn kein Fristen-Hinweis kam.
+        try {
+            zeigeSicherungsErinnerungFallsNoetig(alleAbos, { fristHinweisGezeigt, sichern: sicherePerMail });
+        } catch (erinnerungFehler) {
+            console.error('Sicherungs-Erinnerung konnte nicht angezeigt werden:', erinnerungFehler);
         }
 
         // 7. Native Benachrichtigungen (nur mobil) — läuft unabhängig vom

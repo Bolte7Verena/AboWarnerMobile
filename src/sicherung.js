@@ -85,6 +85,25 @@ export function normalisiereAbo(roh) {
     return abo;
 }
 
+// Bytes einer gewählten Datei -> Text (ab 2.2.0). Die Sicherung schreibt immer UTF-8.
+// Kam sie über ein Mailprogramm, einen Editor oder einen anderen Rechner, kann sie
+// anders kodiert sein: UTF-8 mit/ohne BOM, UTF-16 (mit BOM oder erkennbar am
+// ersten Zeichen "[" bzw. "{") oder Windows-1252 (wenn kein gültiges UTF-8).
+export function dekodiereDatei(bytes) {
+    const b = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
+    const utf16 = (art, start) => new TextDecoder(art).decode(b.subarray(start));
+    if (b[0] === 0xFF && b[1] === 0xFE) return utf16('utf-16le', 2);
+    if (b[0] === 0xFE && b[1] === 0xFF) return utf16('utf-16be', 2);
+    const klammer = (x) => x === 0x5B || x === 0x7B;
+    if (b.length >= 2 && klammer(b[0]) && b[1] === 0) return utf16('utf-16le', 0);
+    if (b.length >= 2 && b[0] === 0 && klammer(b[1])) return utf16('utf-16be', 0);
+    try {
+        return new TextDecoder('utf-8', { fatal: true }).decode(b);
+    } catch (error) {
+        return new TextDecoder('windows-1252').decode(b);
+    }
+}
+
 // text: Dateiinhalt als String. Rückgabe:
 //   { ok: true, abos }            — alles gültig, bereit zum Übernehmen
 //   { ok: false, meldung }        — verständliche Ablehnung, nichts geändert

@@ -393,7 +393,8 @@ test('Texte: alle Pro-Texte in allen 5 Sprachen, Preis nur als Platzhalter', () 
         assert.ok(texte['pro.kaufen'].includes('{preis}'), code);
         assert.ok(texte['pro.text'].includes('{grenze}'), code);
         assert.ok(texte['pro.statusKostenlos'].includes('{grenze}') && texte['pro.statusKostenlos'].includes('{anzahl}'), code);
-        const proHilfe = texte['hilfe.inhalt'].split('<h3>').slice(-2)[0];
+        // Ab 2.2.0: Hilfe als Fragenliste (<details>), Pro-Frage = die mit {grenze}.
+        const proHilfe = texte['hilfe.inhalt'].split('<details').find((frage) => frage.includes('{grenze}'));
         assert.ok(proHilfe.includes('{grenze}'), `${code}: Hilfe nimmt die Grenze aus dem Code (K5)`);
         assert.ok(!/\b3\b/.test(proHilfe), `${code}: keine feste 3 mehr in der Hilfe`);
         assert.ok(/App Store/.test(texte['datenschutz.inhalt']) && /Google Play/.test(texte['datenschutz.inhalt']), `${code}: Datenschutz nennt den Kauf`);

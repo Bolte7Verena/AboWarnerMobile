@@ -11,6 +11,8 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(TextErkennungPlugin.class);
         // Eigenes Plugin: In-App-Kauf "pro_unbegrenzt" über Google Play Billing.
         registerPlugin(KaufPlugin.class);
+        // Eigenes Plugin: "Per E-Mail sichern" (Sicherungsdatei als Anhang ans Mailprogramm).
+        registerPlugin(MailSicherungPlugin.class);
         super.onCreate(savedInstanceState);
     }
 }

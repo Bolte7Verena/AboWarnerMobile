@@ -75,15 +75,17 @@ test('Kein Pro-Kauf gefunden: Hinweis für Bestandskäufer mit Mailadresse (iOS 
     setzeSprache('de');
 });
 
-test('Hilfe „Kostenlos oder Pro?“: Absatz für Bestandskäufer mit Mailadresse vor „Noch Fragen?“', () => {
+test('Hilfe „Kostenlos oder Pro?“: Hinweis für Bestandskäufer mit Mailadresse als letzter Punkt der Antwort', () => {
     for (const l of SPRACHEN) {
         setzeSprache(l);
         const hilfe = t('hilfe.inhalt');
+        // Ab 2.2.0: Fragenliste, die Pro-Frage ist die mit {grenze}.
         const start = hilfe.indexOf('{grenze}');
-        const naechste = hilfe.indexOf('<h3>', start);
-        const abschnitt = hilfe.slice(start, naechste);
-        const absaetze = abschnitt.match(/<p>[\s\S]*?<\/p>/g);
-        assert.ok(absaetze[absaetze.length - 1].includes('kontakt@appvektor.com'), l);
+        const ende = hilfe.indexOf('</details>', start);
+        const abschnitt = hilfe.slice(start, ende);
+        const punkte = abschnitt.match(/<li>[\s\S]*?<\/li>/g);
+        assert.ok(punkte[punkte.length - 1].includes('kontakt@appvektor.com'), l);
+        assert.ok(/vor der Umstellung|before the switch|antes del cambio|avant le passage|antes da mudança/.test(punkte[punkte.length - 1]), l);
     }
     setzeSprache('de');
 });

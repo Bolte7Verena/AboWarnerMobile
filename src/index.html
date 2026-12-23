@@ -26,8 +26,10 @@
                 <button type="button" id="btn-sprache" class="hilfe-btn" data-i18n-aria-label="kopf.sprache">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>
                 </button>
-                <button type="button" id="btn-hilfe" class="hilfe-btn" data-i18n-aria-label="kopf.hilfe">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>
+                <!-- Ab 2.2.0 mit dem Wort "Hilfe" statt nur "?" (sichtbarer Text = Name für Vorleseprogramme). -->
+                <button type="button" id="btn-hilfe" class="hilfe-btn hilfe-btn-text">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>
+                    <span data-i18n="kopf.hilfe"></span>
                 </button>
             </div>
         </div>
@@ -65,6 +67,11 @@
                 <h2 class="daten-titel" id="daten-titel" data-i18n="daten.titel"></h2>
                 <p class="daten-text" data-i18n="daten.text"></p>
                 <div class="daten-aktionen">
+                    <!-- Per E-Mail sichern (ab 2.2.0): Sicherungsdatei als Anhang ans Mailprogramm -->
+                    <button type="button" id="btn-sicherung-mail" class="btn btn-primary btn-sm">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+                        <span data-i18n="daten.perMail"></span>
+                    </button>
                     <button type="button" id="btn-sicherung-erstellen" class="btn btn-outline btn-sm">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg>
                         <span data-i18n="daten.erstellen"></span>
@@ -73,8 +80,12 @@
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/></svg>
                         <span data-i18n="daten.wiederherstellen"></span>
                     </button>
-                    <input type="file" id="input-sicherung-datei" accept=".json,application/json" hidden>
+                    <!-- Mailprogramme ändern Dateinamen und -typ: Auswahl nicht auf .json beschränken
+                         (geprüft wird der Inhalt, sicherung.js). Android: in app.js ganz ohne Filter. -->
+                    <input type="file" id="input-sicherung-datei" accept=".json,application/json,text/plain,application/octet-stream" hidden>
                 </div>
+                <p id="daten-letzte" class="daten-letzte"></p>
+                <p class="daten-text" data-i18n="daten.mailHinweis"></p>
                 <div class="daten-pdf">
                     <button type="button" id="btn-uebersicht-pdf" class="btn btn-outline btn-sm">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 13H8"/><path d="M16 17H8"/><path d="M16 13h-2"/></svg>

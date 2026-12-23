@@ -26,9 +26,10 @@ function escapeHtml(text) {
         .replace(/"/g, '&quot;');
 }
 
+// Rückgabe: true, wenn der Hinweis angezeigt wurde (dann keine Sicherungs-Erinnerung).
 export function zeigeFaelligkeitshinweisFallsNoetig(alleAbos) {
     const roteAbos = ermittleAbosImRotenBereich(alleAbos);
-    if (roteAbos.length === 0) return;
+    if (roteAbos.length === 0) return false;
 
     const toast = document.createElement('div');
     toast.className = 'glass-strong faelligkeit-toast';
@@ -50,6 +51,7 @@ export function zeigeFaelligkeitshinweisFallsNoetig(alleAbos) {
     toast.querySelector('.faelligkeit-toast-close-btn').addEventListener('click', () => {
         toast.remove();
     });
+    return true;
 }
 
 // Was geplant wird, entscheidet berechneBenachrichtigungsPlan() (siehe

@@ -272,7 +272,9 @@ test('F3 iOS unverändert: Pro geht nur bei ausdrücklichem Widerruf von Apple',
 
 test('F4 Hilfe in allen 5 Sprachen: Android-Bestandskäufer ohne Google-Sicherung -> Support mit GPA-Bestellnummer', () => {
     for (const [code, texte] of Object.entries(SPRACHEN)) {
-        const proHilfe = texte['hilfe.inhalt'].split('<h3>').slice(-2)[0];
+        // Ab 2.2.0: Hilfe als Fragenliste (<details>), Pro-Frage = die mit {grenze}.
+        const proHilfe = texte['hilfe.inhalt'].split('<details').find((frage) => frage.includes('{grenze}'));
+        assert.ok(proHilfe && !proHilfe.includes('</details>', proHilfe.indexOf('</details>') + 1), code);
         assert.match(proHilfe, /Android/, code);
         assert.match(proHilfe, /kontakt@appvektor\.com/, code);
         assert.match(proHilfe, /GPA\./, code);
@@ -285,7 +287,7 @@ test('F4 Hilfe in allen 5 Sprachen: Android-Bestandskäufer ohne Google-Sicherun
 });
 
 test('F4 Französisch: geschützte Leerzeichen wie im Rest der Datei', () => {
-    const proHilfe = SPRACHEN.fr['hilfe.inhalt'].split('<h3>').slice(-2)[0];
+    const proHilfe = SPRACHEN.fr['hilfe.inhalt'].split('<details').find((frage) => frage.includes('{grenze}'));
     assert.doesNotMatch(proHilfe, /« | »| :/, 'normale Leerzeichen an Guillemets oder vor Doppelpunkt');
 });
 

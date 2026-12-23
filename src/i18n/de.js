@@ -26,6 +26,12 @@ export default {
     // --- Liste, Filter, Karten ---
     'filter.alle': 'Alle',
     'liste.leer': 'Keine Abos gefunden.',
+    // Leere Liste beim ersten Start (ab 2.2.0); Beispiele durch Komma getrennt.
+    'leer.titel': 'Was kostet dich regelmäßig Geld?',
+    'leer.text': 'Trag hier alles ein, was regelmäßig abgebucht wird, nicht nur Streaming-Abos. Zum Beispiel:',
+    'leer.beispiele': 'Miete,Strom,Handy,Versicherung,Fitnessstudio,Streaming',
+    'leer.privat': 'Kein Bankzugang, kein Internet: Alles bleibt auf deinem Handy.',
+    'leer.knopf': 'Ersten Eintrag anlegen',
     'status.kritisch': 'Kritisch',
     'status.warnung': 'Bald fällig',
     'status.sicher': 'Sicher',
@@ -159,7 +165,7 @@ export default {
     'speicher.gesperrtText': 'Deine Abo-Datei kann gerade nicht sicher gelesen oder repariert werden. Es wurde nichts gelöscht. Damit nichts verloren geht, ist das Speichern gesperrt. Prüfe bitte, ob noch Speicher frei ist, schließe die App ganz und öffne sie neu. Hilfe: kontakt@appvektor.com',
 
     'daten.titel': 'Daten sichern',
-    'daten.text': 'Deine Abos liegen nur auf diesem Gerät. Erstelle ab und zu eine Sicherung und bewahre sie gut auf, z.B. in deiner Cloud oder per E-Mail an dich selbst.',
+    'daten.text': 'Deine Abos liegen nur auf diesem Gerät. Sichere sie ab und zu, am einfachsten per E-Mail an dich selbst.',
     'daten.erstellen': 'Sicherung erstellen',
     'daten.wiederherstellen': 'Sicherung wiederherstellen',
     'daten.pdf': 'Übersicht als PDF',
@@ -181,6 +187,29 @@ export default {
     'daten.wiederhergestellt': 'Sicherung wiederhergestellt: {anzahl}.',
     'daten.pdfErstellt': 'PDF erstellt: {pfad}',
     'daten.pdfFehler': 'PDF konnte nicht erstellt werden – bitte erneut versuchen.',
+    // Per E-Mail sichern, letzte Sicherung, Erinnerung (ab 2.2.0)
+    'daten.perMail': 'Per E-Mail sichern',
+    'daten.mailHinweis': 'Per E-Mail: Die Datei enthält deine Vertragsdaten und liegt danach in deinem Postfach. Die App verschickt nichts selbst.',
+    'daten.letzteHeute': 'Letzte Sicherung: heute',
+    'daten.letzteGestern': 'Letzte Sicherung: gestern',
+    'daten.letzteTage': 'Letzte Sicherung: vor {anzahl} Tagen',
+    'daten.letzteNie': 'Noch keine Sicherung auf diesem Gerät.',
+    'daten.wegMail': '(per E-Mail)',
+    'daten.wegDatei': '(als Datei)',
+    'daten.mailUebergeben': 'Sicherung an dein Mailprogramm übergeben. Ob die Mail verschickt ist, siehst du dort im Ordner „Gesendet“.',
+    'daten.mailEntwurf': 'Die Mail liegt als Entwurf in deinem Mailprogramm. Erst wenn du sie abschickst, ist die Sicherung in deinem Postfach.',
+    'daten.mailFehler': 'Die Sicherung per E-Mail hat nicht geklappt. Bitte versuche es noch einmal oder nutze „Sicherung erstellen“.',
+    'daten.keinMailTitel': 'Kein Mailprogramm gefunden',
+    'daten.keinMailText': 'Auf diesem Handy ist kein Mailprogramm eingerichtet, das die Sicherung als Anhang übernehmen kann. Du kannst die Datei stattdessen über das Teilen-Menü weitergeben, z.B. an eine andere Mail-App oder in deine Cloud.',
+    'daten.teilenMenue': 'Teilen-Menü öffnen',
+    'mail.betreff': 'Abo-Warner Pro: Sicherung vom {datum}',
+    'mail.auswahl': 'Mailprogramm wählen',
+    'mail.text': 'Im Anhang ist deine Sicherung aus Abo-Warner Pro ({anzahl}, Stand {datum}).\n\nSo stellst du sie wieder her, z.B. auf einem neuen Handy:\n1. Lade die angehängte Datei aus dieser Mail herunter und speichere sie auf dem Handy (z.B. in „Dateien“ oder „Downloads“).\n2. Öffne Abo-Warner Pro und tippe ganz unten unter „Daten sichern“ auf „Sicherung wiederherstellen“.\n3. Wähle die gespeicherte Datei aus.\n\nAchtung: Beim Wiederherstellen werden die Abos auf dem Handy durch die Sicherung ersetzt.\n\nDie Datei enthält deine Vertragsdaten. Bewahre diese Mail gut auf und leite sie nicht weiter.',
+    'erinnerung.altTitel': 'Deine letzte Sicherung ist {anzahl} Tage alt',
+    'erinnerung.altText': 'Seitdem hast du etwas geändert. Sichere deine Abos, damit bei Verlust oder Handywechsel nichts verloren geht.',
+    'erinnerung.nieTitel': 'Deine Abos sind noch nicht gesichert',
+    'erinnerung.nieText': 'Sie liegen seit {anzahl} Tagen nur auf diesem Handy. Sichere sie, damit bei Verlust oder Handywechsel nichts verloren geht.',
+    'erinnerung.spaeter': 'Später',
 
     'pro.freischalten': 'Unbegrenzt freischalten',
     'pro.wiederherstellen': 'Käufe wiederherstellen',
@@ -346,6 +375,8 @@ export default {
                 <p><strong>Per Foto einlesen (freiwillig):</strong> Nur wenn du „Per Foto einlesen“ und dann „Foto aufnehmen“ oder „Bild auswählen“ antippst, öffnet die App die Kamera bzw. die Bildauswahl deines Geräts; erst dann fragt dein Gerät gegebenenfalls nach der Erlaubnis. Das Bild wird ausschließlich auf deinem Gerät ausgewertet (iPhone: Texterkennung „Vision“ von Apple, die im Betriebssystem enthalten ist; Android: die in der App enthaltene Texterkennung Tesseract). Es wird nicht gespeichert und nicht übertragen; Zwischendateien werden nach dem Auslesen gelöscht. Die erkannten Angaben werden nur als Vorschlag in das Formular eingetragen und erst gespeichert, wenn du selbst auf „Abo speichern“ tippst. Es wird nichts an den Anbieter oder an Dritte übertragen.</p>
                 <p><strong>In-App-Kauf (freiwillig):</strong> Kaufst du Pro, wickelt Apple (App Store) bzw. Google (Google Play) den Kauf ab; dabei gelten deren Datenschutzbestimmungen. Die App fragt dafür auf deinem Gerät beim App Store bzw. bei Google Play nach, ob ein Kauf besteht, und prüft, seit wann die App gekauft bzw. installiert ist. Gespeichert wird auf dem Gerät nur der Stand von Pro: ob Pro freigeschaltet ist, aus welchem Grund (Kauf oder frühere Version), ob der einmalige Danke-Hinweis schon gezeigt wurde und wann dieser Stand angelegt wurde. Die App überträgt dabei keine Daten an den Anbieter; von Apple bzw. Google erhält der Anbieter nur die Angaben zum Kauf, die diese an App-Anbieter weitergeben. Auf Android enthält die Kauf-Schnittstelle von Google einen Protokolldienst von Google; die App hat keine Internet-Berechtigung, deshalb kann dieser Dienst aus der App heraus nichts senden.</p>
 
+                <p><strong>Sichern (freiwillig):</strong> Tippst du auf „Sicherung erstellen“ oder „Per E-Mail sichern“, erstellt die App auf deinem Gerät eine Datei mit allen deinen Einträgen, auch mit Vertragsnummer, Kundennummer und Anschrift des Anbieters. Bei „Per E-Mail sichern“ übergibt die App diese Datei als Anhang an das Mailprogramm deines Geräts, gibt es keines, an das Teilen-Menü. Die App verschickt selbst nichts. Ob und an wen die Mail geht, entscheidest du im Mailprogramm. Verschickst du sie, überträgt sie dein E-Mail-Anbieter, und sie liegt danach in deinem Postfach (z.B. im Ordner „Gesendet“), bis du sie löschst; dafür gelten die Datenschutzbestimmungen deines E-Mail-Anbieters. AppVektor erhält die Datei nicht. Damit die App dich an eine Sicherung erinnern kann, speichert sie im lokalen Speicher der App nur, wann und auf welchem Weg zuletzt gesichert wurde, wann zuletzt etwas geändert wurde, seit wann Einträge vorhanden sind und ob du „Später“ gewählt hast.</p>
+
                 <h3>3. Server-Logs, Hosting und externe Dienste</h3>
                 <p>AppVektor betreibt keinen Server, der Daten aus der App empfängt; entsprechend fallen bei AppVektor keine Server-Logs zu deiner Nutzung der App an. Die von der App verwendeten Schriftarten sind lokal in der App gespeichert; die App lädt keine Inhalte von externen Servern nach. Es werden keine Analyse-, Tracking- oder Werbedienste eingebunden. Beziehst du die App über einen App-Store (z. B. Apple App Store oder Google Play), verarbeitet dessen Betreiber die dabei anfallenden Daten in eigener Verantwortung.</p>
                 <p>Ganz unten in der App findest du einen Link zu appvektor.com. Tippst du ihn an, öffnet sich die Website im Browser deines Geräts; dort gilt die Datenschutzerklärung der Website. Die App selbst überträgt dabei keine Daten.</p>
@@ -356,7 +387,7 @@ export default {
                 <p>Abo-Warner Pro verwendet keine Cookies, keine Analyse-Software und kein Nutzer-Tracking.</p>
 
                 <h3>5. Speicherdauer</h3>
-                <p>Deine Daten bleiben lokal gespeichert, bis du sie über die App löschst, bearbeitest oder die App deinstallierst. Die automatische Sicherheitskopie wird bei jeder Änderung mit geändert. Stellst du eine Sicherung wieder her, behält die App die vorherige Abo-Liste bis zur nächsten Wiederherstellung auf dem Gerät. War die Abo-Datei beschädigt, wird die beschädigte Datei auf dem Gerät aufgehoben, bis du die App deinstallierst. Für Daten in einer Gerätesicherung gelten die Regeln von Apple oder Google.</p>
+                <p>Deine Daten bleiben lokal gespeichert, bis du sie über die App löschst, bearbeitest oder die App deinstallierst. Die automatische Sicherheitskopie wird bei jeder Änderung mit geändert. Stellst du eine Sicherung wieder her, behält die App die vorherige Abo-Liste bis zur nächsten Wiederherstellung auf dem Gerät. War die Abo-Datei beschädigt, wird die beschädigte Datei auf dem Gerät aufgehoben, bis du die App deinstallierst. Für Daten in einer Gerätesicherung gelten die Regeln von Apple oder Google. Eine per E-Mail verschickte Sicherung bleibt in deinem Postfach, bis du sie dort löschst; das Deinstallieren der App löscht sie nicht.</p>
 
                 <h3>6. Deine Rechte</h3>
                 <p>Da die App alle Daten ausschließlich lokal auf deinem Gerät speichert, kannst du dein Recht auf Auskunft, Berichtigung und Löschung (Art. 15, 16, 17 DSGVO) jederzeit direkt über die Funktionen „Bearbeiten“, „Löschen“ und „Sicherung erstellen“ (unter „Daten sichern“) in der App ausüben. Für weitergehende Anfragen wende dich an die im Impressum genannte Kontaktadresse. Zudem steht dir ein Beschwerderecht bei einer Datenschutz-Aufsichtsbehörde zu (Art. 77 DSGVO).</p>
@@ -388,62 +419,134 @@ export default {
 
     'hilfe.titel': 'Hilfe',
     'hilfe.inhalt': `
-                <h3>Was kann die App?</h3>
-                <p>Abo-Warner Pro behält deine Abos und Verträge im Blick: was sie kosten, wann du zahlst und bis wann du kündigen kannst. 7 Tage, bevor eine Kündigungsfrist endet, erinnert dich die App mit einer Mitteilung, wenn du Mitteilungen erlaubst. Alle Daten bleiben nur auf deinem Handy.</p>
+                <p class="hilfe-einleitung">Tippe auf eine Frage, um die Antwort zu sehen.</p>
 
-                <h3>Wie lege ich ein Abo an?</h3>
-                <ol>
-                    <li>Tippe auf „Neues Abo“.</li>
-                    <li>Wenn du willst: Tippe auf „Per Foto einlesen“ und fotografiere eine Rechnung oder Vertragsbestätigung (oder wähle einen Screenshot). Die App schlägt die erkannten Angaben vor, du prüfst sie. Das Bild wird nur auf deinem Handy gelesen und nicht gespeichert.</li>
-                    <li>Trag den Namen, die Kosten und den Turnus ein (wie oft du zahlst, z.B. monatlich).</li>
-                    <li>Wähle das Datum der nächsten Zahlung.</li>
-                    <li>Trag die Kündigungsfrist ein, wahlweise in Tagen, Wochen oder Monaten (siehe unten).</li>
-                    <li>Testest du gerade kostenlos? Schalte „Probeabo / Testzeitraum“ ein und wähl, wann die Probezeit endet. Die Karte zeigt dann „Probezeit endet am …“, und 3 Tage vorher erinnert dich die App.</li>
-                    <li>Wenn du willst: Unter „Weitere Angaben“ Vertragsnummer, Kundennummer und Anschrift des Anbieters eintragen. Die stehen dann automatisch im Kündigungsschreiben.</li>
-                    <li>Tippe auf „Abo speichern“.</li>
-                </ol>
-                <p>Ändern kannst du alles später mit „Bearbeiten“ auf der Karte.</p>
+                <details class="hilfe-frage">
+                    <summary>Ich habe ein neues Handy, was nun?</summary>
+                    <div class="hilfe-antwort">
+                        <ol>
+                            <li>Auf dem alten Handy: Tippe ganz unten unter „Daten sichern“ auf „Per E-Mail sichern“ und schick die Mail an dich selbst.</li>
+                            <li>Auf dem neuen Handy: Installiere Abo-Warner Pro, öffne die Mail und speichere die angehängte Datei.</li>
+                            <li>Tippe in der App auf „Sicherung wiederherstellen“ und wähle die Datei aus.</li>
+                            <li>Hast du Pro? Tippe auf „Käufe wiederherstellen“. Mehr dazu unter „Kostenlos oder Pro?“.</li>
+                        </ol>
+                        <p>Das alte Handy ist weg? Dann lies „Meine Daten sind weg, was nun?“.</p>
+                    </div>
+                </details>
 
-                <h3>Was bedeutet die Frist?</h3>
-                <p>Die Kündigungsfrist sagt, wie lange vor der nächsten Zahlung deine Kündigung beim Anbieter sein muss. Du findest sie in deinem Vertrag. Trag sie so ein, wie sie dort steht: Zahl eintippen und daneben Tage, Wochen oder Monate wählen. Steht dort z.B. „3 Monate“, wähl 3 und „Monate“. Die App rechnet dann mit echten Kalendermonaten.</p>
-                <p>Die App rechnet daraus das Datum aus und zeigt es auf jeder Karte: „Kündigung möglich bis …“. Ist das Datum vorbei, zeigt sie dir die nächste Möglichkeit.</p>
-                <p>Ist das Abo jederzeit kündbar (z.B. viele Streaming-Dienste), wähl statt einer Zahl „Jederzeit kündbar“. Die Karte bleibt dann grün, und die App erinnert dich nicht an eine Frist. Nur während einer Probezeit erinnert sie dich weiter. Kennst du die Frist nicht, schau bitte in den Vertrag, statt „Jederzeit kündbar“ zu wählen.</p>
+                <details class="hilfe-frage">
+                    <summary>Meine Daten sind weg, was nun?</summary>
+                    <div class="hilfe-antwort">
+                        <ol>
+                            <li>Such in deinem Postfach nach einer Mail mit „Abo-Warner Pro: Sicherung“ im Betreff oder in deinen Dateien nach einer Datei, die mit „abo-warner-export“ beginnt.</li>
+                            <li>Speichere die Datei auf dem Handy.</li>
+                            <li>Tippe in der App ganz unten auf „Sicherung wiederherstellen“ und wähle die Datei aus.</li>
+                        </ol>
+                        <p>Keine Sicherung gefunden? Dann kann leider niemand die Abos zurückholen, auch wir nicht: Sie lagen nur auf deinem Handy. Hast du das Handy aus einer Gerätesicherung (iCloud oder Google) eingerichtet, können sie aber schon wieder da sein.</p>
+                    </div>
+                </details>
 
-                <h3>Was bedeuten Rot, Gelb und Grün?</h3>
-                <ul class="hilfe-farben">
-                    <li><span class="hilfe-punkt rot" aria-hidden="true"></span><strong>Rot:</strong> Nur noch 7 Tage oder weniger bis zum Kündigungsdatum. Jetzt handeln, wenn du das Abo nicht mehr willst. Zu Beginn dieser 7 Tage bekommst du eine Mitteilung.</li>
-                    <li><span class="hilfe-punkt gelb" aria-hidden="true"></span><strong>Gelb:</strong> Noch höchstens 30 Tage Zeit.</li>
-                    <li><span class="hilfe-punkt gruen" aria-hidden="true"></span><strong>Grün:</strong> Noch mehr als 30 Tage Zeit, oder das Abo ist jederzeit kündbar.</li>
-                    <li><span class="hilfe-punkt grau" aria-hidden="true"></span><strong>Graues Etikett „Gekündigt zum …“:</strong> Das Abo ist gekündigt. Bis zu diesem Datum bleibt die Karte ganz normal an ihrem Platz, denn so lange zahlst du noch. Danach wird sie blasser und rutscht ans Ende der Liste.</li>
-                </ul>
+                <details class="hilfe-frage">
+                    <summary>Wie sichere ich meine Daten?</summary>
+                    <div class="hilfe-antwort">
+                        <p>Deine Abos sind nur auf diesem Handy gespeichert. Löschst du die App oder verlierst du das Handy, sind sie weg. Ganz unten unter „Daten sichern“ findest du:</p>
+                        <ul>
+                            <li><strong>Per E-Mail sichern:</strong> gibt die Sicherung als Anhang an dein Mailprogramm. Schick sie an dich selbst. Die Datei enthält deine Vertragsdaten und liegt danach in deinem Postfach.</li>
+                            <li><strong>Sicherung erstellen:</strong> speichert alle Abos in einer Datei (Endung .json), z.B. in deiner Cloud.</li>
+                            <li><strong>Sicherung wiederherstellen:</strong> liest diese Datei wieder ein, z.B. auf einem neuen Handy. Achtung: Die Abos auf dem Handy werden dabei ersetzt.</li>
+                            <li><strong>Übersicht als PDF:</strong> nur zum Lesen, Ausdrucken oder Weitergeben. Das ist keine Sicherung: Aus der PDF lässt sich nichts wiederherstellen.</li>
+                        </ul>
+                    </div>
+                </details>
 
-                <h3>In welcher Währung stehen die Summen?</h3>
-                <p>In deiner Hauptwährung. Die App schlägt sie nach deinen Abos und deinem Land vor. Ändern kannst du sie über die Weltkugel oben rechts. Hast du Abos in anderen Währungen, rechnet die App mit einem festen Richtkurs um und schreibt „ca.“ davor, denn sie holt keine Kurse aus dem Internet.</p>
+                <details class="hilfe-frage">
+                    <summary>Was kann ich alles eintragen?</summary>
+                    <div class="hilfe-antwort">
+                        <p>Alles, was regelmäßig Geld kostet, nicht nur Streaming-Abos: zum Beispiel Miete, Strom, Handy, Versicherung oder Fitnessstudio. Du zahlst monatlich, vierteljährlich, halbjährlich oder jährlich.</p>
+                        <p>Auch Probeabos: Schalte „Probeabo / Testzeitraum“ ein und wähl, wann die Probezeit endet. Die Karte zeigt dann „Probezeit endet am …“.</p>
+                        <p>Unter „Weitere Angaben“ kannst du Vertragsnummer, Kundennummer und Anschrift des Anbieters eintragen. Die stehen dann automatisch im Kündigungsschreiben.</p>
+                    </div>
+                </details>
 
-                <h3>Wie kündige ich?</h3>
-                <ol>
-                    <li>Tippe auf der Karte auf „Kündigen“.</li>
-                    <li>Die App schreibt dir ein fertiges Kündigungsschreiben. Deinen Namen und deine Anschrift trägst du nur einmal ein.</li>
-                    <li>Kopiere das Schreiben oder teile es als PDF und schick es an den Anbieter. Die App verschickt nichts selbst. Am besten so, dass du einen Nachweis hast (z.B. E-Mail mit Eingangsbestätigung oder Einschreiben).</li>
-                    <li>Tippe auf „Abo als gekündigt markieren“ und wähle das Vertragsende. Bis dahin bleibt das Abo in der Liste, denn so lange zahlst du noch. Am letzten Tag bekommst du eine Mitteilung: „… endet heute.“</li>
-                </ol>
+                <details class="hilfe-frage">
+                    <summary>Wie trage ich etwas ein?</summary>
+                    <div class="hilfe-antwort">
+                        <ol>
+                            <li>Tippe auf „Neues Abo“.</li>
+                            <li>Trag Name, Kosten und Turnus ein (wie oft du zahlst) und wähl das Datum der nächsten Zahlung.</li>
+                            <li>Trag die Kündigungsfrist aus deinem Vertrag ein: Zahl und Tage, Wochen oder Monate. Oder wähl „Jederzeit kündbar“.</li>
+                            <li>Tippe auf „Abo speichern“. Ändern kannst du alles später mit „Bearbeiten“ auf der Karte.</li>
+                        </ol>
+                        <p>Schneller geht es mit „Per Foto einlesen“: Fotografiere eine Rechnung oder Vertragsbestätigung (oder wähl einen Screenshot). Die App schlägt die erkannten Angaben vor, du prüfst sie. Das Bild wird nur auf deinem Handy gelesen und nicht gespeichert.</p>
+                    </div>
+                </details>
 
-                <h3>Wie sichere ich meine Daten?</h3>
-                <p>Deine Abos sind nur auf diesem Handy gespeichert. Wenn du die App löschst oder das Handy verlierst, sind sie weg. Deshalb ganz unten unter „Daten sichern“:</p>
-                <ul>
-                    <li><strong>Sicherung erstellen:</strong> speichert alle Abos in einer Datei (Endung .json). Nur damit kannst du sie wiederherstellen. Leg sie an einem sicheren Ort ab, z.B. in deiner Cloud oder per E-Mail an dich selbst.</li>
-                    <li><strong>Sicherung wiederherstellen:</strong> liest genau diese Datei wieder ein, z.B. auf einem neuen Handy. Achtung: Die Abos auf dem Handy werden dabei ersetzt.</li>
-                    <li><strong>Übersicht als PDF:</strong> eine Liste nur zum Lesen, Ausdrucken oder Weitergeben. Das ist keine Sicherung: Aus der PDF lässt sich nichts wiederherstellen.</li>
-                </ul>
+                <details class="hilfe-frage">
+                    <summary>Wie kündige ich?</summary>
+                    <div class="hilfe-antwort">
+                        <ol>
+                            <li>Tippe auf der Karte auf „Kündigen“.</li>
+                            <li>Die App schreibt dir ein fertiges Kündigungsschreiben. Deinen Namen und deine Anschrift trägst du nur einmal ein.</li>
+                            <li>Kopiere das Schreiben oder teile es als PDF und schick es an den Anbieter. Die App verschickt nichts selbst. Am besten so, dass du einen Nachweis hast (z.B. E-Mail mit Eingangsbestätigung oder Einschreiben).</li>
+                            <li>Tippe auf „Abo als gekündigt markieren“ und wähle das Vertragsende. Bis dahin bleibt das Abo in der Liste, denn so lange zahlst du noch.</li>
+                        </ol>
+                    </div>
+                </details>
 
-                <h3>Kostenlos oder Pro?</h3>
-                <p>Bis zu {grenze} Abos oder Verträge sind kostenlos, mit allen Funktionen. Für mehr gibt es Pro: ein einmaliger Kauf, kein Abo. „Unbegrenzt freischalten“ und „Käufe wiederherstellen“ findest du ganz unten unter „Daten sichern“.</p>
-                <p>Hattest du die App schon vor der Umstellung auf dieses Modell, hast du Pro automatisch. Auf einem neuen iPhone oder nach dem Neuinstallieren tippst du auf „Käufe wiederherstellen“.</p>
-                <p>Android: Ziehst du mit der Google-Sicherung auf ein neues Handy um, ist Pro normalerweise wieder da. Ohne Google-Sicherung kann die App nicht erkennen, dass du sie schon vor der Umstellung hattest. Schreib dann bitte an kontakt@appvektor.com und gib die Bestellnummer aus der Kaufbestätigung von Google Play an (sie beginnt mit „GPA.“).</p>
-                <p>Hast du Pro in der App gekauft, tippst du auf jedem Gerät auf „Käufe wiederherstellen“. Melde dich dafür mit demselben Apple-Account bzw. Google-Konto an wie beim Kauf.</p>
-                <p>Du hast die App schon vor der Umstellung gekauft und Pro fehlt nach einer Neuinstallation? Schreib uns an kontakt@appvektor.com, wir helfen dir.</p>
+                <details class="hilfe-frage">
+                    <summary>Wann erinnert mich die App?</summary>
+                    <div class="hilfe-antwort">
+                        <ul>
+                            <li><strong>Kündigungsfrist:</strong> 7 Tage, bevor sie endet, mit einer Mitteilung und beim Öffnen der App. Die Karte wird dann rot.</li>
+                            <li><strong>Probeabo:</strong> 3 Tage, bevor die Probezeit endet.</li>
+                            <li><strong>Gekündigtes Abo:</strong> am letzten Tag: „… endet heute.“</li>
+                            <li><strong>Sicherung:</strong> beim Öffnen der App, wenn deine letzte Sicherung 60 Tage alt ist und du seitdem etwas geändert hast. Hast du noch nie gesichert, 60 Tage nach dem ersten Eintrag.</li>
+                        </ul>
+                        <p>Mitteilungen kommen nur, wenn du sie erlaubst. Bei „Jederzeit kündbar“ erinnert dich die App nicht an eine Frist, nur an das Ende einer Probezeit.</p>
+                    </div>
+                </details>
 
-                <h3>Noch Fragen?</h3>
-                <p>Tippe ganz unten auf „Kontakt“ und schreib uns.</p>
+                <details class="hilfe-frage">
+                    <summary>Kostenlos oder Pro?</summary>
+                    <div class="hilfe-antwort">
+                        <p>Bis zu {grenze} Abos oder Verträge sind kostenlos, mit allen Funktionen. Für mehr gibt es Pro: ein einmaliger Kauf, kein Abo. „Unbegrenzt freischalten“ und „Käufe wiederherstellen“ findest du ganz unten unter „Daten sichern“.</p>
+                        <ul>
+                            <li><strong>Pro in der App gekauft:</strong> Tippe auf jedem Gerät auf „Käufe wiederherstellen“. Melde dich dafür mit demselben Apple-Account bzw. Google-Konto an wie beim Kauf.</li>
+                            <li><strong>App schon vor der Umstellung gehabt:</strong> Du hast Pro automatisch. Auf einem neuen iPhone oder nach dem Neuinstallieren tippst du auf „Käufe wiederherstellen“.</li>
+                            <li><strong>Android:</strong> Ziehst du mit der Google-Sicherung auf ein neues Handy um, ist Pro normalerweise wieder da. Ohne Google-Sicherung kann die App nicht erkennen, dass du sie schon vor der Umstellung hattest. Schreib dann bitte an kontakt@appvektor.com und gib die Bestellnummer aus der Kaufbestätigung von Google Play an (sie beginnt mit „GPA.“).</li>
+                            <li>Du hast die App schon vor der Umstellung gekauft und Pro fehlt nach einer Neuinstallation? Schreib uns an kontakt@appvektor.com, wir helfen dir.</li>
+                        </ul>
+                    </div>
+                </details>
+
+                <details class="hilfe-frage">
+                    <summary>Was bedeutet die Frist?</summary>
+                    <div class="hilfe-antwort">
+                        <p>Die Kündigungsfrist sagt, wie lange vor der nächsten Zahlung deine Kündigung beim Anbieter sein muss. Du findest sie in deinem Vertrag. Trag sie so ein, wie sie dort steht: Zahl eintippen und daneben Tage, Wochen oder Monate wählen. Steht dort z.B. „3 Monate“, wähl 3 und „Monate“. Die App rechnet dann mit echten Kalendermonaten.</p>
+                        <p>Die App rechnet daraus das Datum aus und zeigt es auf jeder Karte: „Kündigung möglich bis …“. Ist das Datum vorbei, zeigt sie dir die nächste Möglichkeit.</p>
+                        <p>Ist das Abo jederzeit kündbar (z.B. viele Streaming-Dienste), wähl statt einer Zahl „Jederzeit kündbar“. Die Karte bleibt dann grün, und die App erinnert dich nicht an eine Frist. Nur während einer Probezeit erinnert sie dich weiter. Kennst du die Frist nicht, schau bitte in den Vertrag, statt „Jederzeit kündbar“ zu wählen.</p>
+                    </div>
+                </details>
+
+                <details class="hilfe-frage">
+                    <summary>Was bedeuten Rot, Gelb und Grün?</summary>
+                    <div class="hilfe-antwort">
+                        <ul class="hilfe-farben">
+                            <li><span class="hilfe-punkt rot" aria-hidden="true"></span><strong>Rot:</strong> Nur noch 7 Tage oder weniger bis zum Kündigungsdatum. Jetzt handeln, wenn du das Abo nicht mehr willst. Zu Beginn dieser 7 Tage bekommst du eine Mitteilung.</li>
+                            <li><span class="hilfe-punkt gelb" aria-hidden="true"></span><strong>Gelb:</strong> Noch höchstens 30 Tage Zeit.</li>
+                            <li><span class="hilfe-punkt gruen" aria-hidden="true"></span><strong>Grün:</strong> Noch mehr als 30 Tage Zeit, oder das Abo ist jederzeit kündbar.</li>
+                            <li><span class="hilfe-punkt grau" aria-hidden="true"></span><strong>Graues Etikett „Gekündigt zum …“:</strong> Das Abo ist gekündigt. Bis zu diesem Datum bleibt die Karte ganz normal an ihrem Platz, denn so lange zahlst du noch. Danach wird sie blasser und rutscht ans Ende der Liste.</li>
+                        </ul>
+                    </div>
+                </details>
+
+                <details class="hilfe-frage">
+                    <summary>In welcher Währung stehen die Summen?</summary>
+                    <div class="hilfe-antwort">
+                        <p>In deiner Hauptwährung. Die App schlägt sie nach deinen Abos und deinem Land vor. Ändern kannst du sie über die Weltkugel oben rechts. Hast du Abos in anderen Währungen, rechnet die App mit einem festen Richtkurs um und schreibt „ca.“ davor, denn sie holt keine Kurse aus dem Internet.</p>
+                    </div>
+                </details>
+
+                <p class="hilfe-schluss"><strong>Noch Fragen?</strong> Tippe ganz unten auf „Kontakt“ und schreib uns.</p>
             `
 };

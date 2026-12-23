@@ -129,7 +129,7 @@ test('Englisch: Datenschutz und Impressum beginnen mit dem Hinweis auf die deuts
 
 test('Englisch: Hilfe hat dieselbe Gliederung wie Deutsch', () => {
     const anzahl = (html, tag) => (html.match(new RegExp(`<${tag}[ >]`, 'g')) || []).length;
-    for (const tag of ['h3', 'li', 'ol', 'ul']) {
+    for (const tag of ['h3', 'li', 'ol', 'ul', 'details', 'summary']) {
         assert.equal(anzahl(SPRACHEN.en['hilfe.inhalt'], tag), anzahl(SPRACHEN.de['hilfe.inhalt'], tag), tag);
     }
 });
@@ -193,7 +193,7 @@ for (const code of WEITERE) {
 
     test(`${code}: Hilfe und Datenschutz haben dieselbe Gliederung wie Deutsch`, () => {
         const anzahl = (html, tag) => (html.match(new RegExp(`<${tag}[ >]`, 'g')) || []).length;
-        for (const tag of ['h3', 'li', 'ol', 'ul', 'p']) {
+        for (const tag of ['h3', 'li', 'ol', 'ul', 'p', 'details', 'summary']) {
             assert.equal(anzahl(SPRACHEN[code]['hilfe.inhalt'], tag), anzahl(SPRACHEN.de['hilfe.inhalt'], tag), `Hilfe ${tag}`);
         }
         assert.equal(anzahl(SPRACHEN[code]['datenschutz.inhalt'], 'h3'), anzahl(SPRACHEN.de['datenschutz.inhalt'], 'h3'));

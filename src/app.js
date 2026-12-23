@@ -12,7 +12,7 @@ import { t, tAnzahl, tWert, formatiereDatum, formatiereZahlEingabe, formatiereBe
 import { oeffneKuendigungsschreibenModal } from './kuendigungsschreiben.js';
 import { frageBestaetigung, frageDatum, zeigeMeldung } from './bestaetigung.js';
 import { planeFaelligkeitsBenachrichtigungen } from './faelligkeitshinweis.js';
-import { pruefeSicherung, MAX_DATEIGROESSE_BYTES } from './sicherung.js';
+import { pruefeSicherung, dekodiereDatei, MAX_DATEIGROESSE_BYTES } from './sicherung.js';
 import { ermittleHauptwaehrung, normalisiereWaehrung } from './waehrungen.js';
 import { fuelleWaehrungsAuswahl, waehrungsOptionen } from './waehrungsauswahl.js';
 import { erzeugeUebersichtPdf, dateinameUebersicht } from './uebersicht-pdf.js';
@@ -412,6 +412,61 @@ async function erstelleSicherung() {
         zeigeDatenStatus(t('daten.erstellt', { pfad: ergebnis.pfad }), 'erfolg');
     } catch (error) {
         zeigeDatenStatus(t('daten.erstellenFehler'), 'fehler');
+    } finally {
+        zeigeLetzteSicherung();
+    }
+}
+
+// "Letzte Sicherung: vor X Tagen (per E-Mail)" unter den Knöpfen (ab 2.2.0). Zählt nur,
+// was das Handy als erfolgt gemeldet hat (siehe api.js); nie "Mail verschickt".
+function zeigeLetzteSicherung() {
+    const el = document.getElementById('daten-letzte');
+    if (!el) return;
+    let info = null;
+    try {
+        info = window.api.sicherung.letzte();
+    } catch (error) {
+        // unbekannt: wie "noch nie"
+    }
+    if (!info) {
+        el.textContent = t('daten.letzteNie');
+        return;
+    }
+    const wann = info.tage === 0 ? t('daten.letzteHeute') : info.tage === 1 ? t('daten.letzteGestern') : t('daten.letzteTage', { anzahl: info.tage });
+    el.textContent = `${wann} ${t(info.weg === 'mail' ? 'daten.wegMail' : 'daten.wegDatei')}`;
+}
+
+// "Per E-Mail sichern" (ab 2.2.0): Sicherungsdatei als Anhang an das Mailprogramm.
+// Ohne Mailprogramm: Meldung und das normale Teilen-Menü anbieten.
+let mailLaeuft = false;
+
+export async function sicherePerMail() {
+    if (mailLaeuft) return;
+    mailLaeuft = true;
+    zeigeDatenStatus('');
+    try {
+        const ergebnis = await window.api.sicherePerMail();
+        if (ergebnis.ergebnis === 'uebergeben') {
+            zeigeDatenStatus(t('daten.mailUebergeben'), 'erfolg');
+        } else if (ergebnis.ergebnis === 'entwurf') {
+            zeigeDatenStatus(t('daten.mailEntwurf'));
+        } else if (ergebnis.ergebnis === 'keinMailprogramm') {
+            const teilen = await frageBestaetigung({
+                titel: t('daten.keinMailTitel'),
+                text: t('daten.keinMailText'),
+                bestaetigenText: t('daten.teilenMenue'),
+                abbrechenText: t('knopf.abbrechen')
+            });
+            if (teilen) {
+                const geteilt = await window.api.teileSicherungsMail(ergebnis.dateiname);
+                if (geteilt.erfolgreich) zeigeDatenStatus(t('daten.erstellt', { pfad: geteilt.pfad }), 'erfolg');
+            }
+        }
+    } catch (error) {
+        zeigeDatenStatus(t('daten.mailFehler'), 'fehler');
+    } finally {
+        mailLaeuft = false;
+        zeigeLetzteSicherung();
     }
 }
 
@@ -430,7 +485,8 @@ async function stelleSicherungWiederHer(datei) {
     }
     let text;
     try {
-        text = await datei.text();
+        // Nicht datei.text(): das liest nur UTF-8 (siehe dekodiereDatei).
+        text = dekodiereDatei(new Uint8Array(await datei.arrayBuffer()));
     } catch (error) {
         zeigeDatenStatus(t('daten.nichtLesbar'), 'fehler');
         return;
@@ -490,6 +546,11 @@ async function erstelleUebersichtPdf() {
 
 export function initDatenSichern() {
     const dateiInput = document.getElementById('input-sicherung-datei');
+    // Android: Dateiauswahl ohne Typfilter, sonst sind aus Mails gespeicherte Dateien mit
+    // geändertem Typ (z.B. "application/octet-stream") ausgegraut. iPhone: Filter mit
+    // "application/octet-stream" (= alle Dateien), damit direkt die Dateien-App erscheint.
+    if (window.api.plattform() === 'android') dateiInput.removeAttribute('accept');
+    document.getElementById('btn-sicherung-mail').addEventListener('click', sicherePerMail);
     document.getElementById('btn-sicherung-erstellen').addEventListener('click', erstelleSicherung);
     document.getElementById('btn-uebersicht-pdf').addEventListener('click', erstelleUebersichtPdf);
     document.getElementById('btn-sicherung-wiederherstellen').addEventListener('click', () => {
@@ -595,6 +656,25 @@ function zeigeBearbeitenModus(kachel, abo) {
     });
 }
 
+const ICON_SCHILD = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></svg>';
+
+// Noch nichts eingetragen (ab 2.2.0): zeigen, dass nicht nur Streaming-Abos gehen.
+// Nur Anzeige, es wird nichts angelegt (zählt nicht auf die kostenlosen Einträge).
+function erzeugeLeereListe() {
+    const li = document.createElement('li');
+    li.className = 'glass leer-start';
+    const beispiele = t('leer.beispiele').split(',').map((b) => b.trim()).filter(Boolean);
+    li.innerHTML = `
+        <h2 class="leer-titel">${escapeHtml(t('leer.titel'))}</h2>
+        <p class="leer-text">${escapeHtml(t('leer.text'))}</p>
+        <ul class="leer-beispiele">${beispiele.map((b) => `<li class="leer-beispiel">${escapeHtml(b)}</li>`).join('')}</ul>
+        <p class="leer-privat">${ICON_SCHILD}<span>${escapeHtml(t('leer.privat'))}</span></p>
+        <button type="button" class="btn btn-primary btn-sm leer-knopf">${escapeHtml(t('leer.knopf'))}</button>
+    `;
+    li.querySelector('.leer-knopf').addEventListener('click', () => document.getElementById('btn-neues-abo').click());
+    return li;
+}
+
 function erzeugeAboKachel(abo) {
     const effektivesZahlungsdatum = ermittleEffektivesZahlungsdatum(abo.naechsteZahlung, abo.turnus);
     const tageBisZahlung = berechneTageBisZahlung(effektivesZahlungsdatum);
@@ -636,13 +716,16 @@ export async function zeigeAbos() {
 
     listeDiv.innerHTML = '';
 
-    if (sichtbareAbos.length === 0) {
+    if (alleAbos.length === 0 && !window.api.speicherGesperrt()) {
+        listeDiv.appendChild(erzeugeLeereListe());
+    } else if (sichtbareAbos.length === 0) {
         listeDiv.innerHTML = `<li class="glass empty-msg">${t('liste.leer')}</li>`;
     } else {
         sichtbareAbos.forEach((abo) => listeDiv.appendChild(erzeugeAboKachel(abo)));
     }
 
     zeigeSpeicherMeldung();
+    zeigeLetzteSicherung();
 
     // 2. Statistik-Kacheln: Anzahl und Kosten (Monat/Jahr) aus derselben gefilterten
     // Liste wie die Abo-Liste (Suche + Kategorie); ohne Filter und Suche = alle Abos.

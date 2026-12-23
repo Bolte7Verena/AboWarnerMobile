@@ -24,6 +24,12 @@ export default {
     // --- Lista, filtros, cartões ---
     'filter.alle': 'Todas',
     'liste.leer': 'Nenhuma assinatura encontrada.',
+    // Leere Liste beim ersten Start (ab 2.2.0); Beispiele durch Komma getrennt.
+    'leer.titel': 'O que você paga regularmente?',
+    'leer.text': 'Cadastre aqui tudo o que é cobrado com regularidade, não só assinaturas de streaming. Por exemplo:',
+    'leer.beispiele': 'Aluguel,Luz,Celular,Seguro,Academia,Streaming',
+    'leer.privat': 'Sem acesso ao banco, sem internet: tudo fica no seu celular.',
+    'leer.knopf': 'Adicionar a primeira entrada',
     'status.kritisch': 'Crítico',
     'status.warnung': 'Em breve',
     'status.sicher': 'Seguro',
@@ -157,7 +163,7 @@ export default {
     'speicher.gesperrtText': 'No momento, seu arquivo de assinaturas não pode ser lido ou reparado com segurança. Nada foi excluído. Para não perder nada, não é possível salvar. Verifique se há espaço livre, feche o app por completo e abra-o de novo. Ajuda: kontakt@appvektor.com',
 
     'daten.titel': 'Proteger seus dados',
-    'daten.text': 'Suas assinaturas ficam salvas apenas neste aparelho. Crie um backup de vez em quando e guarde-o em um lugar seguro, por exemplo, na sua nuvem ou enviando-o para o seu próprio e-mail.',
+    'daten.text': 'Suas assinaturas ficam salvas apenas neste aparelho. Faça um backup de vez em quando; o mais fácil é enviá-lo para o seu próprio e-mail.',
     'daten.erstellen': 'Criar backup',
     'daten.wiederherstellen': 'Restaurar backup',
     'daten.pdf': 'Visão geral em PDF',
@@ -179,6 +185,29 @@ export default {
     'daten.wiederhergestellt': 'Backup restaurado: {anzahl}.',
     'daten.pdfErstellt': 'PDF criado: {pfad}',
     'daten.pdfFehler': 'Não foi possível criar o PDF. Tente novamente.',
+    // Per E-Mail sichern, letzte Sicherung, Erinnerung (ab 2.2.0)
+    'daten.perMail': 'Backup por e-mail',
+    'daten.mailHinweis': 'Por e-mail: o arquivo contém os dados dos seus contratos e depois fica na sua caixa de e-mail. O app não envia nada sozinho.',
+    'daten.letzteHeute': 'Último backup: hoje',
+    'daten.letzteGestern': 'Último backup: ontem',
+    'daten.letzteTage': 'Último backup: há {anzahl} dias',
+    'daten.letzteNie': 'Ainda não há backup neste aparelho.',
+    'daten.wegMail': '(por e-mail)',
+    'daten.wegDatei': '(como arquivo)',
+    'daten.mailUebergeben': 'Backup entregue ao seu app de e-mail. Na pasta “Enviados” você vê se o e-mail foi enviado.',
+    'daten.mailEntwurf': 'O e-mail foi salvo como rascunho no seu app de e-mail. O backup só estará na sua caixa de e-mail depois que você enviá-lo.',
+    'daten.mailFehler': 'O backup por e-mail não funcionou. Tente de novo ou use “Criar backup”.',
+    'daten.keinMailTitel': 'Nenhum app de e-mail encontrado',
+    'daten.keinMailText': 'Neste celular não há nenhum app de e-mail configurado que possa receber o backup como anexo. Você pode passar o arquivo pelo menu de compartilhamento, por exemplo, para outro app de e-mail ou para a sua nuvem.',
+    'daten.teilenMenue': 'Abrir menu de compartilhamento',
+    'mail.betreff': 'Abo-Warner Pro: Backup de {datum}',
+    'mail.auswahl': 'Escolher app de e-mail',
+    'mail.text': 'Em anexo está o seu backup do Abo-Warner Pro ({anzahl}, de {datum}).\n\nComo restaurar, por exemplo, em um celular novo:\n1. Baixe o arquivo anexado a este e-mail e salve-o no celular (por exemplo, em “Arquivos” ou “Downloads”).\n2. Abra o Abo-Warner Pro e, bem no final, em “Proteger seus dados”, toque em “Restaurar backup”.\n3. Escolha o arquivo salvo.\n\nAtenção: ao restaurar, as assinaturas do celular são substituídas pelas do backup.\n\nO arquivo contém os dados dos seus contratos. Guarde bem este e-mail e não o encaminhe.',
+    'erinnerung.altTitel': 'Seu último backup tem {anzahl} dias',
+    'erinnerung.altText': 'Desde então você alterou algo. Faça backup das suas assinaturas para não perder nada se perder ou trocar de celular.',
+    'erinnerung.nieTitel': 'Suas assinaturas ainda não têm backup',
+    'erinnerung.nieText': 'Há {anzahl} dias elas estão salvas apenas neste celular. Faça um backup para não perder nada se perder ou trocar de celular.',
+    'erinnerung.spaeter': 'Mais tarde',
 
     'pro.freischalten': 'Desbloquear sem limite',
     'pro.wiederherstellen': 'Restaurar compras',
@@ -346,6 +375,8 @@ export default {
                 <p><strong>Ler de uma foto (opcional):</strong> Somente quando você toca em “Ler de uma foto” e depois em “Tirar foto” ou “Escolher imagem” o app abre a câmera ou o seletor de imagens do seu aparelho; só então o seu aparelho pode pedir permissão. A imagem é analisada exclusivamente no seu aparelho (iPhone: reconhecimento de texto “Vision” da Apple, que faz parte do sistema operacional; Android: o reconhecimento de texto Tesseract incluído no app). Ela não é salva nem transmitida; arquivos temporários são excluídos após a leitura. Os dados reconhecidos são apenas sugeridos no formulário e só são salvos quando você mesmo toca em “Salvar assinatura”. Nada é transmitido ao fornecedor do app nem a terceiros.</p>
                 <p><strong>Compra no app (opcional):</strong> Se você comprar o Pro, a compra é processada pela Apple (App Store) ou pelo Google (Google Play); valem as políticas de privacidade deles. Para isso, o app consulta no seu aparelho a App Store ou o Google Play para saber se existe uma compra e verifica desde quando o app foi comprado ou instalado. No seu aparelho fica salvo apenas o status do Pro: se o Pro está desbloqueado, por qual motivo (compra ou versão anterior), se o aviso único de agradecimento já foi mostrado e quando esse status foi criado. O app não transmite dados ao fornecedor; da Apple ou do Google, o fornecedor recebe apenas as informações da compra que eles repassam aos fornecedores de apps. No Android, a interface de compra do Google contém um serviço de registro do Google; o app não tem permissão de acesso à internet, por isso esse serviço não consegue enviar nada a partir do app.</p>
 
+                <p><strong>Backups (opcional):</strong> Se você tocar em “Criar backup” ou “Backup por e-mail”, o app cria no seu aparelho um arquivo com todos os seus cadastros, incluindo número do contrato, número de cliente e endereço do fornecedor. Com “Backup por e-mail”, o app passa esse arquivo como anexo para o app de e-mail do seu aparelho ou, se não houver nenhum, para o menu de compartilhamento. O app não envia nada sozinho. Você decide no seu app de e-mail se o e-mail é enviado e para quem. Se você o enviar, o seu provedor de e-mail o transmite e ele fica depois na sua caixa de e-mail (por exemplo, na pasta “Enviados”) até você apagá-lo; para isso vale a política de privacidade do seu provedor de e-mail. A AppVektor não recebe o arquivo. Para poder lembrar você de fazer backup, o app guarda no armazenamento local do app apenas quando e de que forma foi feito o último backup, quando algo foi alterado pela última vez, desde quando existem cadastros e se você escolheu “Mais tarde”.</p>
+
                 <h3>3. Registros de servidor, hospedagem e serviços externos</h3>
                 <p>A AppVektor não opera nenhum servidor que receba dados do app; por isso, a AppVektor não possui registros de servidor sobre o seu uso do app. As fontes usadas pelo app ficam salvas localmente no app; o app não carrega conteúdo de servidores externos. Não há serviços de análise, rastreamento ou publicidade integrados. Se você obtiver o app em uma loja de aplicativos (por exemplo, Apple App Store ou Google Play), o operador da loja trata os dados resultantes sob sua própria responsabilidade.</p>
                 <p>No final do app há um link para appvektor.com. Se você tocar nele, o site abre no navegador do seu aparelho; lá vale a política de privacidade do site. O próprio app não transmite nenhum dado nesse processo.</p>
@@ -356,7 +387,7 @@ export default {
                 <p>O Abo-Warner Pro não usa cookies, software de análise nem rastreamento de usuários.</p>
 
                 <h3>5. Prazo de armazenamento</h3>
-                <p>Seus dados ficam salvos localmente até que você os exclua ou altere no app, ou até que você desinstale o app. A cópia de segurança automática é atualizada a cada alteração. Se você restaurar um backup, o app mantém no aparelho a lista anterior de assinaturas até a próxima restauração. Se o arquivo de assinaturas estava danificado, o arquivo danificado é guardado no aparelho até que você desinstale o app. Aos dados de um backup do aparelho se aplicam as regras da Apple ou do Google.</p>
+                <p>Seus dados ficam salvos localmente até que você os exclua ou altere no app, ou até que você desinstale o app. A cópia de segurança automática é atualizada a cada alteração. Se você restaurar um backup, o app mantém no aparelho a lista anterior de assinaturas até a próxima restauração. Se o arquivo de assinaturas estava danificado, o arquivo danificado é guardado no aparelho até que você desinstale o app. Aos dados de um backup do aparelho se aplicam as regras da Apple ou do Google. Um backup enviado por e-mail fica na sua caixa de e-mail até você apagá-lo lá; desinstalar o app não o apaga.</p>
 
                 <h3>6. Seus direitos</h3>
                 <p>Como o app salva todos os dados exclusivamente no seu aparelho, você pode exercer a qualquer momento seus direitos de acesso, retificação e exclusão (art. 15, 16 e 17 do RGPD) diretamente pelas funções “Editar”, “Excluir” e “Criar backup” (em “Proteger seus dados”) do app. Para outras solicitações, use o endereço de contato indicado nas informações legais. Você também tem o direito de apresentar uma reclamação a uma autoridade de proteção de dados (art. 77 do RGPD).</p>
@@ -390,62 +421,134 @@ export default {
 
     'hilfe.titel': 'Ajuda',
     'hilfe.inhalt': `
-                <h3>O que o app faz?</h3>
-                <p>O Abo-Warner Pro acompanha suas assinaturas e contratos: quanto custam, quando você paga e até quando pode cancelar. 7 dias antes de um prazo de cancelamento terminar, o app avisa você com uma notificação, se você permitir notificações. Todos os seus dados ficam apenas no seu celular.</p>
+                <p class="hilfe-einleitung">Toque em uma pergunta para ver a resposta.</p>
 
-                <h3>Como adiciono uma assinatura?</h3>
-                <ol>
-                    <li>Toque em “Nova assinatura”.</li>
-                    <li>Se quiser: toque em “Ler de uma foto” e tire uma foto de uma fatura ou confirmação de contrato (ou escolha uma captura de tela). O app sugere os dados que reconhece e você os confere. A imagem é lida apenas no seu celular e não é salva.</li>
-                    <li>Informe o nome, o custo e a frequência de pagamento (com que frequência você paga, por exemplo, mensal).</li>
-                    <li>Escolha a data do próximo pagamento.</li>
-                    <li>Informe o prazo de aviso prévio em dias, semanas ou meses (veja abaixo).</li>
-                    <li>Está em um período de teste gratuito? Ative “Período de teste” e escolha quando o teste termina. O cartão mostrará “Teste termina em …” e o app avisará você 3 dias antes.</li>
-                    <li>Se quiser: em “Mais informações”, informe o número do contrato, o número de cliente e o endereço do fornecedor. Eles aparecerão automaticamente na sua carta de cancelamento.</li>
-                    <li>Toque em “Salvar assinatura”.</li>
-                </ol>
-                <p>Você pode alterar tudo depois com “Editar” no cartão.</p>
+                <details class="hilfe-frage">
+                    <summary>Tenho um celular novo. E agora?</summary>
+                    <div class="hilfe-antwort">
+                        <ol>
+                            <li>No celular antigo: bem no final, em “Proteger seus dados”, toque em “Backup por e-mail” e envie o e-mail para você mesmo.</li>
+                            <li>No celular novo: instale o Abo-Warner Pro, abra o e-mail e salve o arquivo anexado.</li>
+                            <li>No app, toque em “Restaurar backup” e escolha o arquivo.</li>
+                            <li>Tem o Pro? Toque em “Restaurar compras”. Mais em “Grátis ou Pro?”.</li>
+                        </ol>
+                        <p>Não tem mais o celular antigo? Veja “Meus dados sumiram. E agora?”.</p>
+                    </div>
+                </details>
 
-                <h3>O que significa o prazo de aviso prévio?</h3>
-                <p>O prazo de aviso prévio indica com quanta antecedência ao próximo pagamento o seu cancelamento precisa chegar ao fornecedor. Você o encontra no seu contrato. Informe-o como está escrito lá: digite o número e escolha ao lado dias, semanas ou meses. Se estiver escrito, por exemplo, “3 meses”, escolha 3 e “Meses”. O app então calcula com meses reais do calendário.</p>
-                <p>O app calcula a data e a mostra em cada cartão: “Cancelar até …”. Quando essa data passa, ele mostra a próxima possibilidade.</p>
-                <p>Se a assinatura pode ser cancelada a qualquer momento (por exemplo, muitos serviços de streaming), escolha “Cancele quando quiser” em vez de um número. O cartão fica verde e o app não lembra você de nenhum prazo. Durante um período de teste, ele continua avisando. Se você não sabe o prazo, consulte seu contrato em vez de escolher esta opção.</p>
+                <details class="hilfe-frage">
+                    <summary>Meus dados sumiram. E agora?</summary>
+                    <div class="hilfe-antwort">
+                        <ol>
+                            <li>Procure no seu e-mail uma mensagem com “Abo-Warner Pro: Backup” no assunto, ou nos seus arquivos um arquivo que comece com “abo-warner-export”.</li>
+                            <li>Salve o arquivo no celular.</li>
+                            <li>No app, toque bem no final em “Restaurar backup” e escolha o arquivo.</li>
+                        </ol>
+                        <p>Não encontrou nenhum backup? Então, infelizmente, ninguém consegue recuperar suas assinaturas, nem nós: elas estavam salvas apenas no seu celular. Se você configurou o celular a partir de um backup do aparelho (iCloud ou Google), elas podem já ter voltado.</p>
+                    </div>
+                </details>
 
-                <h3>O que significam vermelho, amarelo e verde?</h3>
-                <ul class="hilfe-farben">
-                    <li><span class="hilfe-punkt rot" aria-hidden="true"></span><strong>Vermelho:</strong> faltam 7 dias ou menos para a data-limite de cancelamento. Aja agora se não quiser mais a assinatura. No início desses 7 dias você recebe uma notificação.</li>
-                    <li><span class="hilfe-punkt gelb" aria-hidden="true"></span><strong>Amarelo:</strong> faltam 30 dias ou menos.</li>
-                    <li><span class="hilfe-punkt gruen" aria-hidden="true"></span><strong>Verde:</strong> faltam mais de 30 dias, ou a assinatura pode ser cancelada a qualquer momento.</li>
-                    <li><span class="hilfe-punkt grau" aria-hidden="true"></span><strong>Etiqueta cinza “Cancelada, termina em …”:</strong> a assinatura foi cancelada. Até essa data, o cartão fica no lugar de sempre, porque até lá você ainda paga. Depois, ele fica mais claro e vai para o final da lista.</li>
-                </ul>
+                <details class="hilfe-frage">
+                    <summary>Como protejo meus dados?</summary>
+                    <div class="hilfe-antwort">
+                        <p>Suas assinaturas ficam salvas apenas neste celular. Se você apagar o app ou perder o celular, elas se perdem. Bem no final, em “Proteger seus dados”, você encontra:</p>
+                        <ul>
+                            <li><strong>Backup por e-mail:</strong> passa o backup como anexo para o seu app de e-mail. Envie para você mesmo. O arquivo contém os dados dos seus contratos e depois fica na sua caixa de e-mail.</li>
+                            <li><strong>Criar backup:</strong> salva todas as assinaturas em um arquivo (terminado em .json), por exemplo, na sua nuvem.</li>
+                            <li><strong>Restaurar backup:</strong> carrega esse arquivo de novo, por exemplo, em um celular novo. Atenção: as assinaturas do celular serão substituídas.</li>
+                            <li><strong>Visão geral em PDF:</strong> apenas para ler, imprimir ou compartilhar. Não é um backup: não é possível restaurar nada a partir do PDF.</li>
+                        </ul>
+                    </div>
+                </details>
 
-                <h3>Em que moeda aparecem os totais?</h3>
-                <p>Na sua moeda principal. O app sugere a moeda de acordo com as suas assinaturas e o seu país. Você pode alterá-la no globo no canto superior direito. Se você tem assinaturas em outras moedas, o app as converte por uma taxa fixa de referência e acrescenta “aprox.”, pois não busca taxas na internet.</p>
+                <details class="hilfe-frage">
+                    <summary>O que posso cadastrar?</summary>
+                    <div class="hilfe-antwort">
+                        <p>Tudo o que você paga regularmente, não só assinaturas de streaming: por exemplo, aluguel, luz, celular, seguro ou academia. Mensal, trimestral, semestral ou anual.</p>
+                        <p>Também períodos de teste: ative “Período de teste” e escolha quando o teste termina. O cartão mostrará “Teste termina em …”.</p>
+                        <p>Em “Mais informações”, você pode informar o número do contrato, o número de cliente e o endereço do fornecedor. Eles aparecerão automaticamente na sua carta de cancelamento.</p>
+                    </div>
+                </details>
 
-                <h3>Como cancelo?</h3>
-                <ol>
-                    <li>Toque em “Cancelar contrato” no cartão.</li>
-                    <li>O app escreve para você uma carta de cancelamento pronta. Seu nome e seu endereço você só precisa informar uma vez.</li>
-                    <li>Copie a carta ou compartilhe-a em PDF e envie-a ao fornecedor. O app não envia nada sozinho. O ideal é enviar de forma que você tenha um comprovante (por exemplo, um e-mail com confirmação de recebimento ou uma carta registrada).</li>
-                    <li>Toque em “Marcar assinatura como cancelada” e escolha o fim do contrato. Até lá, a assinatura fica na lista, porque você ainda paga. No último dia você recebe uma notificação: “… termina hoje.”</li>
-                </ol>
+                <details class="hilfe-frage">
+                    <summary>Como adiciono algo?</summary>
+                    <div class="hilfe-antwort">
+                        <ol>
+                            <li>Toque em “Nova assinatura”.</li>
+                            <li>Informe o nome, o custo e a frequência de pagamento (com que frequência você paga) e escolha a data do próximo pagamento.</li>
+                            <li>Informe o prazo de aviso prévio do seu contrato: um número e dias, semanas ou meses. Ou escolha “Cancele quando quiser”.</li>
+                            <li>Toque em “Salvar assinatura”. Você pode alterar tudo depois com “Editar” no cartão.</li>
+                        </ol>
+                        <p>É mais rápido com “Ler de uma foto”: tire uma foto de uma fatura ou confirmação de contrato (ou escolha uma captura de tela). O app sugere os dados que reconhece e você os confere. A imagem é lida apenas no seu celular e não é salva.</p>
+                    </div>
+                </details>
 
-                <h3>Como protejo meus dados?</h3>
-                <p>Suas assinaturas ficam salvas apenas neste celular. Se você apagar o app ou perder o celular, elas se perdem. Por isso, bem no final, em “Proteger seus dados”, você encontra:</p>
-                <ul>
-                    <li><strong>Criar backup:</strong> salva todas as assinaturas em um arquivo (terminado em .json). Só com ele é possível restaurá-las. Guarde-o em um lugar seguro, por exemplo, na sua nuvem ou enviando-o para o seu próprio e-mail.</li>
-                    <li><strong>Restaurar backup:</strong> carrega exatamente esse arquivo de novo, por exemplo, em um celular novo. Atenção: as assinaturas do celular serão substituídas.</li>
-                    <li><strong>Visão geral em PDF:</strong> uma lista apenas para ler, imprimir ou compartilhar. Não é um backup: não é possível restaurar nada a partir do PDF.</li>
-                </ul>
+                <details class="hilfe-frage">
+                    <summary>Como cancelo?</summary>
+                    <div class="hilfe-antwort">
+                        <ol>
+                            <li>Toque em “Cancelar contrato” no cartão.</li>
+                            <li>O app escreve para você uma carta de cancelamento pronta. Seu nome e seu endereço você só precisa informar uma vez.</li>
+                            <li>Copie a carta ou compartilhe-a em PDF e envie-a ao fornecedor. O app não envia nada sozinho. O ideal é enviar de forma que você tenha um comprovante (por exemplo, um e-mail com confirmação de recebimento ou uma carta registrada).</li>
+                            <li>Toque em “Marcar assinatura como cancelada” e escolha o fim do contrato. Até lá, a assinatura fica na lista, porque você ainda paga.</li>
+                        </ol>
+                    </div>
+                </details>
 
-                <h3>Grátis ou Pro?</h3>
-                <p>Até {grenze} assinaturas ou contratos são grátis, com todas as funções. Para mais, existe o Pro: uma compra única, não uma assinatura. “Desbloquear sem limite” e “Restaurar compras” ficam bem no final, em “Proteger seus dados”.</p>
-                <p>Se você já tinha o app antes da mudança para este modelo, já tem o Pro automaticamente. Em um iPhone novo ou depois de reinstalar o app, toque em “Restaurar compras”.</p>
-                <p>Android: se você passar para um celular novo usando o backup do Google, o Pro normalmente volta automaticamente. Sem o backup do Google, o app não consegue saber que você já o tinha antes da mudança. Nesse caso, escreva para kontakt@appvektor.com e informe o número do pedido que está na confirmação de compra do Google Play (ele começa com “GPA.”).</p>
-                <p>Se você comprou o Pro no app, toque em “Restaurar compras” em qualquer aparelho. Entre com a mesma Conta Apple ou Conta do Google usada na compra.</p>
-                <p>Você comprou o app antes da mudança e o Pro sumiu depois de reinstalar? Escreva para kontakt@appvektor.com e nós vamos ajudar você.</p>
+                <details class="hilfe-frage">
+                    <summary>Quando o app me avisa?</summary>
+                    <div class="hilfe-antwort">
+                        <ul>
+                            <li><strong>Prazo de cancelamento:</strong> 7 dias antes de terminar, com uma notificação e ao abrir o app. O cartão fica vermelho.</li>
+                            <li><strong>Período de teste:</strong> 3 dias antes de o teste terminar.</li>
+                            <li><strong>Assinatura cancelada:</strong> no último dia: “… termina hoje.”</li>
+                            <li><strong>Backup:</strong> ao abrir o app, se o seu último backup tiver 60 dias e você tiver alterado algo desde então. Se você nunca fez backup, 60 dias depois do seu primeiro cadastro.</li>
+                        </ul>
+                        <p>As notificações só aparecem se você permitir. Com “Cancele quando quiser”, o app não lembra você de nenhum prazo, só do fim de um período de teste.</p>
+                    </div>
+                </details>
 
-                <h3>Ainda tem dúvidas?</h3>
-                <p>Toque em “Contato” no final e escreva para nós.</p>
+                <details class="hilfe-frage">
+                    <summary>Grátis ou Pro?</summary>
+                    <div class="hilfe-antwort">
+                        <p>Até {grenze} assinaturas ou contratos são grátis, com todas as funções. Para mais, existe o Pro: uma compra única, não uma assinatura. “Desbloquear sem limite” e “Restaurar compras” ficam bem no final, em “Proteger seus dados”.</p>
+                        <ul>
+                            <li><strong>Comprou o Pro no app:</strong> toque em “Restaurar compras” em qualquer aparelho. Entre com a mesma Conta Apple ou Conta do Google usada na compra.</li>
+                            <li><strong>Já tinha o app antes da mudança:</strong> você tem o Pro automaticamente. Em um iPhone novo ou depois de reinstalar o app, toque em “Restaurar compras”.</li>
+                            <li><strong>Android:</strong> se você passar para um celular novo usando o backup do Google, o Pro normalmente volta automaticamente. Sem o backup do Google, o app não consegue saber que você já o tinha antes da mudança. Nesse caso, escreva para kontakt@appvektor.com e informe o número do pedido que está na confirmação de compra do Google Play (ele começa com “GPA.”).</li>
+                            <li>Você comprou o app antes da mudança e o Pro sumiu depois de reinstalar? Escreva para kontakt@appvektor.com e nós vamos ajudar você.</li>
+                        </ul>
+                    </div>
+                </details>
+
+                <details class="hilfe-frage">
+                    <summary>O que significa o prazo de aviso prévio?</summary>
+                    <div class="hilfe-antwort">
+                        <p>O prazo de aviso prévio indica com quanta antecedência ao próximo pagamento o seu cancelamento precisa chegar ao fornecedor. Você o encontra no seu contrato. Informe-o como está escrito lá: digite o número e escolha ao lado dias, semanas ou meses. Se estiver escrito, por exemplo, “3 meses”, escolha 3 e “Meses”. O app então calcula com meses reais do calendário.</p>
+                        <p>O app calcula a data e a mostra em cada cartão: “Cancelar até …”. Quando essa data passa, ele mostra a próxima possibilidade.</p>
+                        <p>Se a assinatura pode ser cancelada a qualquer momento (por exemplo, muitos serviços de streaming), escolha “Cancele quando quiser” em vez de um número. O cartão fica verde e o app não lembra você de nenhum prazo. Durante um período de teste, ele continua avisando. Se você não sabe o prazo, consulte seu contrato em vez de escolher esta opção.</p>
+                    </div>
+                </details>
+
+                <details class="hilfe-frage">
+                    <summary>O que significam vermelho, amarelo e verde?</summary>
+                    <div class="hilfe-antwort">
+                        <ul class="hilfe-farben">
+                            <li><span class="hilfe-punkt rot" aria-hidden="true"></span><strong>Vermelho:</strong> faltam 7 dias ou menos para a data-limite de cancelamento. Aja agora se não quiser mais a assinatura. No início desses 7 dias você recebe uma notificação.</li>
+                            <li><span class="hilfe-punkt gelb" aria-hidden="true"></span><strong>Amarelo:</strong> faltam 30 dias ou menos.</li>
+                            <li><span class="hilfe-punkt gruen" aria-hidden="true"></span><strong>Verde:</strong> faltam mais de 30 dias, ou a assinatura pode ser cancelada a qualquer momento.</li>
+                            <li><span class="hilfe-punkt grau" aria-hidden="true"></span><strong>Etiqueta cinza “Cancelada, termina em …”:</strong> a assinatura foi cancelada. Até essa data, o cartão fica no lugar de sempre, porque até lá você ainda paga. Depois, ele fica mais claro e vai para o final da lista.</li>
+                        </ul>
+                    </div>
+                </details>
+
+                <details class="hilfe-frage">
+                    <summary>Em que moeda aparecem os totais?</summary>
+                    <div class="hilfe-antwort">
+                        <p>Na sua moeda principal. O app sugere a moeda de acordo com as suas assinaturas e o seu país. Você pode alterá-la no globo no canto superior direito. Se você tem assinaturas em outras moedas, o app as converte por uma taxa fixa de referência e acrescenta “aprox.”, pois não busca taxas na internet.</p>
+                    </div>
+                </details>
+
+                <p class="hilfe-schluss"><strong>Ainda tem dúvidas?</strong> Toque em “Contato” no final e escreva para nós.</p>
             `
 };
