@@ -94,3 +94,20 @@ test('Fund 3: Nachfass-PDF heißt „Bitte um …“, nicht wie die Bestätigung
         assert.notEqual(name, SPRACHEN[lang]['datei.schreiben'], lang);
     }
 });
+
+// ---------- Fund 4: EN/ES/FR/PT nach dem Doppelpunkt klein (außer Eigennamen) ----------
+
+test('Fund 4: nach dem Doppelpunkt klein in EN, ES, FR, PT (Hilfe, Datenschutz, Betreff)', () => {
+    const eigen = /^(Apple|Google|Android|iPhone|iPad|Jens|AppVektor|Abo-Warner|Pro|Plano|Empresa)/;
+    for (const lang of ['en', 'es', 'fr', 'pt']) {
+        for (const [k, v] of Object.entries(SPRACHEN[lang])) {
+            for (const m of String(v).matchAll(/([^\s<>]+)[ \u00a0\u202f]?:(?:<\/strong>)? ([A-ZÁÉÍÓÚÀÂÊÔÇ][A-Za-zÀ-ÿ’-]*)/g)) {
+                if (eigen.test(m[2]) || /^(Owner|owner|Titular|titular|Propriétaire|propriétaire|Proprietário|proprietário|ex\.)$/.test(m[1])) continue;
+                assert.fail(`${lang} ${k}: „${m[0]}“`);
+            }
+        }
+    }
+    assert.equal(inSprache('en', () => t('mail.betreff', { datum: '1' })), 'Abo-Warner Pro: backup from 1');
+    // Deutsch bleibt groß (ganze Sätze nach dem Doppelpunkt)
+    assert.match(inSprache('de', () => t('hilfe.inhalt')), /Android:<\/strong> Mit/);
+});
