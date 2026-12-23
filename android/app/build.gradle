@@ -17,10 +17,10 @@ if (hatSigningConfig) {
 // (sonst wäre bis zum Android-Stichtag 26.12.2026 jede Android-Installation automatisch
 // Pro und der Kauf im internen Test nicht prüfbar). Im Code steht der Schalter
 // nie fest auf "an". Der Test-Build bekommt einen eigenen, KLEINEREN versionCode
-// und den Namen "2.1.0-kauftest"; der Store-Build (ohne Variable) liegt immer
+// und den Namen "2.2.0-kauftest"; der Store-Build (ohne Variable) liegt immer
 // darüber und ersetzt ihn. Anleitung: PRUEFBERICHT-2.1.0-FIX.md.
 def kaufTest = System.getenv("AWP_KAUF_TEST") == "ja"
-def storeVersionCode = 8
+def storeVersionCode = 9
 if (kaufTest) {
     logger.warn("ACHTUNG: KAUF-TEST-BUILD (AWP_KAUF_TEST=ja): Installationsdatum wird ignoriert. Nur für den internen Test, NIE für die Produktion.")
 }
@@ -35,9 +35,9 @@ android {
         applicationId "com.abowarner.pro"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        // Store-Build 7, Kauf-Test-Build 6 (immer eins darunter).
+        // Store-Build 9, Kauf-Test-Build 8 (immer eins darunter).
         versionCode kaufTest ? storeVersionCode - 1 : storeVersionCode
-        versionName kaufTest ? "2.1.0-kauftest" : "2.1.0"
+        versionName kaufTest ? "2.2.0-kauftest" : "2.2.0"
         buildConfigField "boolean", "KAUF_TEST", kaufTest ? "true" : "false"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
