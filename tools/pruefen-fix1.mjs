@@ -23,6 +23,9 @@ function nachbauInSeite(plattform) {
         'Kauf.produkt': () => ({ preis: '4,99 €' }),
         'Kauf.wiederherstellen': () => ({ kaufAktiv: true, widerrufen: false }),
         'MailSicherung.verfuegbar': () => ({ verfuegbar: window.__antwort.mail !== 'kein' }),
+        // Android ab vc10: eigene Auswahl (ziele) und Öffnen genau einer Activity (oeffne).
+        'MailSicherung.ziele': () => ({ ziele: window.__antwort.mail === 'kein' ? [] : [{ paket: 'test.mail', activity: 'test.mail.Verfassen', typ: 'application/json', name: 'Test-Mail', symbol: '' }] }),
+        'MailSicherung.oeffne': () => ({ ergebnis: 'zurueck' }),
         'MailSicherung.sende': () => {
             const a = window.__antwort.mail;
             if (a === 'kein') { const e = new Error('Kein Mailprogramm'); e.code = 'KEIN_MAILPROGRAMM'; throw e; }
@@ -156,7 +159,7 @@ try {
         const vorher = await letzte();
         await ev(`window.__aufrufe = []; document.getElementById('btn-sicherung-mail').click()`);
         await warte(500);
-        pruefe(`${lang} Fund 8: Per E-Mail sichern bei 0 Einträgen ruft kein Mailprogramm auf`, (await aufrufe('MailSicherung.sende')) === 0);
+        pruefe(`${lang} Fund 8: Per E-Mail sichern bei 0 Einträgen ruft kein Mailprogramm auf`, (await aufrufe('MailSicherung.sende')) + (await aufrufe('MailSicherung.ziele')) + (await aufrufe('MailSicherung.oeffne')) === 0);
         pruefe(`${lang} Fund 8: freundlicher Hinweis „nichts zu sichern“`, (await text('#daten-status')) === s['daten.nichtsZuSichern'], await text('#daten-status'));
         pruefe(`${lang} Fund 8: „Letzte Sicherung“ bleibt (Mail)`, (await letzte()) === vorher, `${vorher} -> ${await letzte()}`);
         await ev(`window.__aufrufe = []; document.getElementById('btn-sicherung-erstellen').click()`);
@@ -169,7 +172,7 @@ try {
         await lade(lang);
         await ev(`window.__aufrufe = []; document.getElementById('btn-sicherung-mail').click()`);
         await warte(500);
-        pruefe(`${lang} Fund 8: mit Ersparnis-Archiv, ohne Einträge: kein Mailprogramm`, (await aufrufe('MailSicherung.sende')) === 0 && (await text('#daten-status')) === s['daten.nichtsZuSichern']);
+        pruefe(`${lang} Fund 8: mit Ersparnis-Archiv, ohne Einträge: kein Mailprogramm`, (await aufrufe('MailSicherung.sende')) + (await aufrufe('MailSicherung.ziele')) + (await aufrufe('MailSicherung.oeffne')) === 0 && (await text('#daten-status')) === s['daten.nichtsZuSichern']);
         await ev(`window.__aufrufe = []; document.getElementById('btn-sicherung-erstellen').click()`);
         await warte(500);
         pruefe(`${lang} Fund 8: mit Ersparnis-Archiv, ohne Einträge: keine Datei`, (await aufrufe('Share.share')) === 0 && (await text('#daten-status')) === s['daten.nichtsZuSichern']);
@@ -183,7 +186,12 @@ try {
         await lade(lang);
         await ev(`window.__aufrufe = []; document.getElementById('btn-sicherung-mail').click()`);
         await warte(500);
-        pruefe(`${lang} Fund 8 Gegenprobe: mit Eintrag geht die Sicherung an das Mailprogramm`, (await aufrufe('MailSicherung.sende')) === 1 && (await letzte()) !== vorher, await letzte());
+        // Android ab vc10: Mail-App wählen, zurück, „Ja“ -> zählt.
+        await ev(`document.querySelector('.mailwahl-app').click()`);
+        await warte(500);
+        await ev(`document.querySelector('.bestaetigung-ok-btn').click()`);
+        await warte(300);
+        pruefe(`${lang} Fund 8 Gegenprobe: mit Eintrag geht die Sicherung an das Mailprogramm`, (await aufrufe('MailSicherung.oeffne')) === 1 && (await letzte()) !== vorher, await letzte());
 
         // ---------- Fund 10: Bearbeiten speichert keine alte Fassung ----------
         const e = EINTRAG(2, { gekuendigt: true, gekuendigtZum: heuteIso(30), gekuendigtAm: heuteIso(-15), bestaetigungFrageAb: heuteIso(-1) });

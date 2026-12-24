@@ -326,6 +326,11 @@ try {
     await warte(600);
     const datei = await ev(`(async () => { const a = window.__aufrufe.find((x) => x.m === 'Share.share'); const { Filesystem, Directory, Encoding } = window.__fs || {}; return a ? a.o.url : null; })()`);
     pruefe('Sicherung erstellt (mit Ersparnis-Archiv)', !!datei, String(datei));
+    // Android ab vc10: danach die Frage „gespeichert oder verschickt?“, erst „Ja“ zählt.
+    pruefe('Sicherung erstellt: Frage nach dem Speichern', (await text('.bestaetigung-overlay h2')) === 'Hast du die Sicherung gespeichert oder verschickt?', await text('.bestaetigung-overlay h2'));
+    await ev(`document.querySelector('.bestaetigung-ok-btn').click()`);
+    await warte(300);
+    pruefe('Sicherung erstellt: „Ja“ zählt, Frage zu', !(await ev(`!!document.querySelector('.bestaetigung-overlay')`)) && (await ev(`JSON.parse(localStorage.getItem('abo-warner:sicherungsstand') || '{}').weg`)) === 'datei');
     // Wiederherstellen einer alten Sicherung, die den gelöschten Eintrag noch enthält
     const altDatei = path.join(ZIEL, 'alte-sicherung.json');
     fs.writeFileSync(altDatei, JSON.stringify(LISTE(false), null, 2));
@@ -333,8 +338,10 @@ try {
     const { nodeId } = await c('DOM.querySelector', { nodeId: root.nodeId, selector: '#input-sicherung-datei' });
     await c('DOM.setFileInputFiles', { nodeId, files: [altDatei] });
     await warte(800);
+    pruefe('Wiederherstellen: Rückfrage offen', (await text('.bestaetigung-overlay h2')).length > 0, await text('.bestaetigung-overlay h2'));
     await ev(`document.querySelector('.bestaetigung-ok-btn')?.click()`);
     await warte(800);
+    pruefe('Wiederhergestellt: alte Sicherung ist eingespielt', (await ev(`window.api.loadAbos().then((a) => a.length)`)) === LISTE(false).length && !(await ev(`!!document.querySelector('.bestaetigung-overlay')`)));
     pruefe('Wiederhergestellt: Ersparnis nicht doppelt', (await text('.stat-ersparnis')) === vorLoeschen, `${vorLoeschen} / ${await text('.stat-ersparnis')}`);
     fs.unlinkSync(altDatei);
 

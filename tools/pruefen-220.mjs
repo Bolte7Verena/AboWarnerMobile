@@ -32,6 +32,14 @@ function nachbauInSeite(plattform) {
         'Kauf.produkt': () => ({ preis: '4,99 €' }),
         'Kauf.wiederherstellen': () => ({ kaufAktiv: true, widerrufen: false }),
         'MailSicherung.verfuegbar': () => ({ verfuegbar: window.__antwort.mail !== 'kein' }),
+        // Android ab vc10: eigene Auswahl (ziele) und Öffnen genau einer Activity (oeffne).
+        'MailSicherung.ziele': () => ({ ziele: window.__antwort.mail === 'kein' ? [] : (window.__antwort.ziele || [{ paket: 'test.mail', activity: 'test.mail.Verfassen', typ: 'application/json', name: 'Test-Mail', symbol: '' }]) }),
+        'MailSicherung.oeffne': () => {
+            const a = window.__antwort.mail;
+            if (a === 'nichtOeffenbar') { const e = new Error('App lässt sich nicht öffnen'); e.code = 'NICHT_OEFFENBAR'; throw e; }
+            if (a === 'fehler') { const e = new Error('kaputt'); e.code = 'FEHLER'; throw e; }
+            return { ergebnis: 'zurueck' };
+        },
         'MailSicherung.sende': () => {
             const a = window.__antwort.mail;
             if (a === 'kein') { const e = new Error('Kein Mailprogramm'); e.code = 'KEIN_MAILPROGRAMM'; throw e; }
@@ -194,10 +202,11 @@ try {
             await ev(`window.api.ersetzeAlleAbos(${JSON.stringify(EINTRAEGE(false).slice(0, 1))})`);
             await ev(`window.__antwort.mail = 'kein'; document.getElementById('btn-sicherung-mail').click()`);
             await warte(400);
-            pruefe(`${k} Mail: ohne Mailprogramm Meldung`, await ev(`!!document.querySelector('.bestaetigung-overlay')`));
+            // Android ab vc10: eigenes Auswahlfenster mit Satz „keine Mail-App“ und „Andere App“.
+            pruefe(`${k} Mail: ohne Mailprogramm Meldung`, await ev(`!!document.querySelector('.mailwahl-overlay .mailwahl-andere') && !document.querySelector('.mailwahl-app')`));
             pruefe(`${k} Mail-Meldung: Layout`, (await ev(layoutPruefung(breite))).length === 0, JSON.stringify(await ev(layoutPruefung(breite))));
             await bild(`${k}-5-kein-mail`);
-            await ev(`document.querySelector('.bestaetigung-abbrechen-btn').click()`);
+            await ev(`document.querySelector('.mailwahl-abbrechen').click()`);
             await warte(200);
             // 5. Einträge + Erinnerung (letzte Sicherung 70 Tage alt, danach geändert)
             const alt = vorKalendertagen(70);
@@ -228,51 +237,131 @@ try {
         const stand = () => ev(`JSON.parse(localStorage.getItem('abo-warner:sicherungsstand') || '{}')`);
         const klick = async (id, ms = 500) => { await ev(`document.getElementById(${JSON.stringify(id)}).click()`); await warte(ms); };
         pruefe(`${p}: Accept-Filter ${p === 'android' ? 'fehlt' : 'ohne Bilder'}`, await ev(p === 'android' ? `!document.getElementById('input-sicherung-datei').hasAttribute('accept')` : `!/image/.test(document.getElementById('input-sicherung-datei').accept)`));
-        // Mail abgebrochen: zählt nicht
-        await ev(`window.__antwort.mail = 'abgebrochen'; window.__aufrufe = []`);
-        await klick('btn-sicherung-mail');
-        pruefe(`${p}: Mail abgebrochen zählt nicht`, !(await stand()).letzteSicherung);
-        const aufruf = await ev(`window.__aufrufe.find((a) => a.m === 'MailSicherung.sende')?.o`);
-        pruefe(`${p}: Mail-Plugin mit Datei, Betreff, Text`, aufruf && /^abo-warner-export-\d{4}-\d{2}-\d{2}\.json$/.test(aufruf.dateiname) && /^Abo-Warner Pro: Sicherung vom \d\d\.\d\d\.\d{4}$/.test(aufruf.betreff) && /Sicherung wiederherstellen/.test(aufruf.text) && /2 Abos/.test(aufruf.text), JSON.stringify(aufruf));
-        // Entwurf (iPhone): zählt nicht
-        await ev(`window.__antwort.mail = 'entwurf'`);
-        await klick('btn-sicherung-mail');
-        pruefe(`${p}: Entwurf zählt nicht, Meldung`, !(await stand()).letzteSicherung && (await text('#daten-status')).includes('Entwurf'), await text('#daten-status'));
-        // Fehler
-        await ev(`window.__antwort.mail = 'fehler'`);
-        await klick('btn-sicherung-mail');
-        pruefe(`${p}: Fehler gemeldet, zählt nicht`, !(await stand()).letzteSicherung && (await ev(`document.getElementById('daten-status').classList.contains('fehler')`)));
-        // Übergeben: zählt, "heute (per E-Mail)", keine Behauptung "verschickt"
-        await ev(`window.__antwort.mail = ${JSON.stringify(p === 'ios' ? 'gesendet' : 'uebergeben')}`);
-        await klick('btn-sicherung-mail');
-        const s1 = await stand();
-        pruefe(`${p}: übergeben zählt als Sicherung per Mail`, s1.letzteSicherung > Date.now() - 60000 && s1.weg === 'mail', JSON.stringify(s1));
-        pruefe(`${p}: Zeile "Letzte Sicherung: heute (per E-Mail)"`, (await text('#daten-letzte')) === 'Letzte Sicherung: heute (per E-Mail)', await text('#daten-letzte'));
-        pruefe(`${p}: Meldung ohne "verschickt"-Behauptung`, (await text('#daten-status')).startsWith('Sicherung an dein Mailprogramm übergeben'), await text('#daten-status'));
-        // Kein Mailprogramm -> Teilen-Menü: Abbruch zählt nicht, Erfolg zählt als Datei
-        await ev(`localStorage.removeItem('abo-warner:sicherungsstand'); window.__antwort.mail = 'kein'; window.__antwort.share = 'abbruch'; window.__aufrufe = []`);
-        await klick('btn-sicherung-mail');
-        await ev(`document.querySelector('.bestaetigung-ok-btn').click()`);
-        await warte(500);
-        pruefe(`${p}: Teilen-Menü abgebrochen zählt nicht`, !(await stand()).letzteSicherung);
-        const teilen = await ev(`window.__aufrufe.find((a) => a.m === 'Share.share')?.o`);
-        pruefe(`${p}: Teilen-Menü mit Betreff und Text`, teilen && /^Abo-Warner Pro: Sicherung vom/.test(teilen.title) && /Sicherung wiederherstellen/.test(teilen.text) && /abo-warner-export/.test(teilen.url), JSON.stringify(teilen));
-        await ev(`window.__antwort.share = 'ok'`);
-        await klick('btn-sicherung-mail');
-        await ev(`document.querySelector('.bestaetigung-ok-btn').click()`);
-        await warte(500);
-        pruefe(`${p}: Teilen-Menü erfolgreich zählt als Datei`, (await stand()).weg === 'datei');
-        // "Sicherung erstellen": Abbruch zählt nicht
-        await ev(`localStorage.removeItem('abo-warner:sicherungsstand'); window.__antwort.share = 'abbruch'`);
-        await klick('btn-sicherung-erstellen');
-        pruefe(`${p}: Sicherung erstellen abgebrochen zählt nicht`, !(await stand()).letzteSicherung);
-        await ev(`window.__antwort.share = 'fehler'`);
-        await klick('btn-sicherung-erstellen');
-        pruefe(`${p}: Sicherung erstellen Fehler zählt nicht`, !(await stand()).letzteSicherung);
-        await ev(`window.__antwort.share = 'ok'`);
-        await klick('btn-sicherung-erstellen');
-        pruefe(`${p}: Sicherung erstellen zählt`, (await stand()).weg === 'datei');
-        pruefe(`${p}: Zeile "(als Datei)"`, (await text('#daten-letzte')) === 'Letzte Sicherung: heute (als Datei)', await text('#daten-letzte'));
+        if (p === 'ios') {
+            // Mail abgebrochen: zählt nicht
+            await ev(`window.__antwort.mail = 'abgebrochen'; window.__aufrufe = []`);
+            await klick('btn-sicherung-mail');
+            pruefe(`${p}: Mail abgebrochen zählt nicht`, !(await stand()).letzteSicherung);
+            const aufruf = await ev(`window.__aufrufe.find((a) => a.m === 'MailSicherung.sende')?.o`);
+            pruefe(`${p}: Mail-Plugin mit Datei, Betreff, Text`, aufruf && /^abo-warner-export-\d{4}-\d{2}-\d{2}\.json$/.test(aufruf.dateiname) && /^Abo-Warner Pro: Sicherung vom \d\d\.\d\d\.\d{4}$/.test(aufruf.betreff) && /Sicherung wiederherstellen/.test(aufruf.text) && /2 Abos/.test(aufruf.text), JSON.stringify(aufruf));
+            // Entwurf (iPhone): zählt nicht
+            await ev(`window.__antwort.mail = 'entwurf'`);
+            await klick('btn-sicherung-mail');
+            pruefe(`${p}: Entwurf zählt nicht, Meldung`, !(await stand()).letzteSicherung && (await text('#daten-status')).includes('Entwurf'), await text('#daten-status'));
+            // Fehler
+            await ev(`window.__antwort.mail = 'fehler'`);
+            await klick('btn-sicherung-mail');
+            pruefe(`${p}: Fehler gemeldet, zählt nicht`, !(await stand()).letzteSicherung && (await ev(`document.getElementById('daten-status').classList.contains('fehler')`)));
+            // Übergeben: zählt, "heute (per E-Mail)", keine Behauptung "verschickt"
+            await ev(`window.__antwort.mail = ${JSON.stringify(p === 'ios' ? 'gesendet' : 'uebergeben')}`);
+            await klick('btn-sicherung-mail');
+            const s1 = await stand();
+            pruefe(`${p}: übergeben zählt als Sicherung per Mail`, s1.letzteSicherung > Date.now() - 60000 && s1.weg === 'mail', JSON.stringify(s1));
+            pruefe(`${p}: Zeile "Letzte Sicherung: heute (per E-Mail)"`, (await text('#daten-letzte')) === 'Letzte Sicherung: heute (per E-Mail)', await text('#daten-letzte'));
+            pruefe(`${p}: Meldung ohne "verschickt"-Behauptung`, (await text('#daten-status')).startsWith('Sicherung an dein Mailprogramm übergeben'), await text('#daten-status'));
+            // Kein Mailprogramm -> Teilen-Menü: Abbruch zählt nicht, Erfolg zählt als Datei
+            await ev(`localStorage.removeItem('abo-warner:sicherungsstand'); window.__antwort.mail = 'kein'; window.__antwort.share = 'abbruch'; window.__aufrufe = []`);
+            await klick('btn-sicherung-mail');
+            await ev(`document.querySelector('.bestaetigung-ok-btn').click()`);
+            await warte(500);
+            pruefe(`${p}: Teilen-Menü abgebrochen zählt nicht`, !(await stand()).letzteSicherung);
+            const teilen = await ev(`window.__aufrufe.find((a) => a.m === 'Share.share')?.o`);
+            pruefe(`${p}: Teilen-Menü mit Betreff und Text`, teilen && /^Abo-Warner Pro: Sicherung vom/.test(teilen.title) && /Sicherung wiederherstellen/.test(teilen.text) && /abo-warner-export/.test(teilen.url), JSON.stringify(teilen));
+            await ev(`window.__antwort.share = 'ok'`);
+            await klick('btn-sicherung-mail');
+            await ev(`document.querySelector('.bestaetigung-ok-btn').click()`);
+            await warte(500);
+            pruefe(`${p}: Teilen-Menü erfolgreich zählt als Datei`, (await stand()).weg === 'datei');
+            // "Sicherung erstellen": Abbruch zählt nicht
+            await ev(`localStorage.removeItem('abo-warner:sicherungsstand'); window.__antwort.share = 'abbruch'`);
+            await klick('btn-sicherung-erstellen');
+            pruefe(`${p}: Sicherung erstellen abgebrochen zählt nicht`, !(await stand()).letzteSicherung);
+            await ev(`window.__antwort.share = 'fehler'`);
+            await klick('btn-sicherung-erstellen');
+            pruefe(`${p}: Sicherung erstellen Fehler zählt nicht`, !(await stand()).letzteSicherung);
+            await ev(`window.__antwort.share = 'ok'`);
+            await klick('btn-sicherung-erstellen');
+            pruefe(`${p}: Sicherung erstellen zählt`, (await stand()).weg === 'datei');
+            pruefe(`${p}: Zeile "(als Datei)"`, (await text('#daten-letzte')) === 'Letzte Sicherung: heute (als Datei)', await text('#daten-letzte'));
+        } else {
+            // Android ab vc10: eigenes Auswahlfenster, genaue Activity, Rückfrage; erst „Ja“ zählt.
+            const offen = () => ev(`localStorage.getItem('abo-warner:sicherungsfrage')`);
+            // Auswahl abgebrochen: nichts geöffnet, nichts gezählt
+            await ev(`window.__antwort.mail = 'zurueck'; window.__aufrufe = []`);
+            await klick('btn-sicherung-mail');
+            pruefe(`${p}: Auswahlfenster mit der Mail-App`, (await text('.mailwahl-app .mailwahl-name')) === 'Test-Mail');
+            await ev(`document.querySelector('.mailwahl-abbrechen').click()`);
+            await warte(300);
+            pruefe(`${p}: Auswahl abgebrochen zählt nicht, nichts geöffnet`, !(await stand()).letzteSicherung && !(await offen()) && !(await ev(`window.__aufrufe.some((a) => a.m === 'MailSicherung.oeffne')`)));
+            // Mail-App gewählt, zurück, „Nein“: zählt nicht
+            await klick('btn-sicherung-mail');
+            await ev(`document.querySelector('.mailwahl-app').click()`);
+            await warte(500);
+            const aufruf = await ev(`window.__aufrufe.find((a) => a.m === 'MailSicherung.oeffne')?.o`);
+            pruefe(`${p}: Mail-Plugin mit genauer Activity, Datei, Betreff, Text`, aufruf && aufruf.paket === 'test.mail' && aufruf.activity === 'test.mail.Verfassen' && /^abo-warner-export-\d{4}-\d{2}-\d{2}\.json$/.test(aufruf.dateiname) && /^Abo-Warner Pro: Sicherung vom \d\d\.\d\d\.\d{4}$/.test(aufruf.betreff) && /Sicherung wiederherstellen/.test(aufruf.text) && /2 Abos/.test(aufruf.text), JSON.stringify(aufruf));
+            pruefe(`${p}: zurück -> Frage „Hast du die Mail abgeschickt?“`, (await text('.bestaetigung-overlay h2')) === 'Hast du die Mail abgeschickt?', await text('.bestaetigung-overlay h2'));
+            pruefe(`${p}: Frage beim Anzeigen entfernt, noch nichts gezählt`, !(await offen()) && !(await stand()).letzteSicherung);
+            await ev(`document.querySelector('.bestaetigung-abbrechen-btn').click()`);
+            await warte(300);
+            pruefe(`${p}: „Nein“ zählt nicht, Meldung`, !(await stand()).letzteSicherung && (await text('#daten-status')).startsWith('Nicht als Sicherung vermerkt'), await text('#daten-status'));
+            // App lässt sich nicht öffnen: Meldung, keine Frage
+            await ev(`window.__antwort.mail = 'nichtOeffenbar'`);
+            await klick('btn-sicherung-mail');
+            await ev(`document.querySelector('.mailwahl-app').click()`);
+            await warte(400);
+            pruefe(`${p}: App nicht zu öffnen: Meldung, keine Frage, zählt nicht`, (await text('#daten-status')) === '„Test-Mail“ ließ sich nicht öffnen. Bitte wähle eine andere App.' && !(await ev(`!!document.querySelector('.bestaetigung-overlay')`)) && !(await offen()) && !(await stand()).letzteSicherung, await text('#daten-status'));
+            // Fehler beim Öffnen
+            await ev(`window.__antwort.mail = 'fehler'`);
+            await klick('btn-sicherung-mail');
+            await ev(`document.querySelector('.mailwahl-app').click()`);
+            await warte(400);
+            pruefe(`${p}: Fehler gemeldet, zählt nicht`, !(await stand()).letzteSicherung && !(await offen()) && (await ev(`document.getElementById('daten-status').classList.contains('fehler')`)));
+            // „Ja“: zählt als Sicherung per Mail
+            await ev(`window.__antwort.mail = 'zurueck'`);
+            await klick('btn-sicherung-mail');
+            await ev(`document.querySelector('.mailwahl-app').click()`);
+            await warte(500);
+            await ev(`document.querySelector('.bestaetigung-ok-btn').click()`);
+            await warte(300);
+            const s1 = await stand();
+            pruefe(`${p}: „Ja“ zählt als Sicherung per Mail`, s1.letzteSicherung > Date.now() - 60000 && s1.weg === 'mail', JSON.stringify(s1));
+            pruefe(`${p}: Zeile "Letzte Sicherung: heute (per E-Mail)"`, (await text('#daten-letzte')) === 'Letzte Sicherung: heute (per E-Mail)', await text('#daten-letzte'));
+            pruefe(`${p}: Meldung „vermerkt“`, (await text('#daten-status')) === 'Sicherung per E-Mail vermerkt.', await text('#daten-status'));
+            // „Andere App“: Teilen-Menü abgebrochen -> keine Frage; erfolgreich -> Frage, „Ja“ zählt als Datei
+            await ev(`localStorage.removeItem('abo-warner:sicherungsstand'); window.__antwort.share = 'abbruch'; window.__aufrufe = []`);
+            await klick('btn-sicherung-mail');
+            await ev(`document.querySelector('.mailwahl-andere').click()`);
+            await warte(500);
+            pruefe(`${p}: Andere App abgebrochen: keine Frage, zählt nicht`, !(await stand()).letzteSicherung && !(await offen()) && !(await ev(`!!document.querySelector('.bestaetigung-overlay')`)));
+            const teilen = await ev(`window.__aufrufe.find((a) => a.m === 'Share.share')?.o`);
+            pruefe(`${p}: Teilen-Menü mit Betreff und Text`, teilen && /^Abo-Warner Pro: Sicherung vom/.test(teilen.title) && /Sicherung wiederherstellen/.test(teilen.text) && /abo-warner-export/.test(teilen.url), JSON.stringify(teilen));
+            await ev(`window.__antwort.share = 'ok'`);
+            await klick('btn-sicherung-mail');
+            await ev(`document.querySelector('.mailwahl-andere').click()`);
+            await warte(500);
+            pruefe(`${p}: Andere App: Frage „gespeichert oder verschickt?“`, (await text('.bestaetigung-overlay h2')) === 'Hast du die Sicherung gespeichert oder verschickt?', await text('.bestaetigung-overlay h2'));
+            await ev(`document.querySelector('.bestaetigung-ok-btn').click()`);
+            await warte(300);
+            pruefe(`${p}: Andere App, „Ja“ zählt als Datei`, (await stand()).weg === 'datei');
+            // "Sicherung erstellen": Abbruch und Fehler zählen nicht, sonst Frage, „Nein“ zählt nicht, „Ja“ zählt
+            await ev(`localStorage.removeItem('abo-warner:sicherungsstand'); window.__antwort.share = 'abbruch'`);
+            await klick('btn-sicherung-erstellen');
+            pruefe(`${p}: Sicherung erstellen abgebrochen zählt nicht`, !(await stand()).letzteSicherung && !(await offen()));
+            await ev(`window.__antwort.share = 'fehler'`);
+            await klick('btn-sicherung-erstellen');
+            pruefe(`${p}: Sicherung erstellen Fehler zählt nicht`, !(await stand()).letzteSicherung && !(await offen()));
+            await ev(`window.__antwort.share = 'ok'`);
+            await klick('btn-sicherung-erstellen');
+            pruefe(`${p}: Sicherung erstellen: Frage statt sofort gezählt`, !(await stand()).letzteSicherung && (await text('.bestaetigung-overlay h2')) === 'Hast du die Sicherung gespeichert oder verschickt?', await text('.bestaetigung-overlay h2'));
+            await ev(`document.querySelector('.bestaetigung-abbrechen-btn').click()`);
+            await warte(300);
+            pruefe(`${p}: Sicherung erstellen, „Nein“ zählt nicht`, !(await stand()).letzteSicherung);
+            await klick('btn-sicherung-erstellen');
+            await ev(`document.querySelector('.bestaetigung-ok-btn').click()`);
+            await warte(300);
+            pruefe(`${p}: Sicherung erstellen, „Ja“ zählt`, (await stand()).weg === 'datei');
+            pruefe(`${p}: Zeile "(als Datei)"`, (await text('#daten-letzte')) === 'Letzte Sicherung: heute (als Datei)', await text('#daten-letzte'));
+        }
         // Änderung danach wird gemerkt
         const vorher = (await stand()).letzteAenderung || 0;
         await ev(`window.api.deleteAbo(${JSON.stringify(EINTRAEGE(false)[1].id)}).then(() => 1)`);
@@ -314,8 +403,12 @@ try {
     pruefe('Nie gesichert: Erinnerung nach 61 Tagen', /Keine Sicherung vermerkt/.test(await text('.sicherung-toast h2')) && !/noch nicht gesichert|nur auf diesem Handy/i.test(await text('.sicherung-toast')), await text('.sicherung-toast h2'));
     await bild('de-360-8-nie');
     // Erinnerung -> Knopf sichert per Mail
-    await ev(`window.__antwort.mail = 'uebergeben'; document.querySelector('.sicherung-toast-sichern').click()`);
+    await ev(`window.__antwort.mail = 'zurueck'; document.querySelector('.sicherung-toast-sichern').click()`);
     await warte(600);
+    await ev(`document.querySelector('.mailwahl-app').click()`);
+    await warte(500);
+    await ev(`document.querySelector('.bestaetigung-ok-btn').click()`);
+    await warte(300);
     pruefe('Erinnerung: Knopf sichert per Mail, Hinweis weg', (await ev(`JSON.parse(localStorage.getItem('abo-warner:sicherungsstand')).weg`)) === 'mail' && !(await ev(`!!document.querySelector('.sicherung-toast')`)));
     // 59 Tage: keine
     await frisch('de');
