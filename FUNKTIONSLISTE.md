@@ -485,7 +485,7 @@ Geprüft im Code von update-2.0.2. Noch nicht in den Stores.
 - [ ] App auf kostenlos stellen, spätestens am 26.12.2026 (Jens; endgültig)
 - [x] In 2.2.1 behoben: K1 „gehört dir schon“ bei ausstehender Zahlung schaltet Pro ohne Bezahlung frei (KaufPlugin.java 295–296 und 392)
 - [x] In 2.2.1 behoben: K2 bis K8 aus dem Bericht (Nachfrage beim Zurückkehren, abgerissene Verbindung, späte Bestätigung, Uhr bei der Installation, Hilfesatz zum iPhone, enger Kaufen-Knopf, alter Kommentar)
-- [ ] Am echten Handy: echter Kauf, langsame Testkarte mit zweitem Tipp (K1), jetzt mit vc13
+- [ ] Am echten Handy: echter Kauf, langsame Testkarte mit zweitem Tipp (K1), jetzt mit vc14
 
 **Update 2.2.1 – Kauf und Pro-Regeln, nur Android, Paket vc11 (24.12.2026, Zweig update-2.2.1; Bericht store-assets/BERICHT-2.2.1.md; nichts hochgeladen, nichts eingereicht)**
 - [x] K1: „gehört dir schon“ fragt erst die Käufe bei Google ab; Pro nur, wenn wirklich bezahlt ist; sonst „Zahlung steht noch aus“ oder eine verständliche Meldung
@@ -524,8 +524,19 @@ Geprüft im Code von update-2.0.2. Noch nicht in den Stores.
 - [x] Hilfe, Datenschutz und Versionshinweise in 5 Sprachen angepasst; alte Käufer ohne Pro schreiben mit Kaufnachweis an den Support
 - [x] Paket builds/AboWarnerPro-2.2.1-release-vc13.aab, SHA-256 c334838a585c31431043cdf65bb0c3b01dffbbf84ee5046576c96fe622c77c43; Kauf-Test aus
 - [x] Webseite: Datenschutz zu vc13 in 5 Sprachen vorbereitet (Zweig datenschutz-2.2.0, 37f37e6), nicht veröffentlicht
-- [ ] vc13 in der Play Console hochladen (Entscheidung Jens; bis dahin verschenkt 2.2.0 weiter Pro)
-- [ ] Am echten Handy: echter Kauf, Erstattung und danach 3 Starts, Google-Sicherung auf ein zweites Handy
+- [x] vc13 nicht ausgeliefert, ersetzt durch vc14
+- [x] Unabhängige Prüfung von vc13 (store-assets/PRUEFBERICHT-2.2.1-FIX2.md): 5 Fehler, vc13 nicht einreichen
+
+**Update 2.2.1 – Fehler aus der Prüfung behoben, nur Android, Paket vc14 (24.12.2026, Zweig update-2.2.1; Bericht store-assets/BERICHT-2.2.1-FIX3.md; nichts hochgeladen, nichts eingereicht)**
+- [x] Erstatteter Kauf: Pro endet erst, wenn Google Play den Kauf dreimal hintereinander nicht findet, je mindestens 24 Stunden Abstand, gemessen an der Laufzeit des Handys (verstellte Uhr egal); ersetzt die Regel „3 Starts“ aus vc13
+- [x] Mit Pro sperrt eine defekte pro-status.json das Eintragen nicht mehr; ohne Pro bleibt die Sperre
+- [x] Hilfe in 5 Sprachen: anderes Google-Konto beendet Pro; neues Handy: „Käufe wiederherstellen“ vor der Sicherung
+- [x] Datenschutz in App und Webseiten-Zweig datenschutz-2.2.0 (7a597cd) in 5 Sprachen: Zeitpunkt der letzten Zählung; Webseite nicht veröffentlicht
+- [x] Support-Fall aufgenommen (Bericht und PLAN-KOSTENLOS.md): 2.1.0/2.2.0 bekam nie eine Antwort vom Play Store
+- [x] Tests tests/fix3-221.test.js (Gegenprobe mit vc13: alle 14 fallen durch), tools/pruefen-fix3.mjs, Rundgang fest in tools/rundgang.mjs
+- [x] Paket builds/AboWarnerPro-2.2.1-release-vc14.aab, SHA-256 d7b31d4d1201a61266e56f7765bef8534e3007dd82be7d0b9bad35dfcd8bf5e6; Kauf-Test aus
+- [ ] vc14 in der Play Console hochladen (Entscheidung Jens; bis dahin verschenkt 2.2.0 weiter Pro)
+- [ ] Am echten Handy: echter Kauf, Erstattung und danach 3 Zählungen über mindestens 2 Tage, Google-Sicherung auf ein zweites Handy
 
 
 ## 4. Vor dem Start in den Stores (kein App-Code, nur zur Übersicht)
