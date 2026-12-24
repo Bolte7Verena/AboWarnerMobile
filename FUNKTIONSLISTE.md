@@ -451,6 +451,18 @@ Geprüft im Code von update-2.0.2. Noch nicht in den Stores.
 - [x] Geprüft: 515 von 515 Tests, pruefen-220 469/469, pruefen-220b 582/582, pruefen-fix1 122/122, Update 2.1.0 → 2.2.0 im Browser 41/41, Kontaktfenster je Zweig 301/301
 - [ ] Auf echtem Handy prüfen: Update aus dem Store von 2.1.0 auf 2.2.0 (Erinnerung erst nach 60 Tagen), Datei in UTF-16 aus einem echten Mailprogramm
 
+**Update 2.2.0 – Google-Paket vc9 (24.12.2026; Bericht store-assets/BERICHT-2.2.0-PAKET.md; nichts hochgeladen, nichts eingereicht, Codemagic nicht gestartet, Webseite nicht veröffentlicht)**
+- [x] Hilfe: „Ist keine Sicherung vermerkt, frühestens 60 Tage nach dem ersten Eintrag.“ (5 Sprachen)
+- [x] Prüfwerkzeug pruefen-220 rechnet Tage nach Kalendertagen (kein Fehlalarm kurz vor Mitternacht)
+- [x] Android versionName 2.2.0, versionCode 9 (Kauf-Test künftig 8); iOS bleibt 2.1.0 Build 7
+- [x] Paket builds/AboWarnerPro-2.2.0-release-vc9.aab, SHA-256 f409158116b93fb373b4ab339b892b58afcf1e83c836a918368e8bd82495e2ab; Upload-Schlüssel wie vc8, kein INTERNET, Web-Teil byte-gleich mit src, Kauf-Test aus, Stichtage 26.12.2026 / 10.01.2027
+- [x] Webseite: FR-Kontaktfenster „Téléphone :“ mit geschütztem Leerzeichen (datenschutz-2.1.0, datenschutz-2.2.0, kostenlos-pro); datenschutz-2.1.0 zusätzlich mit Funden 13, 15 und „z.B.“
+- [x] Gepusht (ohne Force): update-2.2.0, datenschutz-2.1.0, datenschutz-2.2.0, kostenlos-pro; ein Push veröffentlicht nichts (belegt, Live-Seite unverändert)
+- [x] Geprüft: 516 von 516 Tests, pruefen-220 469/469, pruefen-220b 582/582, pruefen-fix1 122/122, Kontaktfenster datenschutz-2.2.0 und kostenlos-pro je 241/241
+- [ ] Webseite datenschutz-2.1.0 (live): Kontaktfenster bei 200 % breiter als der Bildschirm, weil die Seite selbst bei 200 % zu breit ist (Fund 24 aus Runde 1 nur in 2.2.0/kostenlos-pro). Erledigt sich beim Veröffentlichen von datenschutz-2.2.0
+- [ ] vc9 in die Play Console hochladen (Entscheidung Jens); vorher dort prüfen, dass versionCode 9 frei ist
+- [ ] iPhone 2.2.0: Version und Build noch nicht geändert, nicht gebaut
+
 
 ## 4. Vor dem Start in den Stores (kein App-Code, nur zur Übersicht)
 
