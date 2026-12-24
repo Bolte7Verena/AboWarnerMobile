@@ -36,3 +36,7 @@ Thumbs.db
 
 # Logs
 npm-debug.log*
+
+# Store-Bilder: nur lokal, nicht im Repo (Kopie von 2.1.0 unter
+# Dokumente/AboWarner-Sicherung)
+store-screenshots/
