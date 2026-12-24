@@ -128,12 +128,13 @@ test('Google: Play Store antwortet nicht (kaufAktiv null) -> unklar', () => {
 
 // ---------- Entscheidung ----------
 
-test('berechnePro: Browser, Bestand, Kauf und Unklar = Pro; nur klar ohne alles = kostenlos', () => {
+test('berechnePro: Browser, Bestand, Kauf = Pro; unklar nur auf dem iPhone; klar ohne alles = kostenlos', () => {
     const leer = leererZustand();
     assert.deepEqual(berechnePro('web', leer, true), { pro: true, grund: 'web' });
     assert.deepEqual(berechnePro('ios', { ...leer, bestand: true }, true), { pro: true, grund: 'bestand' });
     assert.deepEqual(berechnePro('android', { ...leer, kauf: true }, true), { pro: true, grund: 'kauf' });
     assert.deepEqual(berechnePro('ios', leer, false), { pro: true, grund: 'unklar' });
+    assert.deepEqual(berechnePro('android', leer, false), { pro: false, grund: 'unklar' });
     assert.deepEqual(berechnePro('android', leer, true), { pro: false, grund: 'kostenlos' });
 });
 
@@ -260,11 +261,11 @@ test('Apple-Prüfer / TestFlight (Sandbox): frische Installation ist kostenlos u
     assert.equal(v.info().grund, 'kostenlos');
 });
 
-test('Store antwortet nicht oder wirft: unklar = Pro, nie gesperrt', async () => {
+test('Store antwortet nicht oder wirft: iPhone wie Pro, Android Grenze 3 (Entscheidung 24.12.2026)', async () => {
     const nie = await starte('ios', geraet(), fakeStore(() => new Promise(() => {})));
     assert.deepEqual([nie.info().pro, nie.info().grund], [true, 'unklar']);
     const fehler = await starte('android', geraet(), fakeStore(() => { throw new Error('offline'); }));
-    assert.deepEqual([fehler.info().pro, fehler.info().grund], [true, 'unklar']);
+    assert.deepEqual([fehler.info().pro, fehler.info().grund], [false, 'unklar']);
 });
 
 test('iOS 15 (kein Kaufbeleg): Pro', async () => {
@@ -415,10 +416,10 @@ test('Kein fester Preis im App-Code', () => {
     }
 });
 
-test('Projektdateien: package.json 2.1.0, Android 2.2.1 mit versionCode Store 11, iOS 2.1.0 Build 7, Produkt-ID in beiden Plugins', () => {
+test('Projektdateien: package.json 2.1.0, Android 2.2.1 mit versionCode Store 12, iOS 2.1.0 Build 7, Produkt-ID in beiden Plugins', () => {
     assert.equal(JSON.parse(fs.readFileSync('package.json', 'utf8')).version, '2.1.0');
     const gradle = fs.readFileSync('android/app/build.gradle', 'utf8');
-    assert.match(gradle, /def storeVersionCode = 11\b/);
+    assert.match(gradle, /def storeVersionCode = 12\b/);
     assert.match(gradle, /versionCode kaufTest \? storeVersionCode - 1 : storeVersionCode/);
     assert.match(gradle, /versionName kaufTest \? "2\.2\.1-kauftest" : "2\.2\.1"/);
     assert.match(gradle, /com\.android\.billingclient:billing:/);

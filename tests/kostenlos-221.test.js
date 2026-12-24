@@ -158,11 +158,11 @@ test('Zweites Nutzerkonto: neu ohne jede Spur ist frisch, auch wenn die Paketzei
     for (const zeiten of [inst(NACH, VOR), inst(VOR, UPDATE)]) assert.equal((await start(geraet(), { ...zeiten, nebenprofil: true })).info().grund, 'kostenlos');
 });
 
-test('Zeiten nicht lesbar: nichts entschieden, nichts gespeichert, nächster Start entscheidet', async () => {
+test('Zeiten nicht lesbar: nichts entschieden, nur „offen“ gemerkt, nächster Start entscheidet', async () => {
     const g = geraet();
     const v = await start(g, inst(0));
     assert.equal(v.info().grund, 'unklar');
-    assert.equal(g.f['pro-status.json'], undefined);
+    assert.deepEqual([v.info().pro, deuteZustand(g.f['pro-status.json']).herkunftOffen, deuteZustand(g.f['pro-status.json']).herkunftGeprueft], [false, { stand: false, nur210: false }, undefined]);
     assert.equal((await start(g, inst(NACH))).info().grund, 'kostenlos');
     // installation() fehlt oder hängt: status() liefert dieselben Angaben
     const w = await start(geraet(), inst(VOR), { store: { installation: async () => { throw new Error('x'); } } });

@@ -106,23 +106,23 @@ Neu:
 Bisher:
 
 ```text
-• Vous avez acheté l’application avant ce changement ? Vous avez alors Pro automatiquement.
+• Vous avez acheté l’application avant ce changement ? Vous avez alors Pro automatiquement.
 ```
 
 Neu:
 
 ```text
-• Vous avez acheté l’application avant ce changement ? Vous gardez Pro lors de la mise à jour. S’il manque après une réinstallation, écrivez-nous : kontakt@appvektor.com
+• Vous avez acheté l’application avant ce changement ? Vous gardez Pro lors de la mise à jour. S’il manque après une réinstallation, écrivez-nous : kontakt@appvektor.com
 ```
 
 # Português (pt-BR)
 
-**Was ist neu, Version 2.2.1** (max. 500, hier 346)
+**Was ist neu, Version 2.2.1** (max. 500, hier 353)
 
 ```text
 • Se o pagamento do Pro ainda estiver pendente, o app agora informa isso com clareza
 • Pagamentos confirmados desbloqueiam o Pro sem reiniciar o app
-• Fim da espera sem fim quando o Google Play não responde
+• Chega de espera interminável quando o Google Play não responde
 • Quem já tem o Pro continua com ele ao atualizar
 • Ajuda sobre o Pro mais clara
 • Botão de compra mais fácil de ler em celulares estreitos

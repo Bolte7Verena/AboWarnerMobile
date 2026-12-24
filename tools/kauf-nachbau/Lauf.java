@@ -22,6 +22,10 @@ public class Lauf {
     static PluginCall w() { PluginCall c = new PluginCall(); p.wiederherstellen(c); return c; }
     static PluginCall pr() { PluginCall c = new PluginCall(); p.produkt(c); return c; }
     static PluginCall in() { PluginCall c = new PluginCall(); p.installation(c); return c; }
+    static Field feld;
+    static Method merke;
+    // Neuer App-Prozess: MainActivity ruft merkeErstenStart als Erstes auf.
+    static void prozess(long erste, long letzte) throws Exception { PackageInfo.erste = erste; PackageInfo.letzte = letzte; feld.set(null, null); merke.invoke(null, new Context()); }
     static Purchase kauf(int z) { return new Purchase("pro_unbegrenzt", z, false); }
     static void google(int code, Purchase... x) { BillingClient.L.onPurchasesUpdated(new BillingResult(code), code == 0 ? List.of(x) : null); }
     static boolean hat(PluginCall c, String t) { return c.antworten == 1 && c.r.contains(t); }
@@ -110,15 +114,22 @@ public class Lauf {
         neu(); BillingClient.kaeufe.add(kauf(PENDING)); s(); p.zurueck(); z("K4 ausstehende Zahlung wird nie bestätigt", BillingClient.zahl("BESTAETIGE") == 0);
         neu(); BillingClient.ackCodes = new ArrayList<>(List.of(12)); BillingClient.kaeufe.add(kauf(PURCHASED)); s(); p.ende(); z("App beendet: keine offenen Aufgaben", Handler.offen() == 0);
 
-        // ---- K5: Angaben zur Installation ----
-        Field feld = KaufPlugin.class.getDeclaredField("vorherBenutzt"); feld.setAccessible(true);
-        Method merke = KaufPlugin.class.getDeclaredMethod("merkeVorherigeNutzung", Context.class); merke.setAccessible(true);
+        // ---- K5 und Fehler 3: der allererste Start wird festgehalten ----
+        feld = KaufPlugin.class.getDeclaredField("ersterStart"); feld.setAccessible(true);
+        merke = KaufPlugin.class.getDeclaredMethod("merkeErstenStart", Context.class); merke.setAccessible(true);
         Path ordner = Files.createTempDirectory("awp-kauf"); Context.datenOrdner = ordner.toString();
-        neu(); BillingClient.aufbau = new ArrayList<>(List.of("stumm")); PackageInfo.erste = 1000; PackageInfo.letzte = 2000; feld.set(null, null); merke.invoke(null, new Context()); c = in();
-        z("K5 installation(): sofort, ohne Play Store, beide Zeiten, nicht vorher benutzt", hat(c, "ersteInstallation=1000") && c.r.contains("letzteAktualisierung=2000") && c.r.contains("vorherBenutzt=false") && c.r.contains("nebenprofil=false") && BillingClient.zahl("VERBINDE") == 0, c);
-        Files.createDirectory(ordner.resolve("app_webview")); merke.invoke(null, new Context()); c = in(); z("K5 im selben Prozess nicht neu bewertet", hat(c, "vorherBenutzt=false"), c);
-        feld.set(null, null); merke.invoke(null, new Context()); UserManager.haupt = false; c = in(); z("K5 schon benutzt, Nebenprofil", hat(c, "vorherBenutzt=true") && c.r.contains("nebenprofil=true"), c);
-        Files.delete(ordner.resolve("app_webview")); Files.delete(ordner);
+        Path web = ordner.resolve("app_webview"), notiz = ordner.resolve("no_backup").resolve("erster-start-221");
+        neu(); BillingClient.aufbau = new ArrayList<>(List.of("stumm")); prozess(1000, 2000); c = in();
+        z("K5 installation(): sofort, ohne Play Store, beide Zeiten, nicht vorher benutzt", hat(c, "ersteInstallation=1000") && c.r.contains("letzteAktualisierung=2000") && c.r.contains("vorherBenutzt=false") && c.r.contains("nebenprofil=false") && c.r.contains("versionCode=" + com.abowarner.pro.BuildConfig.VERSION_CODE) && c.r.contains("festgehalten=true"), c);
+        z("F3 Notiz liegt vor dem Start der WebView auf dem Gerät, außerhalb der Google-Sicherung", Files.readString(notiz).equals("1;nein;1000;2000;" + com.abowarner.pro.BuildConfig.VERSION_CODE + ";ende\n") && !Files.exists(web));
+        Files.createDirectory(web); merke.invoke(null, new Context()); c = in(); z("K5 im selben Prozess nicht neu bewertet", hat(c, "vorherBenutzt=false"), c);
+        prozess(1000, 9000); c = in(); z("F3 Abbruch, dann nächstes Update: weiter der erste Start (nicht benutzt, Zeiten von damals)", hat(c, "vorherBenutzt=false") && c.r.contains("letzteAktualisierung=2000") && c.r.contains("festgehalten=true"), c);
+        Files.writeString(notiz, "1;ja;1000;2000;11;ende\n"); prozess(5000, 9000); c = in(); z("F3 Notiz einer früheren Version wird nicht überschrieben", hat(c, "versionCode=11") && c.r.contains("vorherBenutzt=true") && c.r.contains("ersteInstallation=1000"), c);
+        for (String kaputt : new String[] { "", "1;nein;10", "Unsinn", "1;nein;x;y;12;ende" }) { Files.writeString(notiz, kaputt); prozess(3000, 4000); c = in(); z("F3 beschädigte Notiz (" + kaputt + "): neu festgehalten, kein Absturz", hat(c, "ersteInstallation=3000") && Files.readString(notiz).startsWith("1;ja;3000;4000;"), c); }
+        Files.delete(notiz); Files.delete(web); prozess(1000, 1000); c = in(); z("F2 App-Daten gelöscht: neu bewertet, nicht vorher benutzt", hat(c, "vorherBenutzt=false") && Files.exists(notiz), c);
+        Files.delete(notiz); Files.createDirectory(web); prozess(1000, 2000); UserManager.haupt = false; c = in(); z("K5 Update einer schon benutzten App, Nebenprofil", hat(c, "vorherBenutzt=true") && c.r.contains("nebenprofil=true"), c);
+        Files.delete(notiz); prozess(0, 0); PackageInfo.erste = 7000; PackageInfo.letzte = 8000; c = in(); z("Zeiten beim ersten Start nicht lesbar: später nachgeholt", hat(c, "ersteInstallation=7000") && c.r.contains("letzteAktualisierung=8000"), c);
+        Files.delete(notiz); Files.delete(ordner.resolve("no_backup")); Files.createFile(ordner.resolve("no_backup")); prozess(1000, 2000); c = in(); z("Notiz nicht schreibbar: festgehalten=false, kein Absturz", hat(c, "festgehalten=false") && c.r.contains("ersteInstallation=1000"), c);
 
         System.out.println(ok + " von " + (ok + nein) + " Prüfungen bestanden");
         System.exit(nein == 0 ? 0 : 1);

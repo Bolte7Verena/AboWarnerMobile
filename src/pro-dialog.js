@@ -30,6 +30,12 @@ function tPlattform(schluessel) {
     return t(`${schluessel}${window.api.plattform() === 'ios' ? 'Ios' : 'Android'}`);
 }
 
+// Android: Hat Google Play (noch) nicht geantwortet, gilt die Grenze trotzdem (pro.js). Nach dem
+// Versuch zeigt die Statuszeile das auch, beim Start noch nicht (ein Käufer sähe kurz "kostenlos").
+function giltAlsKostenlos(info) {
+    return info.grund === 'kostenlos' || (info.grund === 'unklar' && !info.pro && info.geprueft);
+}
+
 function zeichneStatus() {
     const bereich = document.getElementById('pro-bereich');
     if (!bereich) return;
@@ -38,7 +44,7 @@ function zeichneStatus() {
     const textEl = document.getElementById('pro-status-text');
     let text = '';
     // Über der Grenze (z. B. Sicherung eingespielt oder Kauf erstattet) kein "5 von 3".
-    if (info.grund === 'kostenlos') {
+    if (giltAlsKostenlos(info)) {
         text = anzahlEintraege > GRATIS_GRENZE
             ? t('pro.statusUeberGrenze', { anzahl: anzahlEintraege })
             : t('pro.statusKostenlos', { anzahl: anzahlEintraege, grenze: GRATIS_GRENZE });
@@ -46,7 +52,7 @@ function zeichneStatus() {
     else if (info.grund === 'bestand' || info.grund === 'kauf') text = t('pro.statusPro');
     textEl.textContent = text;
     textEl.hidden = !text;
-    document.getElementById('btn-pro-freischalten').hidden = info.grund !== 'kostenlos';
+    document.getElementById('btn-pro-freischalten').hidden = !giltAlsKostenlos(info);
     document.getElementById('btn-pro-wiederherstellen').hidden = info.grund === 'bestand' || info.grund === 'kauf';
 }
 
@@ -120,12 +126,12 @@ export function zeigeProDialog() {
             resolve(ergebnis);
         }
 
-        // Android: Die ausstehende Zahlung wurde bestätigt, während dieser Dialog offen ist
-        // (z.B. beim Zurückkehren in die App): Dialog schließen, Pro melden.
+        // Android: Pro steht fest, während dieser Dialog offen ist (ausstehende Zahlung bestätigt
+        // oder Google Play antwortet erst jetzt): Dialog schließen, einen Kauf melden.
         const nichtMehrBeobachten = verwaltung().beobachte((info) => {
-            if (beendet || beschaeftigt || info.grund !== 'kauf' || window.api.plattform() !== 'android') return;
+            if (beendet || beschaeftigt || !['kauf', 'bestand'].includes(info.grund) || window.api.plattform() !== 'android') return;
             beenden(true);
-            zeigeMeldung({ titel: t('pro.erfolgTitel'), text: t('pro.erfolgText'), knopfText: t('pro.weiter') });
+            if (info.grund === 'kauf') zeigeMeldung({ titel: t('pro.erfolgTitel'), text: t('pro.erfolgText'), knopfText: t('pro.weiter') });
         });
 
         // Escape schließt nur diesen Dialog. Abgefangen auf window in der Capture-Phase,
@@ -193,8 +199,9 @@ export async function pruefeNeuenEintrag() {
     if (info.pro && info.grund !== 'unklar') return true;
     const anzahl = (await window.api.loadAbos()).length;
     if (anzahl < GRATIS_GRENZE) return true;
-    // Gerade gestartet und der Store hat noch nicht geantwortet: kurz warten.
-    if (info.grund === 'unklar' && !info.geprueft) info = await verwaltung().warteAufPruefung(3000);
+    // Gerade gestartet und der Store hat noch nicht geantwortet: kurz warten. Danach gilt auf
+    // Android die Grenze (auch wenn Google Play nie antwortet), auf dem iPhone weiter "wie Pro".
+    if (!info.geprueft) info = await verwaltung().warteAufPruefung(3000);
     if (darfAnlegen(info.pro, anzahl)) return true;
     return zeigeProDialog();
 }

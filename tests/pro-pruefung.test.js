@@ -62,9 +62,9 @@ test('A1 Android Bestandskäufer mit Daten, Store hängt -> Pro (Bestand)', asyn
     assert.deepEqual([v.info().pro, v.info().grund], [true, 'bestand']);
 });
 
-test('A2 Android neu nach Stichtag, Store hängt -> Pro (unklar, nie sperren)', async () => {
+test('A2 Android neu nach Stichtag, Store hängt -> unklar, Grenze 3 gilt (Entscheidung 24.12.2026)', async () => {
     const v = await lauf('android', geraet(), { status: nie });
-    assert.deepEqual([v.info().pro, v.info().grund], [true, 'unklar']);
+    assert.deepEqual([v.info().pro, v.info().grund], [false, 'unklar']);
 });
 
 test('A3 Android neu nach Stichtag, online, kein Kauf -> kostenlos', async () => {

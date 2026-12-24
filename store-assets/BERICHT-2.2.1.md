@@ -2,6 +2,8 @@ Fertig.
 
 # Bericht 2.2.1 (nur Android)
 
+> **Nachtrag 24.12.2026:** Dieser Bericht beschreibt das Paket vc11. Es wurde nicht ausgeliefert und durch vc12 ersetzt, siehe `BERICHT-2.2.1-FIX1.md`. Mit *Richtigstellung* markierte Stellen waren falsch oder unvollständig (Prüfung: `PRUEFBERICHT-2.2.1.md`).
+
 Stand: 24.12.2026, Zweig `update-2.2.1`. Alle Punkte K1 bis K8 sind umgesetzt. Nichts hochgeladen, nichts eingereicht, nichts in der Play Console geändert. Auf einem echten Handy ist noch nichts geprüft.
 
 **Paket:** `builds/AboWarnerPro-2.2.1-release-vc11.aab` (22.331.632 Bytes), Version 2.2.1, versionCode 11, gebaut aus Commit `45bc440`
@@ -10,7 +12,7 @@ Stand: 24.12.2026, Zweig `update-2.2.1`. Alle Punkte K1 bis K8 sind umgesetzt. N
 ## Zuerst wichtig
 
 - **2.2.1 wirkt erst, wenn es im Store ist.** Wer bis zum 27.12.2026, 13:00 Uhr deutscher Zeit, noch 2.2.0 neu installiert und öffnet, bekommt Pro geschenkt und behält es auch nach dem Update.
-- **Der Stichtag drängt damit weniger.** Mit 2.2.1 bekommt keine neue Installation mehr Pro geschenkt. Wer die App nach dem Stichtag noch bezahlt lädt, bekommt aber auch keins. Der Preis muss also auf kostenlos stehen.
+- **Der Stichtag drängt damit weniger.** Mit 2.2.1 bekommt keine neue Installation mehr Pro geschenkt. *Richtigstellung: In vc11 galt das nur, solange kein weiteres Update kam und der erste Start nicht abgebrochen wurde. Behoben in vc12.* Wer die App nach dem Stichtag noch bezahlt lädt, bekommt aber auch keins. Der Preis muss also auf kostenlos stehen.
 
 ## Was geändert wurde
 
@@ -43,7 +45,8 @@ Die App entscheidet das einmal, beim ersten Start von 2.2.1, und merkt es sich.
 | Update, Pro war schon da | Pro bleibt |
 | Update von 2.0.x oder direkt von 2.1.0, bei jeder Uhr | Pro |
 | Update von 2.2.0, installiert vor dem Stichtag | Pro |
-| Alter Käufer mit Google-Sicherung auf neuem Handy, bei jeder Uhr | Pro |
+| Alter Käufer mit Google-Sicherung auf neuem Handy, bei jeder Uhr | Pro, wenn in der Sicherung mindestens ein Eintrag, eine Einstellung oder ein Pro-Stand liegt |
+| *Richtigstellung:* Käufer mit 2.0.2, der dort nie etwas eingetragen oder eingestellt hat, neues Handy mit Google-Sicherung | Kein Pro. 2.0.2 hinterlässt dann keine Spur, die Sicherung ist leer. Nur per Mail mit Bestellnummer |
 | 2.2.0 nach dem Stichtag kostenlos installiert, dann Update | Kein Pro |
 
 **So unterscheidet die App frisch und Update ohne die Uhr:** Android merkt sich, wann eine App installiert und wann sie zuletzt aktualisiert wurde. Bei einer frischen Installation sind beide Zeiten immer gleich, auch bei falscher Uhr. So steht es im Quellcode von Android (Quelle 1). Eine Version vor 2.2.0 erkennt die App daran, dass eine Notiz fehlt, die 2.2.0 bei jedem Start anlegt.
@@ -52,10 +55,10 @@ Die App entscheidet das einmal, beim ersten Start von 2.2.1, und merkt es sich.
 
 1. **Alter Käufer, der 2.2.0 benutzt hat und dessen Uhr dauerhaft weit vorgeht:** Hat 2.2.0 ihm deshalb kein Pro gegeben, sieht er genauso aus wie jemand, der 2.2.0 kostenlos geladen hat. Er bekommt kein Pro und muss sich per Mail melden. Stellt er die Uhr vor dem Update richtig, wird er erkannt.
 2. **Kostenloser Nutzer von 2.2.0, der die Uhr beim Update ein paar Tage zurückstellt:** Er sieht aus wie ein Käufer, dessen Uhr früher vorging, und bekommt Pro. Hier gilt „im Zweifel für den alten Käufer“.
-3. **Alter Käufer, neues Handy oder neu installiert, ohne Google-Sicherung:** Google sagt der App nicht, wer sie früher bezahlt hat. Wie bisher nur per Mail mit Bestellnummer.
+3. **Alter Käufer, neues Handy oder neu installiert, ohne Google-Sicherung** (*Richtigstellung:* oder mit einer Sicherung aus 2.0.2, in der nichts gespeichert war)**:** Google sagt der App nicht, wer sie früher bezahlt hat. Wie bisher nur per Mail mit Bestellnummer.
 4. **2.2.0 mit zurückgestellter Uhr installiert:** Diese Nutzer hatten in 2.2.0 schon Pro und behalten es.
 
-Unverändert nach deiner Entscheidung Nr. 6: Hat ein Handy keinen erreichbaren Play Store, gilt keine Grenze, solange der Stand unklar ist. Das wird nicht als Pro gespeichert.
+*Richtigstellung: gilt nur für vc11. Ab vc12 bleibt die Grenze 3 auch ohne Play Store, siehe `PLAN-KOSTENLOS.md`, Entscheidung 6.* Unverändert nach deiner Entscheidung Nr. 6: Hat ein Handy keinen erreichbaren Play Store, gilt keine Grenze, solange der Stand unklar ist. Das wird nicht als Pro gespeichert.
 
 ## Was wirklich ausgeführt wurde
 
@@ -75,7 +78,7 @@ Deine verlangten Fälle:
 - **„Verbindung reißt beim Aufbau ab“:** ausgeführt, auch dauerhaft abgerissen, gar keine Antwort und doppelte Antworten.
 - **K5 mit Uhr richtig, zurück- und vorgestellt:** alle Fälle aus der Tabelle ausgeführt. Die Zeiten, die Android liefert, waren dabei nachgestellt.
 
-**Ein Ausreißer:** In einem Lauf vor dem Paketbau fiel bei „frisch, Uhr zurückgestellt“ die Prüfung zum 4. Eintrag durch. Direkt danach waren laut Protokoll genau 3 Einträge gespeichert und kein Pro aktiv, die Grenze hielt also. In 20 Wiederholungen, davon 16 unter Last, und im Lauf mit dem Paket trat es nicht mehr auf. Ursache unklar.
+**Ein Ausreißer:** In einem Lauf vor dem Paketbau fiel bei „frisch, Uhr zurückgestellt“ die Prüfung zum 4. Eintrag durch. Direkt danach waren laut Protokoll genau 3 Einträge gespeichert und kein Pro aktiv, die Grenze hielt also. In 20 Wiederholungen, davon 16 unter Last, und im Lauf mit dem Paket trat es nicht mehr auf. Ursache unklar. *Richtigstellung: Es lag am Test, er wartete nur 250 Millisekunden auf das Fenster. Die App hielt die Grenze.*
 
 ## Paket geprüft
 

@@ -26,7 +26,13 @@ import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
 
+import java.io.BufferedReader;
 import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashSet;
@@ -45,7 +51,8 @@ import java.util.Set;
  *
  * Methoden (Rückgaben siehe src/pro.js):
  *   installation()     Angaben zur Installation, sofort und ohne Play Store: erste Installation,
- *                      letzte Aktualisierung, vorherBenutzt, nebenprofil, kaufTest
+ *                      letzte Aktualisierung, vorherBenutzt, versionCode (alle vier vom
+ *                      allerersten Start ab 2.2.1, festgehalten = true), nebenprofil, kaufTest
  *                      (true nur im Kauf-Test-Build, siehe build.gradle AWP_KAUF_TEST)
  *   status()           Kauf aktiv (true/false, null = unbekannt) + Angaben wie installation()
  *   produkt()          Preis aus Google Play
@@ -247,17 +254,86 @@ public class KaufPlugin extends Plugin implements PurchasesUpdatedListener {
         }
     }
 
-    // Vor dem Start der WebView (MainActivity): War die App auf diesem Gerät schon einmal
-    // offen? Dann gibt es den Ordner der WebView bereits. Nur einmal je App-Prozess fragen,
-    // danach hat dieser Start ihn selbst angelegt.
-    private static Boolean vorherBenutzt;
+    // Der allererste Start ab 2.2.1, einmal festgehalten und danach nie mehr geändert: War die App
+    // auf diesem Gerät schon einmal offen (Ordner der WebView vorhanden)? Welche Zeiten nannte
+    // Android, welche Version lief? Bricht die App ab, bevor über Pro entschieden ist, oder kommt
+    // vorher das nächste Update, zählt weiter dieser erste Start. Die Notiz liegt außerhalb der
+    // Google-Sicherung (sie gilt nur für diese Installation); "App-Daten löschen" entfernt sie.
+    private static final String NOTIZ_DATEI = "erster-start-221";
 
-    static synchronized void merkeVorherigeNutzung(Context context) {
-        if (vorherBenutzt != null) return;
+    static final class ErsterStart {
+        boolean vorherBenutzt = false;
+        long erste = 0;
+        long letzte = 0;
+        int version = BuildConfig.VERSION_CODE;
+        boolean festgehalten = false;
+    }
+
+    private static ErsterStart ersterStart;
+
+    // Vor dem Start der WebView aufrufen (MainActivity). Nur einmal je App-Prozess, danach hat
+    // dieser Start den Ordner der WebView selbst angelegt.
+    static synchronized void merkeErstenStart(Context context) {
+        if (ersterStart != null) return;
+        ErsterStart start = null;
         try {
-            vorherBenutzt = new File(context.getApplicationInfo().dataDir, "app_webview").exists();
+            start = liesNotiz(new File(context.getNoBackupFilesDir(), NOTIZ_DATEI));
         } catch (RuntimeException e) {
-            vorherBenutzt = false;
+            // wie "keine Notiz"
+        }
+        if (start == null) {
+            start = new ErsterStart();
+            try {
+                start.vorherBenutzt = new File(context.getApplicationInfo().dataDir, "app_webview").exists();
+            } catch (RuntimeException e) {
+                // im Zweifel nicht benutzt
+            }
+            try {
+                PackageInfo info = paketInfo(context);
+                start.erste = info.firstInstallTime;
+                start.letzte = info.lastUpdateTime;
+            } catch (Exception e) {
+                // 0 = unbekannt
+            }
+            start.festgehalten = schreibeNotiz(context, start);
+        }
+        ersterStart = start;
+    }
+
+    // Eine Zeile: 1;vorherBenutzt;erste;letzte;version;ende – null, wenn es sie nicht gibt oder sie unvollständig ist.
+    private static ErsterStart liesNotiz(File datei) {
+        if (!datei.exists()) return null;
+        try (BufferedReader leser = new BufferedReader(new InputStreamReader(new FileInputStream(datei), StandardCharsets.UTF_8))) {
+            String zeile = leser.readLine();
+            String[] teile = zeile == null ? new String[0] : zeile.split(";");
+            if (teile.length != 6 || !"1".equals(teile[0]) || !"ende".equals(teile[5])) return null;
+            ErsterStart start = new ErsterStart();
+            start.vorherBenutzt = "ja".equals(teile[1]);
+            start.erste = Long.parseLong(teile[2]);
+            start.letzte = Long.parseLong(teile[3]);
+            start.version = Integer.parseInt(teile[4]);
+            start.festgehalten = true;
+            return start;
+        } catch (IOException | RuntimeException e) {
+            return null;
+        }
+    }
+
+    // Erst in eine zweite Datei, bis auf den Speicher geschrieben, dann umbenannt: nie halb fertig.
+    private static boolean schreibeNotiz(Context context, ErsterStart start) {
+        try {
+            File ordner = context.getNoBackupFilesDir();
+            File neu = new File(ordner, NOTIZ_DATEI + ".neu");
+            try (FileOutputStream aus = new FileOutputStream(neu)) {
+                String zeile = "1;" + (start.vorherBenutzt ? "ja" : "nein") + ";" + start.erste + ";" + start.letzte + ";" + start.version + ";ende\n";
+                aus.write(zeile.getBytes(StandardCharsets.UTF_8));
+                aus.getFD().sync();
+            }
+            File ziel = new File(ordner, NOTIZ_DATEI);
+            // Eine beschädigte Notiz notfalls erst entfernen.
+            return neu.renameTo(ziel) || (ziel.delete() && neu.renameTo(ziel));
+        } catch (IOException | RuntimeException e) {
+            return false;
         }
     }
 
@@ -265,14 +341,18 @@ public class KaufPlugin extends Plugin implements PurchasesUpdatedListener {
     // Android setzt bei einer frischen Installation beide Zeiten auf denselben Wert und ändert
     // bei einem Update nur lastUpdateTime (AOSP, ScanPackageUtils.scanPackageOnly).
     private void schreibeInstallation(JSObject antwort) {
-        long erste = 0;
-        long letzte = 0;
-        try {
-            PackageInfo info = paketInfo();
-            erste = info.firstInstallTime;
-            letzte = info.lastUpdateTime;
-        } catch (Exception e) {
-            // 0 = unbekannt
+        merkeErstenStart(getContext());
+        ErsterStart start = ersterStart;
+        long erste = start.erste;
+        long letzte = start.letzte;
+        if (erste <= 0 || letzte <= 0) {
+            try {
+                PackageInfo info = paketInfo(getContext());
+                erste = info.firstInstallTime;
+                letzte = info.lastUpdateTime;
+            } catch (Exception e) {
+                // 0 = unbekannt
+            }
         }
         boolean nebenprofil = false;
         try {
@@ -285,18 +365,20 @@ public class KaufPlugin extends Plugin implements PurchasesUpdatedListener {
         }
         antwort.put("ersteInstallation", erste);
         antwort.put("letzteAktualisierung", letzte);
-        antwort.put("vorherBenutzt", vorherBenutzt != null && vorherBenutzt);
+        antwort.put("vorherBenutzt", start.vorherBenutzt);
+        antwort.put("versionCode", start.version);
+        antwort.put("festgehalten", start.festgehalten);
         antwort.put("nebenprofil", nebenprofil);
         // Nur im Kauf-Test-Build true (beim Bauen gesetzt, nie im Code fest).
         antwort.put("kaufTest", BuildConfig.KAUF_TEST);
     }
 
-    private PackageInfo paketInfo() throws PackageManager.NameNotFoundException {
-        PackageManager pm = getContext().getPackageManager();
+    private static PackageInfo paketInfo(Context context) throws PackageManager.NameNotFoundException {
+        PackageManager pm = context.getPackageManager();
         if (Build.VERSION.SDK_INT >= 33) {
-            return pm.getPackageInfo(getContext().getPackageName(), PackageManager.PackageInfoFlags.of(0));
+            return pm.getPackageInfo(context.getPackageName(), PackageManager.PackageInfoFlags.of(0));
         }
-        return pm.getPackageInfo(getContext().getPackageName(), 0);
+        return pm.getPackageInfo(context.getPackageName(), 0);
     }
 
     private static boolean enthaeltPro(Purchase kauf) {

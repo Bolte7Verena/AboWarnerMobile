@@ -24,13 +24,19 @@
  *              Beim ersten Start von 2.2.1 oder neuer prüft pruefeHerkunft genau einmal, ob
  *              die App schon vorher da war und Pro zusteht; das Ergebnis wird gespeichert
  *              (herkunftGeprueft) und gilt endgültig. Danach gibt es Pro nur noch durch
- *              einen echten Kauf. Ausnahme Kauf-Test-Build (AWP_KAUF_TEST=ja, siehe
+ *              einen echten Kauf. Was beim allerersten Start vorgefunden wurde, hält die App
+ *              sofort fest (herkunftOffen, dazu eine Notiz des Kauf-Plugins). Bricht sie vor
+ *              der Entscheidung ab, zählt weiter der erste Start, nicht das inzwischen
+ *              Eingetragene. Ausnahme Kauf-Test-Build (AWP_KAUF_TEST=ja, siehe
  *              android/app/build.gradle): dort zählen die Angaben zur Installation nicht.
  *     Beide:   Markierung beim ersten Start von 2.1.0, wenn schon Daten einer
  *              älteren Version auf dem Gerät liegen.
  *   Einmal erkannt, bleibt "Bestand" dauerhaft (gespeichert), auch nach einem Update, z.B.
  *   von 2.1.0 (damals Stichtag 10.01.2027 für beide) auf 2.2.0.
- * - Unklar (offline, Store antwortet nicht, iOS 15 ohne Kaufbeleg): wie Pro.
+ * - Unklar (Store hat noch nie geantwortet):
+ *     iPhone:  wie Pro (auch iOS 15 ohne Kaufbeleg).
+ *     Android (Entscheidung Jens, 24.12.2026): Grenze 3 wie kostenlos. Einmal festgestellt,
+ *              gilt "kostenlos" auch ohne Play Store weiter (kaufGeprueft).
  * - Ein Kauf wird nur entzogen, wenn der Store eine Erstattung ausdrücklich meldet:
  *   Apple mit Widerrufsdatum. Google meldet Erstattungen auf dem Gerät nie
  *   ausdrücklich (nur über einen eigenen Server, den es hier nicht gibt). Eine
@@ -60,6 +66,18 @@ export const STICHTAG_GRENZE_ANDROID_MS = Date.UTC(2026, 11, 27, 12, 0, 0);
 // Vor diesem Zeitpunkt gab es 2.2.1 noch nicht. Zeigt ein Update ein früheres Datum, geht
 // die Uhr des Handys gerade nach.
 export const FRUEHESTES_UPDATE_221_MS = Date.UTC(2026, 11, 24, 12, 0, 0);
+// Erster versionCode mit den Regeln ab 2.2.1. In ihm selbst stammt jedes Update von einer älteren
+// Version. In späteren Versionen kann ein Update auch von einem kostenlosen 2.2.1 kommen: Dann
+// muss die Installation vor dem Erscheinen von 2.2.1 liegen.
+export const ERSTER_CODE_NEUE_REGEL = 12;
+// Erscheinen von 2.2.1 bei Google Play. Zählt erst ab der nächsten Version. Jetzt steht hier der
+// Zeitpunkt des Paketbaus (früher kann es nicht erschienen sein). VOR DER NÄCHSTEN VERSION den
+// echten Zeitpunkt eintragen und ERSCHEINEN_221_EINGETRAGEN auf true setzen, sonst schlägt
+// tests/fix1-221.test.js fehl.
+export const ERSCHEINEN_221_MS = Date.UTC(2026, 11, 24, 18, 0, 0);
+export const ERSCHEINEN_221_EINGETRAGEN = false;
+// Davor gab es die App nicht (Projektbeginn 02.08.2026): Ein früheres Installationsdatum ist falsch.
+export const APP_GIBT_ES_SEIT_MS = Date.UTC(2026, 7, 1, 0, 0, 0);
 // Kleinerer Abstand zwischen erster Installation und letzter Aktualisierung = dieselbe Installation.
 const GLEICHZEITIG_MS = 60 * 1000;
 // Schreibt 2.2.0 bei jedem Start (src/sicherungsstand.js), 2.1.0 und älter nie.
@@ -100,7 +118,13 @@ export function deuteZustand(text) {
         dankGezeigt: daten.dankGezeigt === true,
         angelegtAm: typeof daten.angelegtAm === 'string' ? daten.angelegtAm : '',
         // Nur Android ab 2.2.1. Fehlt das Feld, stammt der Stand aus 2.1.0 oder 2.2.0.
-        ...(daten.herkunftGeprueft === true ? { herkunftGeprueft: true } : {})
+        ...(daten.herkunftGeprueft === true ? { herkunftGeprueft: true } : {}),
+        // Noch nicht entschieden: was der allererste Start von 2.2.1 vorgefunden hat.
+        //   stand: Es gab einen Pro-Stand aus 2.1.0/2.2.0.  nur210: 2.2.0 lief hier nie.
+        ...(daten.herkunftOffen && typeof daten.herkunftOffen === 'object'
+            ? { herkunftOffen: { stand: daten.herkunftOffen.stand === true, nur210: daten.herkunftOffen.nur210 === true } } : {}),
+        // Google Play hat schon einmal geantwortet.
+        ...(daten.kaufGeprueft === true ? { kaufGeprueft: true } : {})
     };
 }
 
@@ -125,7 +149,8 @@ function buildNummer(wert) {
  * Wird beim ersten Start von 2.2.1 oder neuer einmal gefragt, bevor die App etwas speichert.
  *   gespeichert:  Pro-Stand aus 2.1.0/2.2.0 (deuteZustand) oder null
  *   schluessel:   Schlüssel im lokalen Speicher
- *   installation: { ersteInstallation, letzteAktualisierung, vorherBenutzt, nebenprofil, kaufTest }
+ *   installation: { ersteInstallation, letzteAktualisierung, vorherBenutzt, versionCode, nebenprofil,
+ *                   kaufTest } – die ersten vier hält das Plugin beim ersten Start ab 2.2.1 fest
  * Ergebnis: { klar, grund } – klar = false: Android hat keine Zeiten geliefert, später erneut fragen.
  *
  * Frische Installation: Android setzt beide Zeiten auf denselben Wert, auch wenn die Uhr falsch
@@ -138,6 +163,7 @@ export function pruefeHerkunft({ gespeichert = null, schluessel = [], installati
     const erste = Number(installation.ersteInstallation);
     const letzte = Number(installation.letzteAktualisierung);
     const zeitenDa = erste > 0 && letzte > 0;
+    const spaetereVersion = Number(installation.versionCode) > ERSTER_CODE_NEUE_REGEL;
 
     if (gespeichert) {
         // 1. Schon vor dem Stichtag gestartet: gilt auch auf einem neuen Handy mit Google-Sicherung.
@@ -155,6 +181,13 @@ export function pruefeHerkunft({ gespeichert = null, schluessel = [], installati
         // Zweites Nutzerkonto oder Arbeitsprofil ohne jede Spur: Die zweite Zeit kann zur
         // Installation eines anderen Kontos gehören. Zählt als frisch.
         if (installation.nebenprofil === true) return { klar: true, grund: null };
+        // Ab der Version nach 2.2.1: Ohne jede Spur kann es auch ein kostenloses 2.2.1 gewesen sein
+        // (nie geöffnet oder App-Daten gelöscht). Pro nur, wenn die Installation vor dem Erscheinen
+        // von 2.2.1 liegt. Ein Datum vor der ersten Version der App ist eine falsche Uhr.
+        if (spaetereVersion) {
+            const alt = erste >= APP_GIBT_ES_SEIT_MS && erste < Math.min(ERSCHEINEN_221_MS, STICHTAG_GRENZE_ANDROID_MS);
+            return { klar: true, grund: alt ? 'installation' : null };
+        }
     }
     // 5. Update, installiert vor dem Stichtag.
     if (erste < STICHTAG_GRENZE_ANDROID_MS) return { klar: true, grund: 'installation' };
@@ -224,7 +257,7 @@ export function berechnePro(plattform, zustand, klar) {
     if (plattform !== 'ios' && plattform !== 'android') return { pro: true, grund: 'web' };
     if (zustand.bestand) return { pro: true, grund: 'bestand' };
     if (zustand.kauf) return { pro: true, grund: 'kauf' };
-    if (!klar) return { pro: true, grund: 'unklar' };
+    if (!klar) return { pro: plattform !== 'android', grund: 'unklar' };
     return { pro: false, grund: 'kostenlos' };
 }
 
@@ -244,15 +277,17 @@ function mitZeitlimit(versprechen, ms) {
  *            wiederherstellen() -> { kaufAktiv, ausstehend, widerrufen }, beiAenderung(callback),
  *            installation() (nur Android, antwortet sofort und ohne Play Store) }
  */
-export function erzeugeProVerwaltung({ plattform, dateien, lokal, store = null, jetzt = () => new Date(), zeitlimitMs = STORE_ZEITLIMIT_MS }) {
+export function erzeugeProVerwaltung({ plattform, dateien, lokal, store = null, jetzt = () => new Date(), zeitlimitMs = STORE_ZEITLIMIT_MS, installationZeitlimitMs = INSTALLATION_ZEITLIMIT_MS }) {
     let zustand = leererZustand(jetzt());
     let klar = false;
     let geprueft = false;
+    let antwortDa = false; // Store hat in dieser Sitzung geantwortet
     let kaufTest = false;
     let laufendePruefung = Promise.resolve();
     // Nur Android: Schlüssel im lokalen Speicher, bevor dieser Start etwas geschrieben hat.
     let schluesselBeimStart = [];
     let standVorUpdate = null;
+    let fortgesetzt = false;
     const beobachter = new Set();
 
     function info() {
@@ -290,9 +325,6 @@ export function erzeugeProVerwaltung({ plattform, dateien, lokal, store = null, 
     // Beide Ablagen, Fehler werden geschluckt: Im Zweifel wird beim nächsten Start
     // neu erkannt, und das fällt immer zugunsten des Nutzers aus.
     async function speichereZustand() {
-        // Android, Herkunft noch nicht entschieden und nichts Wichtiges zu merken: nicht speichern.
-        // Sonst sähe der nächste Start einen Stand, der wie einer aus 2.1.0/2.2.0 aussieht.
-        if (plattform === 'android' && store && !zustand.herkunftGeprueft && !zustand.bestand && !zustand.kauf) return;
         const text = JSON.stringify(zustand);
         try {
             await dateien.schreibe(PRO_DATEI, text);
@@ -314,6 +346,8 @@ export function erzeugeProVerwaltung({ plattform, dateien, lokal, store = null, 
             // Android: Hat Google Play in dieser Sitzung einmal geantwortet, macht eine spätere
             // Abfrage ohne Verbindung den Stand nicht wieder unklar (das hieße: keine Grenze).
             klar = plattform === 'android' ? (klar || ergebnis.klar) : ergebnis.klar;
+            antwortDa = antwortDa || ergebnis.klar;
+            if (plattform === 'android' && ergebnis.klar) zustand.kaufGeprueft = true;
             kaufTest = auswertung.kaufTest === true;
         }
         await speichereZustand();
@@ -321,11 +355,16 @@ export function erzeugeProVerwaltung({ plattform, dateien, lokal, store = null, 
 
     // Nur Android: einmalige Entscheidung beim ersten Start von 2.2.1 oder neuer.
     // Wer schon Pro hat, behält es; hier kann nur etwas dazukommen.
-    async function entscheideHerkunft(installation) {
+    async function entscheideHerkunft(antwort) {
         if (plattform !== 'android' || zustand.herkunftGeprueft) return;
-        const { klar: entschieden, grund } = pruefeHerkunft({ gespeichert: standVorUpdate, schluessel: schluesselBeimStart, installation: installation || {} });
+        const installation = { ...(antwort || {}) };
+        // Fortgesetzt nach einem Abbruch, und das Plugin konnte den ersten Start nicht festhalten:
+        // Dann stammt "schon benutzt" von der abgebrochenen 2.2.1 selbst.
+        if (fortgesetzt && installation.festgehalten !== true) installation.vorherBenutzt = false;
+        const { klar: entschieden, grund } = pruefeHerkunft({ gespeichert: standVorUpdate, schluessel: schluesselBeimStart, installation });
         if (!entschieden) return;
         zustand = { ...zustand, herkunftGeprueft: true };
+        delete zustand.herkunftOffen;
         if (grund && !zustand.bestand) {
             zustand.bestand = true;
             zustand.grund = grund;
@@ -355,16 +394,35 @@ export function erzeugeProVerwaltung({ plattform, dateien, lokal, store = null, 
 
     async function starte() {
         const geladen = await ladeZustand();
-        if (plattform === 'android' && !geladen?.herkunftGeprueft) {
-            standVorUpdate = geladen;
-            try {
-                schluesselBeimStart = lokal.schluessel();
-            } catch (error) {
-                schluesselBeimStart = [];
+        let offen = null;
+        if (plattform === 'android' && store && !geladen?.herkunftGeprueft) {
+            offen = geladen?.herkunftOffen || null;
+            if (offen) {
+                // Abgebrochen, bevor entschieden war: Es zählt, was der erste Start vorgefunden hat.
+                fortgesetzt = true;
+                standVorUpdate = offen.stand ? geladen : null;
+                schluesselBeimStart = offen.nur210 ? [PRO_SPEICHER_KEY] : [PRO_SPEICHER_KEY, SPUR_220_KEY];
+            } else {
+                standVorUpdate = geladen;
+                try {
+                    schluesselBeimStart = lokal.schluessel();
+                } catch (error) {
+                    schluesselBeimStart = [];
+                }
+                offen = {
+                    stand: !!geladen,
+                    nur210: !!geladen && schluesselBeimStart.includes(PRO_SPEICHER_KEY) && !schluesselBeimStart.includes(SPUR_220_KEY)
+                };
             }
         }
         if (geladen) {
             zustand = geladen;
+            // Einmal als kostenlos festgestellt, gilt das auch, solange Google Play nicht antwortet.
+            klar = plattform === 'android' && geladen.herkunftGeprueft === true && geladen.kaufGeprueft === true;
+            if (offen && !fortgesetzt) {
+                zustand = { ...zustand, herkunftOffen: offen };
+                await speichereZustand();
+            }
         } else {
             // Erster Start von 2.1.0 (oder neuer) auf diesem Gerät.
             zustand = leererZustand(jetzt());
@@ -378,14 +436,18 @@ export function erzeugeProVerwaltung({ plattform, dateien, lokal, store = null, 
             } catch (error) {
                 // Nicht feststellbar: Der Store-Abgleich unten entscheidet.
             }
+            // Android: sofort festhalten, dass hier neu begonnen wurde und die Prüfung offen ist.
+            if (offen) zustand.herkunftOffen = offen;
             await speichereZustand();
         }
         if (plattform === 'android' && store && !zustand.herkunftGeprueft && typeof store.installation === 'function') {
-            try {
-                await entscheideHerkunft(await mitZeitlimit(store.installation(), INSTALLATION_ZEITLIMIT_MS));
-            } catch (error) {
-                // pruefeStore versucht es mit der Antwort von status() noch einmal.
-            }
+            // Kommt die Antwort erst nach dem Zeitlimit, wird sie trotzdem noch ausgewertet.
+            // Sonst versucht es pruefeStore mit der Antwort von status() noch einmal.
+            const entscheidung = (async () => {
+                await entscheideHerkunft(await store.installation());
+                melde();
+            })();
+            await mitZeitlimit(entscheidung, installationZeitlimitMs).catch(() => {});
         }
         if (store && typeof store.beiAenderung === 'function') {
             store.beiAenderung(async (ereignis = {}) => {
@@ -414,9 +476,10 @@ export function erzeugeProVerwaltung({ plattform, dateien, lokal, store = null, 
             }
             return info();
         },
-        // Erneut beim Store nachfragen, solange der Stand unklar ist (z.B. beim Zurückkehren in die App).
+        // Erneut beim Store nachfragen, solange er in dieser Sitzung nicht geantwortet hat
+        // (z.B. beim Zurückkehren in die App).
         pruefeErneut() {
-            if (!klar && store) laufendePruefung = pruefeStore();
+            if (!antwortDa && store) laufendePruefung = pruefeStore();
             return laufendePruefung;
         },
         async preis() {

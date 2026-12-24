@@ -1076,7 +1076,10 @@ async function speichereNeuesAbo() {
     try {
         darf = await pruefeNeuenEintrag();
     } catch (error) {
-        // Im Zweifel nie sperren.
+        // Einträge nicht lesbar: Dann ließe sich auch nichts speichern. Die Eingaben bleiben stehen.
+        fehlerEl.textContent = t('speichern.fehlerFormular');
+        meldeSpeicherfehler();
+        return false;
     }
     if (!darf) return false;
     try {
