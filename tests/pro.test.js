@@ -413,10 +413,10 @@ test('Kein fester Preis im App-Code', () => {
     }
 });
 
-test('Projektdateien: package.json 2.1.0, Android 2.2.0 mit versionCode Store 9 / Kauf-Test 8, iOS 2.1.0 Build 7, Produkt-ID in beiden Plugins', () => {
+test('Projektdateien: package.json 2.1.0, Android 2.2.0 mit versionCode Store 10 / Kauf-Test 9, iOS 2.1.0 Build 7, Produkt-ID in beiden Plugins', () => {
     assert.equal(JSON.parse(fs.readFileSync('package.json', 'utf8')).version, '2.1.0');
     const gradle = fs.readFileSync('android/app/build.gradle', 'utf8');
-    assert.match(gradle, /def storeVersionCode = 9\b/);
+    assert.match(gradle, /def storeVersionCode = 10\b/);
     assert.match(gradle, /versionCode kaufTest \? storeVersionCode - 1 : storeVersionCode/);
     assert.match(gradle, /versionName kaufTest \? "2\.2\.0-kauftest" : "2\.2\.0"/);
     assert.match(gradle, /com\.android\.billingclient:billing:/);
