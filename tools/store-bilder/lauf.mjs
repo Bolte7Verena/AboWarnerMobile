@@ -1,4 +1,5 @@
 import { spawn } from 'child_process';
+import { raeumeProfilAuf } from '../testprofil.mjs';
 import fs from 'fs';
 import path from 'path';
 import zlib from 'zlib';
@@ -22,6 +23,7 @@ const GR = [
 const CH = 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 const prof = path.join(HIER, 'prof-' + process.pid);
 const ch = spawn(CH, ['--headless=new', '--remote-debugging-port=0', '--user-data-dir=' + prof, '--no-first-run', '--hide-scrollbars', '--force-color-profile=srgb', 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
+raeumeProfilAuf(prof, ch);
 const wsurl = await new Promise((r) => { let b = ''; ch.stderr.on('data', (d) => { b += d; const m = /ws:\/\/\S+/.exec(b); if (m) r(m[0]); }); });
 const ws = new WebSocket(wsurl);
 await new Promise((r) => { ws.onopen = r; });

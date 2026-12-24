@@ -7,6 +7,7 @@
 // Schreibt <ziel>/google/<sprache>/vorstellungsgrafik_1024x500/01_vorstellungsgrafik.png
 // Schriften: tools/store-bilder/schriften (SIL Open Font License, siehe OFL-*.txt).
 import { spawn } from 'child_process';
+import { raeumeProfilAuf } from '../testprofil.mjs';
 import fs from 'fs';
 import os from 'os';
 import path from 'path';
@@ -124,6 +125,7 @@ function nachRGB(buf) {
 
 const prof = fs.mkdtempSync(path.join(os.tmpdir(), 'awp-vg-'));
 const ch = spawn('C:/Program Files/Google/Chrome/Application/chrome.exe', ['--headless=new', '--remote-debugging-port=0', '--user-data-dir=' + prof, '--no-first-run', '--hide-scrollbars', '--force-color-profile=srgb', '--allow-file-access-from-files', 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
+raeumeProfilAuf(prof, ch);
 const wsurl = await new Promise((r) => { let b = ''; ch.stderr.on('data', (d) => { b += d; const m = /ws:\/\/\S+/.exec(b); if (m) r(m[0]); }); });
 const ws = new WebSocket(wsurl); await new Promise((r) => { ws.onopen = r; });
 let n = 0; const pend = new Map();

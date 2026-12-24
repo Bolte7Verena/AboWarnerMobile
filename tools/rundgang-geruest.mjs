@@ -2,6 +2,7 @@
 // nachgebautes Android-Handy (Dateien, Benachrichtigungen, Kauf, Mail, Teilen, Texterkennung).
 // Umgebung: AWP_WEB = Web-Teil (www oder entpackt aus dem Paket: base/assets/public),
 //           AWP_ARBEIT = Ordner für Bilder und Zwischendateien (Vorgabe: Temp-Ordner, nie im Projekt)
+import { raeumeProfilAuf } from './testprofil.mjs';
 import { spawn } from 'child_process'; import http from 'http'; import fs from 'fs'; import path from 'path'; import os from 'os';
 import { layoutPruefung } from './layout-pruefung.mjs';
 export const WWW = path.resolve(process.env.AWP_WEB || 'www').replace(/\\/g, '/');
@@ -41,6 +42,7 @@ export async function oeffneBrowser() {
   const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.woff2': 'font/woff2' }; const www = WWW;
   const srv = http.createServer((q, r) => fs.readFile(path.join(www, q.url.split('?')[0] === '/' ? 'index.html' : q.url.split('?')[0]), (e, d) => { if (e) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'Content-Type': MIME[path.extname(q.url.split('?')[0])] || 'text/html', 'Cache-Control': 'no-store' }); r.end(d); })); await new Promise((r) => srv.listen(0, r)); const URL0 = `http://localhost:${srv.address().port}/`;
   const prof = fs.mkdtempSync(path.join(os.tmpdir(), 'awp-eigen-')); const ch = spawn('C:/Program Files/Google/Chrome/Application/chrome.exe', ['--headless=new', '--remote-debugging-port=0', '--user-data-dir=' + prof, '--no-first-run', '--hide-scrollbars', 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
+  raeumeProfilAuf(prof, ch);
   const u = await new Promise((r) => { let b = ''; ch.stderr.on('data', (d) => { b += d; const m = /ws:\/\/\S+/.exec(b); if (m) r(m[0]); }); }); const ws = new WebSocket(u); await new Promise((r) => { ws.onopen = r; });
   let id = 0; const pend = new Map(), fehler = []; ws.onmessage = (e) => { const m = JSON.parse(e.data); if (m.id && pend.has(m.id)) { const [a, b] = pend.get(m.id); pend.delete(m.id); m.error ? b(new Error(m.error.message)) : a(m.result); } else if (m.method === 'Runtime.exceptionThrown') fehler.push(m.params.exceptionDetails.exception?.description || m.params.exceptionDetails.text); };
   const send = (method, params = {}, sessionId) => new Promise((a, b) => { pend.set(++id, [a, b]); ws.send(JSON.stringify({ id, method, params, sessionId })); });

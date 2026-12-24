@@ -1,6 +1,6 @@
 package android.content;
 public class Context {
-    public static String datenOrdner = "";
+    public static String datenOrdner = System.getProperty("java.io.tmpdir"); // nie leer: sonst entsteht C:\\no_backup
     public android.content.pm.PackageManager getPackageManager() { return new android.content.pm.PackageManager(); }
     public ContentResolver getContentResolver() { return new ContentResolver(); }
     public String getPackageName() { return "x"; }

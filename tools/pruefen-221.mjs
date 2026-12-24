@@ -14,6 +14,7 @@
 // Exit-Code 1, wenn eine Prüfung fehlschlägt.
 import { spawn } from 'child_process';
 import http from 'http';
+import { raeumeProfilAuf } from './testprofil.mjs';
 import fs from 'fs';
 import path from 'path';
 import os from 'os';
@@ -26,6 +27,7 @@ await new Promise((r) => srv.listen(0, r)); const URL0 = `http://localhost:${srv
 const bilder = S + '/bilder'; fs.mkdirSync(bilder, { recursive: true });
 const prof = fs.mkdtempSync(path.join(os.tmpdir(), 'awp-221-'));
 const ch = spawn('C:/Program Files/Google/Chrome/Application/chrome.exe', ['--headless=new', '--remote-debugging-port=0', '--user-data-dir=' + prof, '--no-first-run', '--hide-scrollbars', 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
+raeumeProfilAuf(prof, ch);
 const wsurl = await new Promise((r) => { let b = ''; ch.stderr.on('data', (d) => { b += d; const m = /ws:\/\/\S+/.exec(b); if (m) r(m[0]); }); });
 const ws = new WebSocket(wsurl); await new Promise((r) => { ws.onopen = r; });
 let n = 0; const pend = new Map(), jsFehler = [];

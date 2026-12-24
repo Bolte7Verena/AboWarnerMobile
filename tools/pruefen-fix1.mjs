@@ -3,6 +3,7 @@
 // Port 4173, Chrome ohne Fenster, Plugins nachgebildet). Vorher rot, nachher grün.
 // Aufruf: node tools/pruefen-fix1.mjs [Zielordner]
 import { spawn } from 'child_process';
+import { raeumeProfilAuf } from './testprofil.mjs';
 import fs from 'fs';
 import path from 'path';
 import os from 'os';
@@ -59,6 +60,7 @@ function nachbauInSeite(plattform) {
 const CH = 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 const prof = fs.mkdtempSync(path.join(os.tmpdir(), 'awp-pruefen-'));
 const ch = spawn(CH, ['--headless=new', '--remote-debugging-port=0', '--user-data-dir=' + prof, '--no-first-run', '--hide-scrollbars', '--force-color-profile=srgb', 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
+raeumeProfilAuf(prof, ch);
 const wsurl = await new Promise((r) => { let b = ''; ch.stderr.on('data', (d) => { b += d; const m = /ws:\/\/\S+/.exec(b); if (m) r(m[0]); }); });
 const ws = new WebSocket(wsurl);
 await new Promise((r) => { ws.onopen = r; });
