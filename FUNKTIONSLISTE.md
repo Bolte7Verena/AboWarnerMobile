@@ -4,7 +4,7 @@ Die eine Übersicht für Jens, Kira und Lilly.
 [x] = erledigt, [ ] = offen.
 Lilly hält diese Liste nach jedem erledigten Auftrag aktuell.
 
-Stand: 23.12.2026
+Stand: 24.12.2026
 
 ---
 
@@ -476,8 +476,16 @@ Geprüft im Code von update-2.0.2. Noch nicht in den Stores.
 - [x] Prüfbericht Runde 3 (store-assets/PRUEFBERICHT-2.2.0-RUNDE3.md) im Zweig
 - [x] Geprüft: 532 von 532 Tests, JUnit 8/8, pruefen-220 476/476, pruefen-220b 586/586, pruefen-fix1 122/122, pruefen-mail 662/662, Webseite /datenschutz 30/30
 - [ ] Auf echtem Handy prüfen (Samsung): GMX Mail / WEB.DE Mail je einmal mit richtigem Namen, Mail öffnet direkt, Anhang lesbar; „Mehr“ unter „Andere App“; Frage nach echtem Beenden der App
-- [ ] vc10 in die Play Console hochladen (Entscheidung Jens); vorher dort prüfen, dass versionCode 10 frei ist
+- [x] vc10 in der Play Console in Produktion (24.12.2026, laut Jens)
 - [ ] Webseite datenschutz-2.1.0 (live): DE bei 320 px „Datenschutzerklärung“ zu breit (Seite 332 px), „wiederkehrenden“ abgeschnitten (Runde 3); behoben in datenschutz-2.2.0/kostenlos-pro, erledigt sich beim Veröffentlichen
+
+**Prüfung vor der Umstellung auf kostenlos (Android, 24.12.2026; Bericht store-assets/PRUEFBERICHT-2.2.0-KOSTENLOS.md; nur geprüft, nichts an Code, Texten oder Tests geändert)**
+- [x] Paket vc10 geprüft (App-Code = Commit 351cd41): Grenze 3, Kauf, Stichtag, Texte in 5 Sprachen. Ergebnis: Kann auf kostenlos gestellt werden
+- [ ] Vor dem Umstellen in der Play Console: 2.2.0 zu 100 % ausgerollt, pro_unbegrenzt aktiv mit Preis in allen Ländern
+- [ ] App auf kostenlos stellen, spätestens am 26.12.2026 (Jens; endgültig)
+- [ ] Nächstes Update, zuerst: K1 „gehört dir schon“ bei ausstehender Zahlung schaltet Pro ohne Bezahlung frei (KaufPlugin.java 295–296 und 392)
+- [ ] Nächstes Update: K2 bis K8 aus dem Bericht (Nachfrage beim Zurückkehren, abgerissene Verbindung, späte Bestätigung, Uhr bei der Installation, Hilfesatz zum iPhone, enger Kaufen-Knopf, alter Kommentar)
+- [ ] Am echten Handy: echter Kauf mit vc10, langsame Testkarte mit zweitem Tipp (K1)
 
 
 ## 4. Vor dem Start in den Stores (kein App-Code, nur zur Übersicht)
