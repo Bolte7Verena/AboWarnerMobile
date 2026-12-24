@@ -22,6 +22,7 @@ import { formatiereDatumISO } from './calculator.js';
 import { sicherungsInhalt } from './sicherung.js';
 import { ERSPARNIS_KEY, leseArchiv, archivNachLoeschen, fuehreArchiveZusammen } from './ersparnis.js';
 import { BEWERTUNG_KEY, leseBewertungsStand, ersterEintragZeit, darfBewertungAnfragen } from './bewertung.js';
+import { SICHERUNGSFRAGE_KEY, schreibeFrage, leseFrage, vermerkeAntwort } from './sicherungsfrage.js';
 
 // Eigenes, in der App enthaltenes Plugin (kein Fremdpaket): Texterkennung auf
 // dem Gerät. iOS: ios/App/App/TextErkennungPlugin.swift (Apple Vision),
@@ -36,8 +37,10 @@ const TextErkennung = registerPlugin('TextErkennung');
 const Kauf = registerPlugin('Kauf');
 
 // Eigenes Plugin "Per E-Mail sichern" (ab 2.2.0): übergibt die Sicherungsdatei als
-// Anhang an ein Mailprogramm. iOS: ios/App/App/MailSicherungPlugin.swift (MessageUI),
-// Android: android/app/src/main/java/com/abowarner/pro/MailSicherungPlugin.java.
+// Anhang an ein Mailprogramm. iOS: ios/App/App/MailSicherungPlugin.swift (MessageUI,
+// meldet gesendet/Entwurf/abgebrochen). Android (ab vc10): android/.../MailSicherungPlugin.java
+// liefert die Mail-Apps für das eigene Auswahlfenster (mailauswahl.js) und öffnet genau
+// die gewählte Activity; ob verschickt wurde, fragt danach die App (sicherungsfrage.js).
 // Die App verschickt nichts selbst, keine neue Berechtigung.
 const MailSicherung = registerPlugin('MailSicherung');
 
@@ -135,6 +138,40 @@ async function mitAenderung(vorgang) {
     return ergebnis;
 }
 
+// --- Offene Frage "Abgeschickt / gespeichert?" (Android, siehe sicherungsfrage.js) ---
+const istAndroid = () => Capacitor.getPlatform() === 'android';
+
+function setzeFrage(weg) {
+    try {
+        lokal.schreibe(SICHERUNGSFRAGE_KEY, schreibeFrage(weg, Date.now()));
+    } catch (error) {
+        // Zusatzfunktion: ohne gemerkte Frage wird nur nach einem Neustart nicht gefragt.
+    }
+}
+
+function loescheFrage() {
+    try {
+        localStorage.removeItem(SICHERUNGSFRAGE_KEY);
+    } catch (error) {
+        // nichts zu tun
+    }
+}
+
+function schaueFrage() {
+    try {
+        return leseFrage(lokal.lies(SICHERUNGSFRAGE_KEY), Date.now());
+    } catch (error) {
+        return null;
+    }
+}
+
+// Offene Frage lesen und dabei entfernen: Sie wird höchstens einmal gestellt.
+function nimmFrage() {
+    const frage = schaueFrage();
+    loescheFrage();
+    return frage;
+}
+
 // --- Ersparnis-Archiv (ab 2.2.0, siehe ersparnis.js): gelöschte Kündigungen ---
 function holeArchiv() {
     try {
@@ -203,6 +240,28 @@ async function teileDatei(dateiname, titel, text) {
     }
 }
 
+// Sicherungsdatei über das Teilen-Menü (Sicherung erstellen, Andere App).
+async function teileSicherung(dateiname, titel, text) {
+    if (!istAndroid()) {
+        const ergebnis = await teileDatei(dateiname, titel, text);
+        if (ergebnis.erfolgreich) aendereStand((stand) => merkeSicherung(stand, Date.now(), 'datei'));
+        return ergebnis;
+    }
+    setzeFrage('datei');
+    let ergebnis;
+    try {
+        ergebnis = await teileDatei(dateiname, titel, text);
+    } catch (error) {
+        loescheFrage();
+        throw error;
+    }
+    if (!ergebnis.erfolgreich) {
+        loescheFrage();
+        return ergebnis;
+    }
+    return { ...ergebnis, frage: true };
+}
+
 window.api = {
     loadAbos: () => speicher.lade(),
 
@@ -238,13 +297,13 @@ window.api = {
         return abos.map((abo) => (abo.id === aktualisiertesAbo.id ? aktualisiertesAbo : abo));
     })),
 
-    // "Sicherung erstellen": Datei über das Teilen-Menü. Zählt als Sicherung nur, wenn
-    // das Handy kein Abbrechen meldet.
+    // "Sicherung erstellen": Datei über das Teilen-Menü.
+    // iPhone: zählt, wenn das System kein Abbrechen meldet.
+    // Android: Das Teilen-Menü meldet nur, dass eine App gewählt wurde, nicht ob gespeichert
+    // wurde. Dann { frage: true }: Die Oberfläche fragt, erst ein "Ja" zählt (siehe sicherungsfrage.js).
     exportAbos: async () => {
         const { dateiname } = await schreibeSicherungsdatei();
-        const ergebnis = await teileDatei(dateiname, t('teilen.export'));
-        if (ergebnis.erfolgreich) aendereStand((stand) => merkeSicherung(stand, Date.now(), 'datei'));
-        return ergebnis;
+        return teileSicherung(dateiname, t('teilen.export'));
     },
 
     // "Per E-Mail sichern" (ab 2.2.0): dieselbe Sicherungsdatei als Anhang an das
@@ -254,9 +313,14 @@ window.api = {
     //   { ergebnis: 'abgebrochen' }     zählt nicht
     //   { ergebnis: 'keinMailprogramm', dateiname }  -> Teilen-Menü anbieten (teileSicherungsMail)
     // Die App verschickt nichts selbst.
+    //   { ergebnis: 'auswahl', dateiname, ziele }  (Android) -> eigenes Auswahlfenster, dann oeffneMailZiel
     sicherePerMail: async () => {
         const { dateiname, anzahl } = await schreibeSicherungsdatei();
         if (!Capacitor.isNativePlatform()) return { ergebnis: 'keinMailprogramm', dateiname };
+        if (istAndroid()) {
+            const antwort = await MailSicherung.ziele();
+            return { ergebnis: 'auswahl', dateiname, ziele: Array.isArray(antwort?.ziele) ? antwort.ziele : [] };
+        }
         const datum = formatiereDatumISO(new Date());
         let antwort;
         try {
@@ -276,14 +340,46 @@ window.api = {
         return { ergebnis };
     },
 
-    // Kein Mailprogramm: dieselbe Datei über das normale Teilen-Menü, mit Betreff und Text.
+    // Android: die im Auswahlfenster gewählte Mail-App öffnen (genaue Activity), mit Anhang,
+    // Betreff und Text. Vorher wird die Frage "Hast du die Mail abgeschickt?" gemerkt, damit
+    // sie auch nach einem Neustart kommt. Rückgabe:
+    //   { ergebnis: 'zurueck' }         Nutzer ist zurück -> Oberfläche stellt die Frage
+    //   { ergebnis: 'nichtOeffenbar' }  App ließ sich nicht öffnen, nichts gemerkt
+    oeffneMailZiel: async (ziel, dateiname) => {
+        const datum = formatiereDatumAnzeige(formatiereDatumISO(new Date()));
+        const abos = await ladeFuerAusgabe();
+        setzeFrage('mail');
+        try {
+            await MailSicherung.oeffne({
+                paket: ziel.paket,
+                activity: ziel.activity,
+                dateiname,
+                betreff: t('mail.betreff', { datum }),
+                text: t('mail.text', { anzahl: tAnzahl('anzahl.abos', abos.length), datum })
+            });
+        } catch (error) {
+            loescheFrage();
+            if (error?.code === 'NICHT_OEFFENBAR') return { ergebnis: 'nichtOeffenbar' };
+            throw error;
+        }
+        return { ergebnis: 'zurueck' };
+    },
+
+    // "Andere App" bzw. kein Mailprogramm: dieselbe Datei über das normale Teilen-Menü
+    // (alle Apps), mit Betreff und Text. Zählen wie bei "Sicherung erstellen".
     teileSicherungsMail: async (dateiname) => {
         const datum = formatiereDatumAnzeige(formatiereDatumISO(new Date()));
         const abos = await ladeFuerAusgabe();
-        const ergebnis = await teileDatei(dateiname, t('mail.betreff', { datum }),
+        return teileSicherung(dateiname, t('mail.betreff', { datum }),
             t('mail.text', { anzahl: tAnzahl('anzahl.abos', abos.length), datum }));
-        if (ergebnis.erfolgreich) aendereStand((stand) => merkeSicherung(stand, Date.now(), 'datei'));
-        return ergebnis;
+    },
+
+    // Offene Frage "Abgeschickt / gespeichert?" (Android): nimm() liefert sie und entfernt sie
+    // (höchstens einmal), vermerke(frage) zählt sie nach einem "Ja" als Sicherung.
+    sicherungsfrage: {
+        offen: () => schaueFrage() !== null,
+        nimm: () => nimmFrage(),
+        vermerke: (frage) => aendereStand((stand) => vermerkeAntwort(stand, frage))
     },
 
     // Sicherungsstand für die Oberfläche (siehe sicherungsstand.js).

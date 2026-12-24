@@ -581,6 +581,21 @@ p { margin: 0; }
 .bestaetigung-dialog, .sprache-dialog { max-width: 24rem; }
 .bestaetigung-text { font-size: calc(0.875 * var(--rem-text)); color: var(--muted-foreground); overflow-wrap: anywhere; }
 .bestaetigung-aktionen, .sprache-aktionen { justify-content: flex-end; }
+
+/* "Mit welcher Mail-App?" (Android, ab 2.2.0 vc10): eigene Liste statt System-Teilen-Fenster */
+.mailwahl-overlay { z-index: 105; }
+.mailwahl-dialog { max-width: 24rem; }
+.mailwahl-liste { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.25rem; }
+.mailwahl-app { display: flex; align-items: center; gap: 0.75rem; width: 100%; min-width: 0; padding: 0.625rem 0.5rem; border: 1px solid var(--input); border-radius: var(--radius-md); background: transparent; color: var(--foreground); text-align: left; cursor: pointer; font: inherit; }
+.mailwahl-app:hover, .mailwahl-app:focus-visible { background: oklch(1 0 0 / 0.06); }
+.mailwahl-symbol { width: 2.25rem; height: 2.25rem; flex-shrink: 0; border-radius: 0.5rem; }
+.mailwahl-symbol-leer { box-sizing: border-box; padding: 0.2em; color: var(--muted-foreground); }
+.mailwahl-beschriftung { display: flex; flex-direction: column; min-width: 0; }
+.mailwahl-name { font-size: calc(0.9375 * var(--rem-text)); font-weight: 600; overflow-wrap: anywhere; }
+.mailwahl-ziel { font-size: calc(0.8 * var(--rem-text)); color: var(--muted-foreground); overflow-wrap: anywhere; }
+.mailwahl-aktionen { justify-content: flex-end; }
+html.grosse-schrift .mailwahl-symbol { width: min(2.25rem, 10vw); height: min(2.25rem, 10vw); }
+html.grosse-schrift .mailwahl-app { gap: min(0.75rem, 3vw); padding-left: min(0.5rem, 2vw); padding-right: min(0.5rem, 2vw); }
 .btn-danger { background: var(--destructive); color: var(--destructive-foreground); box-shadow: 0 1px 2px oklch(0 0 0 / 0.05); }
 .btn-danger:hover { background: color-mix(in oklch, var(--destructive) 90%, transparent); }
 

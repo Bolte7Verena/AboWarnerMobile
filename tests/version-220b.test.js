@@ -530,19 +530,20 @@ test('App bewerten: Satz im Datenschutz in 5 Sprachen', () => {
 
 // ---------- Hinweise beim Start ----------
 
-test('Beim Start höchstens ein Hinweis: Danke, Fristen, Bestätigung da?, alte Sicherung', () => {
+test('Beim Start höchstens ein Hinweis: Danke, offene Frage zur Sicherung, Fristen, Bestätigung da?, alte Sicherung', () => {
     const index = lies('src/index.js');
     const start = index.slice(index.indexOf('// 6. Hinweise beim Start'), index.indexOf('// 7. Native Benachrichtigungen'));
     const pos = (muster) => start.search(muster);
     const danke = pos(/dankFaellig = dankFaellig \|\| window\.api\.pro\.info\(\)\.dankFaellig/);
     // Danke schon offen (Store hat während des Zeichnens geantwortet) oder eine andere Meldung offen
     assert.match(start, /let dankFaellig = dankAktiv\(\) \|\| !!document\.querySelector\('\.modal-overlay:not\(\[hidden\]\)'\);/);
+    const frage = pos(/hinweisGezeigt = zeigeOffeneSicherungsfrageFallsNoetig\(\)/);
     const frist = pos(/hinweisGezeigt = zeigeFaelligkeitshinweisFallsNoetig/);
     const nachfrage = pos(/hinweisGezeigt = zeigeBestaetigungsNachfrageFallsNoetig/);
     const sicherung = pos(/zeigeSicherungsErinnerungFallsNoetig\(alleAbos, \{ fristHinweisGezeigt: hinweisGezeigt/);
-    assert.ok(danke >= 0 && danke < frist && frist < nachfrage && nachfrage < sicherung, `${danke} ${frist} ${nachfrage} ${sicherung}`);
-    assert.match(start, /let hinweisGezeigt = dankFaellig;\s*if \(!hinweisGezeigt\) \{/);
-    assert.equal((start.match(/if \(!hinweisGezeigt\)/g) || []).length, 2);
+    assert.ok(danke >= 0 && danke < frage && frage < frist && frist < nachfrage && nachfrage < sicherung, `${danke} ${frage} ${frist} ${nachfrage} ${sicherung}`);
+    assert.match(start, /let hinweisGezeigt = dankFaellig;\s*(\/\/[^\n]*\n\s*)*if \(!hinweisGezeigt\) \{/);
+    assert.equal((start.match(/if \(!hinweisGezeigt\)/g) || []).length, 3);
     // Danke kommt am Ende und nie neben einem Hinweis, auch nicht später über den Store
     assert.match(index, /zeigeDankFallsFaellig\(\);\s*\} catch/);
     assert.match(lies('src/pro-dialog.js'), /document\.querySelector\('\.modal-overlay:not\(\[hidden\]\), \.faelligkeit-toast'\)\) return;/);

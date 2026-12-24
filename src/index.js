@@ -8,7 +8,7 @@
 /* global __TEST_STAND__ */
 import './api.js';
 import { initSprache, wendeAufDokumentAn } from './i18n.js';
-import { zeigeAbos, neuesAboSpeichern, initDatenSichern, aktualisiereBeiNeuemTag, sicherePerMail, beantworteNachfrage, frageBewertungNachSpeichern } from './app.js';
+import { zeigeAbos, neuesAboSpeichern, initDatenSichern, aktualisiereBeiNeuemTag, sicherePerMail, beantworteNachfrage, frageBewertungNachSpeichern, zeigeOffeneSicherungsfrageFallsNoetig } from './app.js';
 import { zeigeSicherungsErinnerungFallsNoetig } from './sicherungserinnerung.js';
 import { zeigeBestaetigungsNachfrageFallsNoetig } from './bestaetigungsnachfrage.js';
 import { initWeiterempfehlen, initAppBewerten } from './weiterempfehlen.js';
@@ -192,7 +192,9 @@ document.addEventListener('DOMContentLoaded', async () => {
         const alleAbos = await zeigeAbos();
 
         // 6. Hinweise beim Start (ab 2.2.0 immer höchstens einer), in dieser Reihenfolge:
-        //    Danke-Hinweis für Bestandskäufer, Fristen, "Bestätigung da?", alte Sicherung.
+        //    Danke-Hinweis für Bestandskäufer, offene Frage "Mail abgeschickt?" (Android, nur
+        //    wenn die App beendet wurde, während Mail-App oder Teilen-Menü offen waren),
+        //    Fristen, "Bestätigung da?", alte Sicherung.
         //    Was nicht drankommt, erscheint bei einem späteren Start.
         // Der Danke-Hinweis kann schon offen sein (Store hat während zeigeAbos geantwortet),
         // ebenso eine andere Meldung (z.B. Abo-Datei beschädigt): dann kein weiterer Hinweis.
@@ -210,6 +212,16 @@ document.addEventListener('DOMContentLoaded', async () => {
         // unterdrücken — beide Plattformen sollen sich hier identisch
         // verhalten, unabhängig davon, was sonst noch im Start-Ablauf passiert.
         let hinweisGezeigt = dankFaellig;
+        // Offene Frage zur Sicherung (Android, ab 2.2.0 vc10): kommt einmal, gleich nach dem
+        // Neustart, weil sie zu dem gehört, was der Nutzer gerade getan hat. Ein Fristen-Hinweis
+        // kommt dann beim nächsten Start (die Mitteilungen zu Fristen sind davon unberührt).
+        if (!hinweisGezeigt) {
+            try {
+                hinweisGezeigt = zeigeOffeneSicherungsfrageFallsNoetig();
+            } catch (frageFehler) {
+                console.error('Frage zur Sicherung konnte nicht angezeigt werden:', frageFehler);
+            }
+        }
         if (!hinweisGezeigt) {
             try {
                 hinweisGezeigt = zeigeFaelligkeitshinweisFallsNoetig(alleAbos);

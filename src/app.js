@@ -20,6 +20,8 @@ import { setzeAnzahlEintraege, pruefeNeuenEintrag } from './pro-dialog.js';
 import { markiereGekuendigt, nimmKuendigungZurueck, setzeBestaetigt, beantworte, wartetAufBestaetigung } from './kuendigungsbestaetigung.js';
 import { berechneErsparnis } from './ersparnis.js';
 import { ersparnisText, gekuendigtMeldung } from './ersparnistexte.js';
+import { waehleMailApp } from './mailauswahl.js';
+import { frageTexte } from './sicherungsfrage.js';
 
 // Nach jeder Datenänderung: Liste neu zeichnen UND die nativen
 // Benachrichtigungen neu planen — sonst blieben z.B. nach einer Kündigung
@@ -476,6 +478,10 @@ async function erstelleSicherung() {
             zeigeDatenStatus('');
             return;
         }
+        if (ergebnis.frage) {
+            await stelleSicherungsfrage();
+            return;
+        }
         zeigeDatenStatus(t('daten.erstellt', { pfad: ergebnis.pfad }), 'erfolg');
     } catch (error) {
         zeigeDatenStatus(t('daten.erstellenFehler'), 'fehler');
@@ -518,7 +524,9 @@ export async function sicherePerMail() {
             return;
         }
         const ergebnis = await window.api.sicherePerMail();
-        if (ergebnis.ergebnis === 'uebergeben') {
+        if (ergebnis.ergebnis === 'auswahl') {
+            await sichereMitAuswahl(ergebnis);
+        } else if (ergebnis.ergebnis === 'uebergeben') {
             zeigeDatenStatus(t('daten.mailUebergeben'), 'erfolg');
         } else if (ergebnis.ergebnis === 'entwurf') {
             zeigeDatenStatus(t('daten.mailEntwurf'));
@@ -540,6 +548,68 @@ export async function sicherePerMail() {
         mailLaeuft = false;
         zeigeLetzteSicherung();
     }
+}
+
+// Android: eigenes Fenster mit den Mail-Apps, dann genau die gewählte App öffnen.
+// Zurück in der App: "Hast du die Mail abgeschickt?" (erst ein "Ja" zählt).
+async function sichereMitAuswahl({ dateiname, ziele }) {
+    const wahl = await waehleMailApp(ziele);
+    if (!wahl) return;
+    if (wahl.art === 'andere') {
+        const geteilt = await window.api.teileSicherungsMail(dateiname);
+        if (geteilt.frage) await stelleSicherungsfrage();
+        return;
+    }
+    const antwort = await window.api.oeffneMailZiel(wahl.ziel, dateiname);
+    if (antwort.ergebnis === 'nichtOeffenbar') {
+        zeigeDatenStatus(t('mailwahl.nichtOeffenbar', { name: wahl.ziel.name }), 'fehler');
+        return;
+    }
+    await stelleSicherungsfrage();
+}
+
+// Offene Frage "Abgeschickt / gespeichert?" stellen (Android). Sie wird dabei entfernt,
+// kommt also höchstens einmal. Nur "Ja" zählt als Sicherung; "Nein", Tippen daneben oder
+// Zurück lassen den alten Stand. Rückgabe: true, wenn gefragt wurde.
+async function stelleSicherungsfrage() {
+    let frage = null;
+    try {
+        frage = window.api.sicherungsfrage.nimm();
+    } catch (error) {
+        frage = null;
+    }
+    if (!frage) return false;
+    const texte = frageTexte(frage.weg);
+    const ja = await frageBestaetigung({
+        titel: t(texte.titel),
+        text: t(texte.text),
+        bestaetigenText: t('frage.ja'),
+        abbrechenText: t('frage.nein')
+    });
+    if (ja) {
+        window.api.sicherungsfrage.vermerke(frage);
+        zeigeDatenStatus(t(texte.ja), 'erfolg');
+    } else {
+        zeigeDatenStatus(t('daten.nichtVermerkt'));
+    }
+    zeigeLetzteSicherung();
+    return true;
+}
+
+// Beim Start (index.js): Wurde die App beendet, während die Mail-App oder das Teilen-Menü
+// offen war, kommt die Frage jetzt einmal. Rückgabe: true, wenn sie gezeigt wird (dann kein
+// weiterer Hinweis bei diesem Start).
+export function zeigeOffeneSicherungsfrageFallsNoetig() {
+    let offen = false;
+    try {
+        // Nur nachsehen (nicht entfernen): stelleSicherungsfrage entfernt sie beim Anzeigen.
+        offen = window.api.sicherungsfrage.offen();
+    } catch (error) {
+        offen = false;
+    }
+    if (!offen) return false;
+    stelleSicherungsfrage().catch((error) => console.error('Frage zur Sicherung:', error));
+    return true;
 }
 
 function anzahlText(anzahl) {
