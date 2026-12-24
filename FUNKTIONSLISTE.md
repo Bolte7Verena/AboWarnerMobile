@@ -485,7 +485,7 @@ Geprüft im Code von update-2.0.2. Noch nicht in den Stores.
 - [ ] App auf kostenlos stellen, spätestens am 26.12.2026 (Jens; endgültig)
 - [x] In 2.2.1 behoben: K1 „gehört dir schon“ bei ausstehender Zahlung schaltet Pro ohne Bezahlung frei (KaufPlugin.java 295–296 und 392)
 - [x] In 2.2.1 behoben: K2 bis K8 aus dem Bericht (Nachfrage beim Zurückkehren, abgerissene Verbindung, späte Bestätigung, Uhr bei der Installation, Hilfesatz zum iPhone, enger Kaufen-Knopf, alter Kommentar)
-- [ ] Am echten Handy: echter Kauf, langsame Testkarte mit zweitem Tipp (K1), jetzt mit vc11
+- [ ] Am echten Handy: echter Kauf, langsame Testkarte mit zweitem Tipp (K1), jetzt mit vc12
 
 **Update 2.2.1 – Kauf und Pro-Regeln, nur Android, Paket vc11 (24.12.2026, Zweig update-2.2.1; Bericht store-assets/BERICHT-2.2.1.md; nichts hochgeladen, nichts eingereicht)**
 - [x] K1: „gehört dir schon“ fragt erst die Käufe bei Google ab; Pro nur, wenn wirklich bezahlt ist; sonst „Zahlung steht noch aus“ oder eine verständliche Meldung
@@ -498,8 +498,21 @@ Geprüft im Code von update-2.0.2. Noch nicht in den Stores.
 - [x] Neues Prüfwerkzeug tools/pruefen-kauf.mjs (nachgebauter Play Store) und tests/kostenlos-221.test.js
 - [x] Paket builds/AboWarnerPro-2.2.1-release-vc11.aab, SHA-256 c34dae82c4a8b48ae77cb6248c620e2430b00493f220acb16e053d5513114e2c; Kauf-Test aus
 - [x] Versionshinweise in 5 Sprachen und ein neuer Satz für die Google-Beschreibung (store-assets/store-texte-2.2.1.md)
-- [ ] vc11 in der Play Console hochladen (Entscheidung Jens)
-- [ ] Webseite: Datenschutz um dieselben zwei Ergänzungen zum In-App-Kauf erweitern (Android: Prüfung auf eine frühere Version)
+- [x] vc11 nicht ausgeliefert, ersetzt durch vc12
+
+**Update 2.2.1 – Behebung des Prüfberichts, nur Android, Paket vc12 (24.12.2026, Zweig update-2.2.1; Bericht store-assets/BERICHT-2.2.1-FIX1.md; nichts hochgeladen, nichts eingereicht)**
+- [x] Sinnlose Zahlen im Datenschutztext entfernt (5 Sprachen), Test dagegen
+- [x] Kein geschenktes Pro mehr nach späteren Updates und nach „App-Daten löschen“
+- [x] Erster Start wird sofort festgehalten; ein Abbruch führt nie zu Pro, alte Käufer verlieren dabei nichts
+- [x] Grenze 3 gilt auch bei langsamem oder fehlendem Play Store; Eingaben bleiben stehen; wer Pro hat, behält es immer (iPhone unverändert)
+- [x] Texte berichtigt (Store Französisch und Portugiesisch, Hilfe Englisch und Portugiesisch, Datenschutz in der App ergänzt)
+- [x] Neuer Prüflauf tools/pruefen-221.mjs (wartet auf das Fenster statt feste Zeit) und tests/fix1-221.test.js
+- [x] Paket builds/AboWarnerPro-2.2.1-release-vc12.aab, SHA-256 4345ae4641d4dead0a159174ef63cd30065aff4552e5b3a2ab06c50e3d067452; Kauf-Test aus
+- [x] Webseite: Datenschutz 2.2.1 in 5 Sprachen vorbereitet (Zweig datenschutz-2.2.0, c582dd7), nicht veröffentlicht
+- [ ] vc12 in der Play Console hochladen (Entscheidung Jens)
+- [ ] Webseite: datenschutz-2.2.0 veröffentlichen, am besten zusammen mit 2.2.1 (Entscheidung Jens)
+- [ ] Webseiten-Zweig kostenlos-pro: enthält noch die alten Zahlen, vor dem Veröffentlichen datenschutz-2.2.0 neu einspielen
+- [ ] VOR DEM BAU DER NÄCHSTEN VERSION: Zeitpunkt, zu dem 2.2.1 erschienen ist, in src/pro.js eintragen (ERSCHEINEN_221_MS), sonst schlägt ein Test fehl
 
 
 ## 4. Vor dem Start in den Stores (kein App-Code, nur zur Übersicht)
