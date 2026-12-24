@@ -383,7 +383,7 @@ Geprüft im Code von update-2.0.2. Noch nicht in den Stores.
 - [x] Google Play: Länderpreise für pro_unbegrenzt Spanien/Frankreich angeglichen – laut Jens erledigt (Meldung 23.12.2026; Runde 6, F2)
 - [ ] Google Play: USA/Brasilien weichen beim Preis von pro_unbegrenzt vom App Store ab (Runde 6, F2) – angleichen oder so lassen? Entscheidung Jens
 - [ ] Entscheidung Jens: Markenliste der Foto-Erkennung (src/texterkennung-anbieter.js, texterkennung-auswertung.js) bleibt? Sie erkennt Anbieter auf Rechnungen und wird nie als Beispiel gezeigt; ersetzen würde die Erkennung verschlechtern
-- [ ] Altes Archiv store-screenshots/_alt-2026-11-22 enthält Bilder mit echten Marken (z. B. Microsoft 365, Disney+); nicht eingecheckt, nicht in den Stores; löschen?
+- [x] Altes Archiv store-screenshots/_alt-2026-11-22 (Bilder mit echten Marken) in den Papierkorb verschoben (24.12.2026)
 - [x] Altes Bundle builds/AboWarnerPro-2.1.0-release-vc4.aab (Stand vor den Korrekturen) gelöscht (21.12.2026)
 - [ ] Play Console: Kauf-Test-Release (versionCode 4) nie in die Produktion hochstufen; Produktions-Release mit versionCode 8 neu anlegen (builds/AboWarnerPro-2.1.0-release-vc8.aab, vc6 und vc7 ersetzt; Runde 2, K-R1)
 - [ ] Später: Android-Kauf meldet evtl. „nicht geklappt“, obwohl Kauf noch läuft (beim Kauf-Test beobachten, Runde 2 K-R3); Codemagic-Prüfung für spätere Versionen um „Build größer als 5“ ergänzen (K-R4)
@@ -538,6 +538,12 @@ Geprüft im Code von update-2.0.2. Noch nicht in den Stores.
 - [ ] vc14 in der Play Console hochladen (Entscheidung Jens; bis dahin verschenkt 2.2.0 weiter Pro)
 - [ ] Am echten Handy: echter Kauf, Erstattung und danach 3 Zählungen über mindestens 2 Tage, Google-Sicherung auf ein zweites Handy
 
+**Aufräumen (24.12.2026; Liste store-assets/AUFRAEUM-LISTE.md, Bericht store-assets/AUFRAEUM-BERICHT.md)**
+- [x] Alte Pakete, Test-APKs, Screenshots und Bau-Reste im Papierkorb, Prüfreste im Temp gelöscht. In builds/ liegen nur noch vc2, vc8, vc10 und vc14; ältere Einträge „bleibt in builds/ liegen“ gelten nicht mehr
+- [x] store-screenshots/ in .gitignore; Kopie der Store-Bilder 2.1.0 in Dokumente\AboWarner-Sicherung
+- [x] Prüfwerkzeuge löschen ihre Browser-Testprofile selbst (tools/testprofil.mjs), Regel in CLAUDE.md
+- [ ] Papierkorb leeren (Jens), danach werden auf G: rund 4,3 GB frei
+
 
 ## 4. Vor dem Start in den Stores (kein App-Code, nur zur Übersicht)
 
@@ -578,7 +584,7 @@ Alle Repos privat, Konto Bolte7Verena. Anmeldung über den Git Credential Manage
 
 | Ordner auf dem Medion | GitHub-Repo | Zweige auf GitHub | Live-Seite |
 |---|---|---|---|
-| G:\AboWarnerMobile (+ Arbeitsordner G:\AboWarnerMobile-fix-zoom) | Bolte7Verena/AboWarnerMobile | master (= update-2.0.2, Version 2.0.2), fix-2.0.1-zoom, update-2.0.2 | – (App) |
+| G:\AboWarnerMobile | Bolte7Verena/AboWarnerMobile | master (= update-2.0.2, Version 2.0.2), fix-2.0.1-zoom, update-2.0.2 | – (App) |
 | G:\appvektor-landing | Bolte7Verena/appvektor-landing | sprachen (= live, Standardzweig), main (alter Stand vor den Sprachen) | appvektor.com (Worker appvektor) |
 | G:\minimalist-landing-gen-main | Bolte7Verena/abo-warner-pro-landing | main, datenschutz-2.1.0 (= live seit 22.12.2026), kostenlos-pro (nicht veröffentlicht) | abo-warner-pro.com (Worker tanstack-start-ts) |
 | G:\wie-tickt-ki-wirklich | Bolte7Verena/wieticktkiwirklich | main | wieticktkiwirklich.com (Worker wieticktkiwirklich) |
