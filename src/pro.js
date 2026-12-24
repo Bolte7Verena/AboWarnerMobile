@@ -40,9 +40,12 @@
  * - Ein Kauf wird nur entzogen, wenn der Store eine Erstattung meldet:
  *   Apple mit Widerrufsdatum. Google meldet Erstattungen auf dem Gerät nicht
  *   ausdrücklich, der Kauf fehlt dann nur in der Abfrage. Deshalb endet ein gekauftes Pro auf
- *   Android, wenn Google Play bei ERSTATTET_NACH_STARTS Starts hintereinander klar antwortet, dass es
- *   keinen Kauf gibt, und dabei erreichbar ist (Preis ladbar). Ohne Verbindung oder ohne Play
- *   Store wird nie gezählt. Findet Google Play den Kauf später wieder, gilt Pro sofort.
+ *   Android, wenn Google Play ERSTATTET_NACH_MAL-mal hintereinander klar antwortet, dass es
+ *   keinen Kauf gibt, und dabei erreichbar ist (Preis ladbar). Zwischen zwei Zählungen liegen
+ *   mindestens ZAEHL_ABSTAND_MS, damit eine kurze Störung bei Google nie reicht. Gemessen wird das
+ *   mit der Laufzeit des Handys, nicht mit Datum und Uhrzeit: Eine verstellte Uhr hat keinen Einfluss.
+ *   Ohne Verbindung oder ohne Play Store wird nie gezählt. Findet Google Play den Kauf wieder, gilt
+ *   Pro sofort, und die Zählung beginnt von vorn.
  * - Ein gekauftes Pro gilt auf Android nur für die Installation, in der es bestätigt wurde. Kommt
  *   der Stand über eine Sicherung oder Kopie auf ein anderes Handy, muss Google Play den Kauf dort
  *   erst bestätigen (gleiches Konto: von selbst).
@@ -75,8 +78,10 @@ export const FRUEHESTES_UPDATE_221_MS = Date.UTC(2026, 11, 24, 12, 0, 0);
 export const APP_GIBT_ES_SEIT_MS = Date.UTC(2026, 7, 1, 0, 0, 0);
 // Kleinerer Abstand zwischen erster Installation und letzter Aktualisierung = frische Installation.
 const GLEICHZEITIG_MS = 60 * 1000;
-// Android: So viele Starts hintereinander muss Google Play einen gespeicherten Kauf nicht kennen.
-export const ERSTATTET_NACH_STARTS = 3;
+// Android: So oft hintereinander muss Google Play einen gespeicherten Kauf nicht kennen, mit
+// mindestens diesem Abstand zwischen zwei Zählungen.
+export const ERSTATTET_NACH_MAL = 3;
+export const ZAEHL_ABSTAND_MS = 24 * 60 * 60 * 1000;
 // iPhone: Ein Kaufbeleg mit Kaufdatum am oder vor diesem Zeitpunkt ist kein echter Kauf
 // (Apples Testumgebung meldet 01.08.2013). Kaufdatum muss danach liegen.
 export const FRUEHESTES_ECHTES_KAUFDATUM_MS = Date.UTC(2026, 0, 1, 0, 0, 0);
@@ -124,11 +129,36 @@ export function deuteZustand(text) {
         ...(daten.herkunftOffen ? { herkunftOffen: true } : {}),
         // Installationszeitpunkt der Installation, zu der dieser Stand gehört.
         ...(Number(daten.installation) > 0 ? { installation: Number(daten.installation) } : {}),
-        // Starts hintereinander, bei denen Google Play den gespeicherten Kauf nicht kannte.
-        ...(Number(daten.kaufLeer) > 0 ? { kaufLeer: Number(daten.kaufLeer) } : {}),
+        // So oft hintereinander kannte Google Play den gespeicherten Kauf nicht. Zählt nur zusammen mit
+        // dem Messpunkt (der Zähler aus vc13 hatte keinen und beginnt deshalb neu).
+        ...(Number(daten.kaufLeer) > 0 && deuteMesspunkt(daten.kaufLeerSeit) ? {
+            kaufLeer: Number(daten.kaufLeer),
+            kaufLeerSeit: deuteMesspunkt(daten.kaufLeerSeit),
+            kaufLeerMs: Number(daten.kaufLeerMs) > 0 ? Number(daten.kaufLeerMs) : 0
+        } : {}),
         // Google Play hat schon einmal geantwortet.
         ...(daten.kaufGeprueft === true ? { kaufGeprueft: true } : {})
     };
+}
+
+// Messpunkt des Kauf-Plugins: { laufzeit: ms seit dem Einschalten des Handys (auch im Ruhezustand),
+// neustarts: wie oft es schon eingeschaltet wurde (-1 = unbekannt) }. null = unbrauchbar.
+export function deuteMesspunkt(wert) {
+    const laufzeit = wert?.laufzeit;
+    if (typeof laufzeit !== 'number' || !Number.isFinite(laufzeit) || laufzeit < 0) return null;
+    return { laufzeit, neustarts: Number.isInteger(wert.neustarts) && wert.neustarts >= 0 ? wert.neustarts : -1 };
+}
+
+// So viele ms sind zwischen zwei Messpunkten sicher vergangen, nie mehr als wirklich. Wurde das Handy
+// dazwischen neu gestartet, ist nur die Zeit seit dem Einschalten sicher.
+export function sicherVergangen(alt, neu) {
+    const neuGestartet = alt.neustarts !== neu.neustarts || neu.laufzeit < alt.laufzeit;
+    return neuGestartet ? neu.laufzeit : neu.laufzeit - alt.laufzeit;
+}
+
+function ohneZaehlung(zustand) {
+    const { kaufLeer, kaufLeerSeit, kaufLeerMs, ...rest } = zustand;
+    return rest;
 }
 
 // Nur iPhone (Android: pruefeHerkunft): Liegen schon Daten einer älteren Version auf dem Gerät? (2.0.1: abos.json und
@@ -214,15 +244,14 @@ export function werteStoreAus(plattform, antwort = {}) {
 // Ein gespeicherter Kauf geht hier nur durch einen ausdrücklich gemeldeten Widerruf verloren
 // (nur Apple); für Android siehe pruefeErstattung in erzeugeProVerwaltung.
 export function fuehreZusammen(zustand, auswertung) {
-    const neu = { ...zustand };
+    let neu = { ...zustand };
     delete neu.leereAntworten; // Zähler aus der ersten Fassung von 2.1.0, nicht mehr benutzt
     if (auswertung.bestandGrund && !neu.bestand) {
         neu.bestand = true;
         neu.grund = auswertung.bestandGrund;
     }
     if (auswertung.kauf === true) {
-        neu.kauf = true;
-        delete neu.kaufLeer;
+        neu = { ...ohneZaehlung(neu), kauf: true };
     } else if (auswertung.widerrufen === true) {
         neu.kauf = false;
     }
@@ -253,6 +282,7 @@ function mitZeitlimit(versprechen, ms) {
  *   store:   null (Browser) oder { status(), produkt() -> { preis }, kaufe() -> { ergebnis },
  *            wiederherstellen() -> { kaufAktiv, ausstehend, widerrufen }, beiAenderung(callback),
  *            installation() (nur Android, antwortet sofort und ohne Play Store) }
+ *            Auf Android nennt status() auch den Messpunkt, siehe deuteMesspunkt.
  */
 export function erzeugeProVerwaltung({ plattform, dateien, lokal, store = null, jetzt = () => new Date(), zeitlimitMs = STORE_ZEITLIMIT_MS, installationZeitlimitMs = INSTALLATION_ZEITLIMIT_MS }) {
     let zustand = leererZustand(jetzt());
@@ -318,6 +348,7 @@ export function erzeugeProVerwaltung({ plattform, dateien, lokal, store = null, 
 
     // Android, vor jedem neuen Eintrag: Der Pro-Stand muss auf dem Gerät liegen (z.B. war beim ersten
     // Start der Speicher voll). Wirft, wenn er sich nicht speichern lässt; dann auch kein Eintrag.
+    // Gilt Pro, sperrt eine defekte Datei nie: Es wird nur versucht, sie neu zu schreiben.
     async function sichereStand() {
         if (plattform !== 'android') return;
         const liegt = async () => !!deuteZustand(await dateien.lies(PRO_DATEI));
@@ -326,8 +357,12 @@ export function erzeugeProVerwaltung({ plattform, dateien, lokal, store = null, 
         } catch (error) {
             // neu schreiben
         }
-        await dateien.schreibe(PRO_DATEI, JSON.stringify(zustand));
-        if (!(await liegt())) throw new Error('Pro-Stand nicht gespeichert');
+        try {
+            await dateien.schreibe(PRO_DATEI, JSON.stringify(zustand));
+            if (!(await liegt())) throw new Error('Pro-Stand nicht gespeichert');
+        } catch (error) {
+            if (!info().pro) throw error;
+        }
     }
 
     // nurKauf: Ereignis ohne Kaufbeleg (Kauf-Meldung, Wiederherstellen) – ändert "klar" nicht.
@@ -361,7 +396,7 @@ export function erzeugeProVerwaltung({ plattform, dateien, lokal, store = null, 
             const andere = standGeladen && (zustand.installation ? true : frisch);
             zustand = { ...zustand, installation: erste };
             if (andere && zustand.kauf && !kaufBestaetigt) {
-                zustand.kauf = false;
+                zustand = { ...ohneZaehlung(zustand), kauf: false };
                 delete zustand.kaufGeprueft;
                 klar = false;
             }
@@ -387,9 +422,11 @@ export function erzeugeProVerwaltung({ plattform, dateien, lokal, store = null, 
     }
 
     // Nur Android: Ein gespeicherter Kauf, den Google Play nicht mehr kennt, wurde erstattet oder
-    // gehört zu einem anderen Google-Konto. Höchstens einmal je Start gezählt und nur, wenn Google
-    // Play wirklich erreichbar ist: Offline kann die Abfrage leer sein, ein Preis kommt dann nicht.
-    async function pruefeErstattung(auswertung) {
+    // gehört zu einem anderen Google-Konto. Gezählt wird nur, wenn Google Play wirklich erreichbar
+    // ist: Offline kann die Abfrage leer sein, ein Preis kommt dann nicht. Die sicher vergangene Zeit
+    // wird über mehrere Starts zusammengezählt, sonst käme jemand, der sein Handy täglich
+    // ausschaltet, nie auf den Abstand.
+    async function pruefeErstattung(auswertung, messung) {
         if (plattform !== 'android' || auswertung.kauf !== false || !zustand.kauf || leerGezaehlt) return;
         leerGezaehlt = true;
         try {
@@ -399,11 +436,15 @@ export function erzeugeProVerwaltung({ plattform, dateien, lokal, store = null, 
             return;
         }
         if (kaufBestaetigt || !zustand.kauf) return;
-        const anzahl = (zustand.kaufLeer || 0) + 1;
-        zustand = { ...zustand, kaufLeer: anzahl };
-        if (anzahl >= ERSTATTET_NACH_STARTS) {
-            zustand.kauf = false;
-            delete zustand.kaufLeer;
+        const jetztBei = deuteMesspunkt(messung);
+        if (!jetztBei) return; // ohne verlässliche Zeit nie zählen
+        const bisher = zustand.kaufLeer || 0;
+        const vergangen = bisher ? zustand.kaufLeerMs + sicherVergangen(zustand.kaufLeerSeit, jetztBei) : 0;
+        const zaehlt = !bisher || vergangen >= ZAEHL_ABSTAND_MS;
+        if (zaehlt && bisher + 1 >= ERSTATTET_NACH_MAL) {
+            zustand = { ...ohneZaehlung(zustand), kauf: false };
+        } else {
+            zustand = { ...zustand, kaufLeer: zaehlt ? bisher + 1 : bisher, kaufLeerSeit: jetztBei, kaufLeerMs: zaehlt ? 0 : vergangen };
         }
         await speichereZustand();
         melde();
@@ -416,10 +457,12 @@ export function erzeugeProVerwaltung({ plattform, dateien, lokal, store = null, 
             return;
         }
         let auswertung = null;
+        let messung = null;
         try {
             const antwort = await mitZeitlimit(store.status(), zeitlimitMs);
             // Falls installation() beim Start nicht geantwortet hat: status() liefert dasselbe mit.
             await verarbeiteInstallation(antwort);
+            messung = antwort;
             auswertung = werteStoreAus(plattform, antwort || {});
             if (plattform === 'android' && !zustand.herkunftGeprueft) auswertung.belegKlar = false;
             await uebernimm(auswertung);
@@ -428,7 +471,7 @@ export function erzeugeProVerwaltung({ plattform, dateien, lokal, store = null, 
         }
         geprueft = true;
         melde();
-        if (auswertung) await pruefeErstattung(auswertung);
+        if (auswertung) await pruefeErstattung(auswertung, messung);
     }
 
     async function starte() {
@@ -525,8 +568,7 @@ export function erzeugeProVerwaltung({ plattform, dateien, lokal, store = null, 
                 return 'fehler';
             }
             if (ergebnis === 'gekauft') {
-                zustand = { ...zustand, kauf: true };
-                delete zustand.kaufLeer;
+                zustand = { ...ohneZaehlung(zustand), kauf: true };
                 kaufBestaetigt = true;
                 await speichereZustand();
                 melde();

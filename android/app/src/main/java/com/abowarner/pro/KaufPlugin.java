@@ -7,6 +7,8 @@ import android.content.pm.PackageManager;
 import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.SystemClock;
+import android.provider.Settings;
 
 import com.android.billingclient.api.AcknowledgePurchaseParams;
 import com.android.billingclient.api.BillingClient;
@@ -54,6 +56,8 @@ import java.util.Set;
  *                      allerersten Start ab 2.2.1, festgehalten = true), kaufTest
  *                      (true nur im Kauf-Test-Build, siehe build.gradle AWP_KAUF_TEST)
  *   status()           Kauf aktiv (true/false, null = unbekannt) + Angaben wie installation()
+ *                      + laufzeit (ms seit dem Einschalten) und neustarts (-1 = unbekannt),
+ *                      unabhängig von Datum und Uhrzeit, für die Zählung fehlender Käufe
  *   produkt()          Preis aus Google Play
  *   kaufe()            Kauf starten
  *   wiederherstellen() Käufe neu abfragen ("ausstehend": Zahlung läuft noch)
@@ -380,6 +384,18 @@ public class KaufPlugin extends Plugin implements PurchasesUpdatedListener {
         antwort.put("kaufTest", BuildConfig.KAUF_TEST);
     }
 
+    // elapsedRealtime läuft auch im Ruhezustand weiter und lässt sich vom Nutzer nicht verstellen.
+    private void schreibeMesspunkt(JSObject antwort) {
+        int neustarts = -1;
+        try {
+            neustarts = Settings.Global.getInt(getContext().getContentResolver(), Settings.Global.BOOT_COUNT, -1);
+        } catch (RuntimeException e) {
+            // unbekannt
+        }
+        antwort.put("laufzeit", SystemClock.elapsedRealtime());
+        antwort.put("neustarts", neustarts);
+    }
+
     private static PackageInfo paketInfo(Context context) throws PackageManager.NameNotFoundException {
         PackageManager pm = context.getPackageManager();
         if (Build.VERSION.SDK_INT >= 33) {
@@ -527,6 +543,7 @@ public class KaufPlugin extends Plugin implements PurchasesUpdatedListener {
         frageStand(stand -> {
             JSObject antwort = new JSObject();
             schreibeInstallation(antwort);
+            schreibeMesspunkt(antwort);
             antwort.put("kaufAktiv", stand.bekannt ? (Object) stand.gekauft : JSObject.NULL);
             call.resolve(antwort);
         });

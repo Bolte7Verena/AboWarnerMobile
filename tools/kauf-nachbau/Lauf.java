@@ -113,6 +113,11 @@ public class Lauf {
         neu(); BillingClient.kaeufe.add(kauf(PENDING)); s(); p.zurueck(); z("K4 ausstehende Zahlung wird nie bestätigt", BillingClient.zahl("BESTAETIGE") == 0);
         neu(); BillingClient.ackCodes = new ArrayList<>(List.of(12)); BillingClient.kaeufe.add(kauf(PURCHASED)); s(); p.ende(); z("App beendet: keine offenen Aufgaben", Handler.offen() == 0);
 
+        // ---- FIX3: Messpunkt für die Zählung fehlender Käufe, bei jeder Abfrage frisch ----
+        android.os.SystemClock.laufzeit = 5000; neu(); c = s(); z("FIX3 status(): Laufzeit und Neustarts", hat(c, "laufzeit=5000") && c.r.contains("neustarts=7"), c);
+        android.os.SystemClock.laufzeit = 90005000L; c = s(); z("FIX3 zweite Abfrage im selben Prozess: neue Laufzeit", hat(c, "laufzeit=90005000"), c);
+        android.provider.Settings.Global.wirft = true; c = s(); z("FIX3 Neustarts nicht lesbar: -1, Antwort kommt trotzdem", hat(c, "neustarts=-1") && c.r.contains("kaufAktiv=false"), c); android.provider.Settings.Global.wirft = false;
+
         // ---- K5 und Fehler 3: der allererste Start wird festgehalten ----
         feld = KaufPlugin.class.getDeclaredField("ersterStart"); feld.setAccessible(true);
         merke = KaufPlugin.class.getDeclaredMethod("merkeErstenStart", Context.class); merke.setAccessible(true);

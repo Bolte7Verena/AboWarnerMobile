@@ -27,7 +27,7 @@ const standText = (wann, x = {}) => JSON.stringify({ version: 1, bestand: false,
 const alt = (wann, x = {}, spur220 = true) => ({ benutzt: true, f: { 'pro-status.json': standText(wann, x) }, l: { [KEY]: standText(wann, x), ...(spur220 ? { [SICHERUNGSSTAND_KEY]: '{}' } : {}) } });
 
 function handy({ code = C221, erste = NACH, letzte = erste, f = {}, l = {}, benutzt = false, notizGeht = true } = {}) {
-    const h = { code, erste, letzte, f: { ...f }, l: { ...l }, benutzt, notiz: null, notizGeht, voll: false };
+    const h = { code, erste, letzte, f: { ...f }, l: { ...l }, benutzt, notiz: null, notizGeht, voll: false, laufzeit: 1000 };
     // Neuer Prozess: MainActivity lässt das Plugin den ersten Start festhalten, dann erst kommt die WebView.
     h.prozess = () => {
         const ohneStand = VC12 || !h.f['pro-status.json'];
@@ -49,8 +49,10 @@ function handy({ code = C221, erste = NACH, letzte = erste, f = {}, l = {}, benu
 
 // Ein App-Start. kauf: Antwort von Google Play (null = nicht erreichbar); preis: Play Store wirklich erreichbar.
 // abbruch: nach so vielen Schreibvorgängen stirbt die App (alles Weitere kommt nie an).
-async function start(h, { kauf = false, preis = kauf !== null, abbruch = Infinity } = {}) {
-    const daten = h.prozess();
+// spaeter: so viel Zeit ist seit dem letzten Start vergangen (Zählung fehlender Käufe, tests/fix3-221.test.js).
+async function start(h, { kauf = false, preis = kauf !== null, abbruch = Infinity, spaeter = 1000 } = {}) {
+    h.laufzeit += spaeter;
+    const daten = { ...h.prozess(), laufzeit: h.laufzeit, neustarts: 1 };
     let schritte = 0;
     const lebt = () => schritte < abbruch;
     const nie = () => new Promise(() => {});
@@ -181,13 +183,13 @@ test('Loch 9: Speicher beim ersten Start voll, danach Einträge angelegt, Update
     assert.equal(await grund(h), 'kostenlos');
 });
 
-test('Loch 10: Kauf erstattet: Pro endet nach 3 Starts mit erreichbarem Play Store; Einträge bleiben, neuer Eintrag gesperrt', async () => {
+test('Loch 10: Kauf erstattet: Pro endet, wenn der erreichbare Play Store den Kauf an 3 Tagen nicht findet; Einträge bleiben, neuer Eintrag gesperrt', async () => {
     const h = handy();
     assert.equal(await grund(h, { kauf: true }), 'kauf');
     h.f['abos.json'] = JSON.stringify(abos(5));
     assert.equal(await grund(h), 'kauf', '1. Start');
-    assert.equal(await grund(h), 'kauf', '2. Start');
-    assert.equal(await grund(h), 'kostenlos', '3. Start');
+    assert.equal(await grund(h, { spaeter: TAG }), 'kauf', '2. Tag');
+    assert.equal(await grund(h, { spaeter: TAG }), 'kostenlos', '3. Tag');
     assert.equal(gespeichert(h).length, 5, 'nichts gelöscht');
     assert.equal(await grund(h, { kauf: null }), 'kostenlos', 'auch offline');
     assert.equal(await grund(h, { kauf: true }), 'kauf', 'Kauf wieder da (richtiges Konto): sofort Pro');
@@ -248,9 +250,9 @@ test('Regel: kein Erscheinungsdatum und keine Versionsnummer entscheidet mehr ü
     }
 });
 
-test('Regel: vc13 ist 2.2.1, die App fragt vor dem Wiederherstellen nach der Grenze', () => {
+test('Regel: vc14 ist 2.2.1, die App fragt vor dem Wiederherstellen nach der Grenze', () => {
     const gradle = fs.readFileSync('android/app/build.gradle', 'utf8');
-    assert.match(gradle, /def storeVersionCode = 13\b/);
+    assert.match(gradle, /def storeVersionCode = 14\b/);
     assert.match(gradle, /"2\.2\.1"/);
     const quelle = fs.readFileSync('src/app.js', 'utf8');
     const f = quelle.slice(quelle.indexOf('async function stelleSicherungWiederHer'));
@@ -289,11 +291,11 @@ test('Punkt 4: Installation mit 2.2.0 am letzten freien Tag, Pro gespeichert: bl
 test('Punkt 4: gekauft: Pro bleibt offline beliebig lange; „Daten löschen“ und Neuinstallation: über den Play Store zurück', async () => {
     const h = handy();
     assert.equal(await grund(h, { kauf: true }), 'kauf');
-    for (let k = 0; k < 12; k++) assert.equal(await grund(h, { kauf: null }), 'kauf', 'offline');
+    for (let k = 0; k < 12; k++) assert.equal(await grund(h, { kauf: null, spaeter: TAG }), 'kauf', 'offline');
     // Play Store antwortet leer aus dem Zwischenspeicher, ist aber nicht erreichbar (kein Preis)
-    for (let k = 0; k < 12; k++) assert.equal(await grund(h, { kauf: false, preis: false }), 'kauf', 'leer, kein Preis');
+    for (let k = 0; k < 12; k++) assert.equal(await grund(h, { kauf: false, preis: false, spaeter: TAG }), 'kauf', 'leer, kein Preis');
     // Zwei leere Antworten, dann wieder da: Zähler beginnt neu
-    for (let k = 0; k < 4; k++) { await start(h); await start(h); assert.equal(await grund(h, { kauf: true }), 'kauf'); }
+    for (let k = 0; k < 4; k++) { await start(h, { spaeter: TAG }); await start(h, { spaeter: TAG }); assert.equal(await grund(h, { kauf: true }), 'kauf'); }
     h.datenLoeschen();
     assert.equal(await grund(h, { kauf: true }), 'kauf', 'Daten gelöscht');
     assert.equal(await grund(handy({ erste: UPDATE_222 }), { kauf: true }), 'kauf', 'neu installiert');
