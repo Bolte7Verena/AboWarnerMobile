@@ -429,7 +429,7 @@ Geprüft im Code von update-2.0.2. Noch nicht in den Stores.
 - [x] Kürzere Platzhalter: Suche („Abos suchen…“ usw.), Kosten nur Betrag, FR Name, ES/PT PLZ/Ort (waren bei 320 px abgeschnitten)
 - [x] Meldungen, Pro-Fenster, Sprachwahl öffnen oben mit dem Titel (kein Sprung zum Knopf)
 - [x] Leere Liste: „Sicherung erstellen“, „Per E-Mail sichern“, „Übersicht als PDF“ sagen freundlich „Noch nichts zu sichern…“ (5 Sprachen) statt eine leere Datei zu machen
-- [x] Android „Per E-Mail sichern“ zählt nur, wenn wirklich eine Mail-App gewählt wurde (Home-Taste / Bildschirm aus zählt nicht); keine neue Berechtigung
+- [x] Android „Per E-Mail sichern“ zählt nur, wenn wirklich eine Mail-App gewählt wurde (Home-Taste / Bildschirm aus zählt nicht); keine neue Berechtigung (ab vc10 ersetzt: eigene Mail-Auswahl, gezählt wird erst nach „Ja“, siehe unten)
 - [x] Bearbeiten speichern und Kündigen lesen den Eintrag frisch (kein Überschreiben von „Bestätigung erhalten“ usw., gelöschter Eintrag kommt nicht zurück)
 - [x] Hilfe: 12 Fragen, jede Antwort höchstens 4 kurze Schritte (5 Sprachen)
 - [x] Texte: ES/PT Sicherungs-Erinnerung, eindeutige Nein-Knöpfe in Kündigungs-Fenstern, EN Zukunft, FR „remonte à“, Mail-Betreff gleich in App/Hilfe/Store, ES „(opcional)“, DE „Mailprogramm“, Datenschutz nennt AppVektor und die interne Nummer im Archiv; FR Schlüsselwörter 96 Byte
@@ -460,8 +460,24 @@ Geprüft im Code von update-2.0.2. Noch nicht in den Stores.
 - [x] Gepusht (ohne Force): update-2.2.0, datenschutz-2.1.0, datenschutz-2.2.0, kostenlos-pro; ein Push veröffentlicht nichts (belegt, Live-Seite unverändert)
 - [x] Geprüft: 516 von 516 Tests, pruefen-220 469/469, pruefen-220b 582/582, pruefen-fix1 122/122, Kontaktfenster datenschutz-2.2.0 und kostenlos-pro je 241/241
 - [ ] Webseite datenschutz-2.1.0 (live): Kontaktfenster bei 200 % breiter als der Bildschirm, weil die Seite selbst bei 200 % zu breit ist (Fund 24 aus Runde 1 nur in 2.2.0/kostenlos-pro). Erledigt sich beim Veröffentlichen von datenschutz-2.2.0
-- [ ] vc9 in die Play Console hochladen (Entscheidung Jens); vorher dort prüfen, dass versionCode 9 frei ist
+- [x] vc9 im internen Test (Jens; Befund auf dem Samsung führte zu vc10)
 - [ ] iPhone 2.2.0: Version und Build noch nicht geändert, nicht gebaut
+
+**Update 2.2.0 – Eigene Mail-Auswahl und Rückfrage, Paket vc10 (24.12.2026; Bericht store-assets/BERICHT-2.2.0-MAILAUSWAHL.md; nichts hochgeladen, nichts eingereicht, Codemagic nicht gestartet, Webseite nicht veröffentlicht)**
+- [x] Android „Per E-Mail sichern“: eigenes Fenster mit allen Mail-Apps (Name, Symbol, je einmal), öffnet die neue Mail direkt mit genauer Activity, Anhang, Betreff und Text; mehrdeutige Apps zeigen ihre Ziele einzeln mit eigener Beschriftung; „Andere App“ öffnet das normale Teilen-Fenster mit allen Apps; ohne Mail-App ein erklärender Satz; App nicht zu öffnen → Meldung
+- [x] Android: gezählt wird erst nach „Ja“ auf „Hast du die Mail abgeschickt?“ bzw. „Hast du die Sicherung gespeichert oder verschickt?“ (Andere App, „Sicherung erstellen“); „Nein“ lässt den alten Stand
+- [x] App zwischendurch beendet: Frage einmal beim nächsten Start, dann kein weiterer Hinweis bei diesem Start
+- [x] iPhone unverändert, geprüft: nur „gesendet“ zählt
+- [x] Keine neue Berechtigung, kein QUERY_ALL_PACKAGES, kein INTERNET
+- [x] 14 neue Texte und Datenschutz (2 Sätze) in 5 Sprachen; Webseite datenschutz-2.2.0 (36961f2, Stand 24.12.2026) und kostenlos-pro (Merge 7fe50dd), gepusht, NICHT veröffentlicht; Hilfe und Store-Texte unverändert (stimmen weiter)
+- [x] Neues Prüfwerkzeug tools/pruefen-mail.mjs (Abläufe und Ansichten 5 Sprachen × 320/360/390 px × 100/200 %), JUnit-Test MailZieleTest
+- [x] Android versionName 2.2.0, versionCode 10 (Kauf-Test künftig 9 = vc9 im internen Test, vor einem Kauf-Test-Build die Regel anpassen)
+- [x] Paket builds/AboWarnerPro-2.2.0-release-vc10.aab, SHA-256 2faa343f21818f30bc1b2cad1935d082ec9ddaa073d2fc0a29feb28cea3313cb; Manifest gegenüber vc9 nur versionCode anders, Upload-Schlüssel gleich, Kauf-Test aus
+- [x] Prüfbericht Runde 3 (store-assets/PRUEFBERICHT-2.2.0-RUNDE3.md) im Zweig
+- [x] Geprüft: 532 von 532 Tests, JUnit 8/8, pruefen-220 476/476, pruefen-220b 586/586, pruefen-fix1 122/122, pruefen-mail 662/662, Webseite /datenschutz 30/30
+- [ ] Auf echtem Handy prüfen (Samsung): GMX Mail / WEB.DE Mail je einmal mit richtigem Namen, Mail öffnet direkt, Anhang lesbar; „Mehr“ unter „Andere App“; Frage nach echtem Beenden der App
+- [ ] vc10 in die Play Console hochladen (Entscheidung Jens); vorher dort prüfen, dass versionCode 10 frei ist
+- [ ] Webseite datenschutz-2.1.0 (live): DE bei 320 px „Datenschutzerklärung“ zu breit (Seite 332 px), „wiederkehrenden“ abgeschnitten (Runde 3); behoben in datenschutz-2.2.0/kostenlos-pro, erledigt sich beim Veröffentlichen
 
 
 ## 4. Vor dem Start in den Stores (kein App-Code, nur zur Übersicht)
