@@ -112,9 +112,11 @@ test('Apple: unsinnige Werte im Beleg machen niemanden zum Bestandskäufer', () 
 
 // ---------- Google ----------
 
-test('Google: beim Update zählt die erste Installation vor dem Stichtag, werteStoreAus entscheidet darüber nicht mehr', () => {
-    const grund = (ersteInstallation) => pruefeHerkunft({ installation: { ersteInstallation, letzteAktualisierung: Date.UTC(2027, 2, 5) } });
-    assert.deepEqual(grund(VOR_STICHTAG), { klar: true, grund: 'installation' });
+test('Google: beim Update zählt nur eine Spur einer älteren Version, nie das Datum allein; werteStoreAus entscheidet darüber nicht', () => {
+    const grund = (ersteInstallation, x = { vorherBenutzt: true }) => pruefeHerkunft({ ersteInstallation, letzteAktualisierung: Date.UTC(2027, 2, 5), ...x });
+    assert.deepEqual(grund(VOR_STICHTAG), { klar: true, grund: 'frueher' });
+    assert.deepEqual(grund(VOR_STICHTAG, { altdaten: true, vorherBenutzt: true }), { klar: true, grund: 'daten' });
+    assert.deepEqual(grund(VOR_STICHTAG, {}), { klar: true, grund: null }, 'Datum allein');
     assert.deepEqual(grund(NACH_STICHTAG), { klar: true, grund: null });
     assert.deepEqual(grund(0), { klar: false, grund: null }, 'keine Zeiten: nicht entschieden');
     assert.equal(werteStoreAus('android', { kaufAktiv: false, ersteInstallation: VOR_STICHTAG, letzteAktualisierung: NACH_STICHTAG }).bestandGrund, null);
@@ -146,7 +148,7 @@ test('Rückerstattung Apple: nur ein gemeldeter Widerruf entzieht den Kauf', () 
     assert.equal(fuehreZusammen(gekauft, widerruf, 'ios').zustand.kauf, false);
 });
 
-test('Google: leere oder fehlende Antworten nehmen einen Kauf nie weg (F3)', () => {
+test('Google: eine einzelne leere oder fehlende Antwort nimmt einen Kauf nicht weg (F3; Erstattung siehe fix2-221.test.js)', () => {
     let z = { ...leererZustand(), kauf: true };
     const leer = werteStoreAus('android', { kaufAktiv: false, ersteInstallation: NACH_STICHTAG });
     for (let i = 0; i < 10; i++) z = fuehreZusammen(z, leer).zustand;
@@ -207,7 +209,8 @@ function fakeStore(statusAntwort, extra = {}) {
 const neuIos = () => iosBeleg('Production', '7', NACH_STICHTAG);
 // Frische Installation: Android setzt beide Zeiten gleich. Update: die zweite ist neuer.
 const neuAndroid = () => ({ kaufAktiv: false, ersteInstallation: NACH_STICHTAG, letzteAktualisierung: NACH_STICHTAG });
-const updateAndroid = (ersteInstallation) => ({ kaufAktiv: false, ersteInstallation, letzteAktualisierung: Date.UTC(2027, 2, 5) });
+// Update einer Version vor 2.1.0, die schon einmal offen war (Spur hält das Kauf-Plugin fest).
+const updateAndroid = (ersteInstallation) => ({ kaufAktiv: false, ersteInstallation, letzteAktualisierung: Date.UTC(2027, 2, 5), vorherBenutzt: true });
 
 async function starte(plattform, g, store, optionen = {}) {
     const v = erzeugeProVerwaltung({ plattform, dateien: g.dateien, lokal: g.lokal, store, zeitlimitMs: 50, ...optionen });
@@ -230,7 +233,7 @@ test('Update von 2.0.x mit Abos: sofort Pro (auch offline), Danke-Hinweis fälli
 
 test('Update von 2.0.x nur mit Einstellungen (keine Abos): ebenfalls Pro', async () => {
     const g = geraet({ lokal: { 'abo-warner:sprache': 'en' } });
-    const v = await starte('android', g, fakeStore(neuAndroid()));
+    const v = await starte('android', g, fakeStore(updateAndroid(VOR_STICHTAG)));
     assert.equal(v.info().grund, 'bestand');
 });
 
@@ -250,7 +253,7 @@ test('Neuer Nutzer Android nach dem Stichtag: kostenlos', async () => {
     assert.equal(v.info().grund, 'kostenlos');
 });
 
-test('Android: vor dem Stichtag installiert, jetzt Update, ohne Daten -> Pro, aber kein Danke (K6)', async () => {
+test('Android: vor dem Stichtag installiert und benutzt, jetzt Update, ohne Daten -> Pro, aber kein Danke (K6)', async () => {
     const v = await starte('android', geraet(), fakeStore(updateAndroid(VOR_STICHTAG)));
     assert.equal(v.info().grund, 'bestand');
     assert.equal(v.info().dankFaellig, false, 'Installationsdatum zeigt nicht sicher einen Kauf vor der Umstellung');
@@ -346,7 +349,7 @@ test('Kauf-Ereignis von außen (Familie gibt frei, Apple erstattet)', async () =
 
 test('Danke-Hinweis nur einmal', async () => {
     const g = geraet({ dateien: { 'abos.json': '[]' } });
-    const v = await starte('android', g, fakeStore(neuAndroid()));
+    const v = await starte('android', g, fakeStore({ ...updateAndroid(VOR_STICHTAG), altdaten: true }));
     assert.equal(v.info().dankFaellig, true);
     await v.merkeDankGezeigt();
     const v2 = await starte('android', g, fakeStore(neuAndroid()));
@@ -416,10 +419,10 @@ test('Kein fester Preis im App-Code', () => {
     }
 });
 
-test('Projektdateien: package.json 2.1.0, Android 2.2.1 mit versionCode Store 12, iOS 2.1.0 Build 7, Produkt-ID in beiden Plugins', () => {
+test('Projektdateien: package.json 2.1.0, Android 2.2.1 mit versionCode Store 13, iOS 2.1.0 Build 7, Produkt-ID in beiden Plugins', () => {
     assert.equal(JSON.parse(fs.readFileSync('package.json', 'utf8')).version, '2.1.0');
     const gradle = fs.readFileSync('android/app/build.gradle', 'utf8');
-    assert.match(gradle, /def storeVersionCode = 12\b/);
+    assert.match(gradle, /def storeVersionCode = 13\b/);
     assert.match(gradle, /versionCode kaufTest \? storeVersionCode - 1 : storeVersionCode/);
     assert.match(gradle, /versionName kaufTest \? "2\.2\.1-kauftest" : "2\.2\.1"/);
     assert.match(gradle, /com\.android\.billingclient:billing:/);
@@ -527,14 +530,14 @@ test('Stichtag iPhone: gekauft am 10.01.2027 -> Pro, am 12.01.2027 -> kostenlos'
 
 // ---------- Neu 23.12.2026: Android-Stichtag vorgezogen auf 26.12.2026 (Entscheidung Jens) ----------
 
-test('Stichtag Android: 26.12.2026 zählt in jeder Zeitzone noch mit, 27.12.2026 nicht mehr (Update)', () => {
-    const grund = (ersteInstallation) => pruefeHerkunft({ installation: { ersteInstallation, letzteAktualisierung: Date.UTC(2027, 2, 5) } }).grund;
+test('Stichtag Android: Spur zählt nur bei Installation bis 26.12.2026 (in jeder Zeitzone), ab 27.12.2026 nicht mehr', () => {
+    const grund = (ersteInstallation) => pruefeHerkunft({ ersteInstallation, letzteAktualisierung: Date.UTC(2027, 2, 5), vorherBenutzt: true }).grund;
     assert.equal(STICHTAG_GRENZE_ANDROID_MS, Date.UTC(2026, 11, 27, 12, 0, 0), 'Grenze 27.12.2026 12:00 UTC');
-    assert.equal(grund(Date.UTC(2026, 11, 27, 11, 59)), 'installation', '26.12. 23:59 UTC-12');
+    assert.equal(grund(Date.UTC(2026, 11, 27, 11, 59)), 'frueher', '26.12. 23:59 UTC-12');
     assert.equal(grund(Date.UTC(2026, 11, 27, 12, 0)), null, '27.12. 00:00 UTC-12');
-    assert.equal(grund(Date.UTC(2026, 11, 26, 9, 59)), 'installation', '26.12. 23:59 UTC+14');
-    assert.equal(grund(Date.UTC(2026, 11, 26, 10, 0)), 'installation', '27.12. 00:00 UTC+14 (zählt noch: Grenze ist die späteste Zeitzone)');
-    assert.equal(grund(Date.UTC(2026, 11, 26, 22, 59)), 'installation', '26.12. 23:59 Berlin');
+    assert.equal(grund(Date.UTC(2026, 11, 26, 9, 59)), 'frueher', '26.12. 23:59 UTC+14');
+    assert.equal(grund(Date.UTC(2026, 11, 26, 10, 0)), 'frueher', '27.12. 00:00 UTC+14 (zählt noch: Grenze ist die späteste Zeitzone)');
+    assert.equal(grund(Date.UTC(2026, 11, 26, 22, 59)), 'frueher', '26.12. 23:59 Berlin');
     // Der iPhone-Stichtag gilt für Android nicht mehr
     assert.equal(grund(Date.UTC(2027, 0, 5, 12, 0)), null, '05.01.2027');
     assert.ok(STICHTAG_GRENZE_ANDROID_MS < STICHTAG_GRENZE_IOS_MS);

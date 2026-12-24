@@ -7,7 +7,6 @@ import android.content.pm.PackageManager;
 import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
-import android.os.UserManager;
 
 import com.android.billingclient.api.AcknowledgePurchaseParams;
 import com.android.billingclient.api.BillingClient;
@@ -51,8 +50,8 @@ import java.util.Set;
  *
  * Methoden (Rückgaben siehe src/pro.js):
  *   installation()     Angaben zur Installation, sofort und ohne Play Store: erste Installation,
- *                      letzte Aktualisierung, vorherBenutzt, versionCode (alle vier vom
- *                      allerersten Start ab 2.2.1, festgehalten = true), nebenprofil, kaufTest
+ *                      letzte Aktualisierung, altdaten, vorherBenutzt (alle vier vom
+ *                      allerersten Start ab 2.2.1, festgehalten = true), kaufTest
  *                      (true nur im Kauf-Test-Build, siehe build.gradle AWP_KAUF_TEST)
  *   status()           Kauf aktiv (true/false, null = unbekannt) + Angaben wie installation()
  *   produkt()          Preis aus Google Play
@@ -67,7 +66,7 @@ import java.util.Set;
  *
  * Erstattungen: Google meldet sie auf dem Gerät nicht ausdrücklich (erstattete Käufe
  * fehlen nur in der Abfrage, genau wie bei einem anderen Konto). Deshalb meldet dieses
- * Plugin nie "widerrufen"; die App nimmt Pro auf Android nie weg (src/pro.js).
+ * Plugin nie "widerrufen"; wann ein fehlender Kauf Pro beendet, regelt src/pro.js.
  */
 @CapacitorPlugin(name = "Kauf")
 public class KaufPlugin extends Plugin implements PurchasesUpdatedListener {
@@ -254,18 +253,18 @@ public class KaufPlugin extends Plugin implements PurchasesUpdatedListener {
         }
     }
 
-    // Der allererste Start ab 2.2.1, einmal festgehalten und danach nie mehr geändert: War die App
-    // auf diesem Gerät schon einmal offen (Ordner der WebView vorhanden)? Welche Zeiten nannte
-    // Android, welche Version lief? Bricht die App ab, bevor über Pro entschieden ist, oder kommt
-    // vorher das nächste Update, zählt weiter dieser erste Start. Die Notiz liegt außerhalb der
+    // Der allererste Start ab 2.2.1, einmal festgehalten und danach nie mehr geändert: Welche Spuren
+    // einer älteren Version lagen auf dem Gerät, bevor diese App etwas geschrieben hat? Welche Zeiten
+    // nannte Android? Bricht die App ab, bevor über Pro entschieden ist, oder kommt vorher das
+    // nächste Update, zählt weiter dieser erste Start. Die Notiz liegt außerhalb der
     // Google-Sicherung (sie gilt nur für diese Installation); "App-Daten löschen" entfernt sie.
     private static final String NOTIZ_DATEI = "erster-start-221";
 
     static final class ErsterStart {
         boolean vorherBenutzt = false;
+        boolean altdaten = false;
         long erste = 0;
         long letzte = 0;
-        int version = BuildConfig.VERSION_CODE;
         boolean festgehalten = false;
     }
 
@@ -284,9 +283,17 @@ public class KaufPlugin extends Plugin implements PurchasesUpdatedListener {
         if (start == null) {
             start = new ErsterStart();
             try {
-                start.vorherBenutzt = new File(context.getApplicationInfo().dataDir, "app_webview").exists();
+                // 2.1.0 und neuer legen beim Start sofort einen Pro-Stand an. Gibt es ihn, sagen die
+                // übrigen Spuren nichts über eine ältere Version (src/pro.js, pruefeHerkunft).
+                File daten = context.getFilesDir();
+                if (!new File(daten, "pro-status.json").exists()) {
+                    start.altdaten = hatAboDatei(daten);
+                    start.vorherBenutzt = new File(context.getApplicationInfo().dataDir, "app_webview").exists();
+                }
             } catch (RuntimeException e) {
-                // im Zweifel nicht benutzt
+                // im Zweifel keine Spur
+                start.altdaten = false;
+                start.vorherBenutzt = false;
             }
             try {
                 PackageInfo info = paketInfo(context);
@@ -300,18 +307,28 @@ public class KaufPlugin extends Plugin implements PurchasesUpdatedListener {
         ersterStart = start;
     }
 
-    // Eine Zeile: 1;vorherBenutzt;erste;letzte;version;ende – null, wenn es sie nicht gibt oder sie unvollständig ist.
+    // Einträge einer älteren Version: abos.json, ab 2.0.2 auch die Sicherheitskopie (src/speicher.js).
+    private static boolean hatAboDatei(File ordner) {
+        String[] namen = ordner.list();
+        if (namen == null) return false;
+        for (String name : namen) {
+            if (name.startsWith("abos") && name.endsWith(".json")) return true;
+        }
+        return false;
+    }
+
+    // Eine Zeile: 2;altdaten;vorherBenutzt;erste;letzte;ende – null, wenn es sie nicht gibt oder sie unvollständig ist.
     private static ErsterStart liesNotiz(File datei) {
         if (!datei.exists()) return null;
         try (BufferedReader leser = new BufferedReader(new InputStreamReader(new FileInputStream(datei), StandardCharsets.UTF_8))) {
             String zeile = leser.readLine();
             String[] teile = zeile == null ? new String[0] : zeile.split(";");
-            if (teile.length != 6 || !"1".equals(teile[0]) || !"ende".equals(teile[5])) return null;
+            if (teile.length != 6 || !"2".equals(teile[0]) || !"ende".equals(teile[5])) return null;
             ErsterStart start = new ErsterStart();
-            start.vorherBenutzt = "ja".equals(teile[1]);
-            start.erste = Long.parseLong(teile[2]);
-            start.letzte = Long.parseLong(teile[3]);
-            start.version = Integer.parseInt(teile[4]);
+            start.altdaten = "ja".equals(teile[1]);
+            start.vorherBenutzt = "ja".equals(teile[2]);
+            start.erste = Long.parseLong(teile[3]);
+            start.letzte = Long.parseLong(teile[4]);
             start.festgehalten = true;
             return start;
         } catch (IOException | RuntimeException e) {
@@ -325,7 +342,7 @@ public class KaufPlugin extends Plugin implements PurchasesUpdatedListener {
             File ordner = context.getNoBackupFilesDir();
             File neu = new File(ordner, NOTIZ_DATEI + ".neu");
             try (FileOutputStream aus = new FileOutputStream(neu)) {
-                String zeile = "1;" + (start.vorherBenutzt ? "ja" : "nein") + ";" + start.erste + ";" + start.letzte + ";" + start.version + ";ende\n";
+                String zeile = "2;" + (start.altdaten ? "ja" : "nein") + ";" + (start.vorherBenutzt ? "ja" : "nein") + ";" + start.erste + ";" + start.letzte + ";ende\n";
                 aus.write(zeile.getBytes(StandardCharsets.UTF_8));
                 aus.getFD().sync();
             }
@@ -337,7 +354,7 @@ public class KaufPlugin extends Plugin implements PurchasesUpdatedListener {
         }
     }
 
-    // Angaben für die Frage "frische Installation oder Update?" (src/pro.js, pruefeHerkunft).
+    // Angaben für die Frage "War vorher eine ältere Version da?" (src/pro.js, pruefeHerkunft).
     // Android setzt bei einer frischen Installation beide Zeiten auf denselben Wert und ändert
     // bei einem Update nur lastUpdateTime (AOSP, ScanPackageUtils.scanPackageOnly).
     private void schreibeInstallation(JSObject antwort) {
@@ -354,21 +371,11 @@ public class KaufPlugin extends Plugin implements PurchasesUpdatedListener {
                 // 0 = unbekannt
             }
         }
-        boolean nebenprofil = false;
-        try {
-            // Zweites Nutzerkonto oder Arbeitsprofil: Dort kann lastUpdateTime zur
-            // Installation eines anderen Kontos gehören.
-            UserManager nutzer = (UserManager) getContext().getSystemService(Context.USER_SERVICE);
-            nebenprofil = nutzer != null && !nutzer.isSystemUser();
-        } catch (RuntimeException e) {
-            // im Zweifel normales Konto
-        }
         antwort.put("ersteInstallation", erste);
         antwort.put("letzteAktualisierung", letzte);
+        antwort.put("altdaten", start.altdaten);
         antwort.put("vorherBenutzt", start.vorherBenutzt);
-        antwort.put("versionCode", start.version);
         antwort.put("festgehalten", start.festgehalten);
-        antwort.put("nebenprofil", nebenprofil);
         // Nur im Kauf-Test-Build true (beim Bauen gesetzt, nie im Code fest).
         antwort.put("kaufTest", BuildConfig.KAUF_TEST);
     }

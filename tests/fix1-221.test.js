@@ -1,20 +1,21 @@
 /**
  * fix1-221.test.js | Fehler aus store-assets/PRUEFBERICHT-2.2.1.md: je Fehler eigene Tests.
+ * Seit vc13 (FIX2) gilt überall: im Zweifel kein Pro. Weitere Lücken: tests/fix2-221.test.js.
  * Das Kauf-Plugin prüft tools/pruefen-kauf.mjs, die Bedienung im Browser tools/pruefen-221.mjs.
  */
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { erzeugeProVerwaltung, deuteZustand, darfAnlegen, STICHTAG_GRENZE_ANDROID_MS, ERSCHEINEN_221_MS, ERSCHEINEN_221_EINGETRAGEN, ERSTER_CODE_NEUE_REGEL, FRUEHESTES_UPDATE_221_MS, APP_GIBT_ES_SEIT_MS } from '../src/pro.js';
+import { erzeugeProVerwaltung, deuteZustand, darfAnlegen, STICHTAG_GRENZE_ANDROID_MS, APP_GIBT_ES_SEIT_MS } from '../src/pro.js';
 import { SICHERUNGSSTAND_KEY } from '../src/sicherungsstand.js';
 import { SPRACHEN } from '../src/i18n.js';
 
 const TAG = 86400000;
 const KEY = 'abo-warner:pro-status';
-const NEU = ERSTER_CODE_NEUE_REGEL;
+const NEU = 13;
 const KAUF = Date.UTC(2026, 11, 10, 9); // alter Käufer
-const FRISCH = ERSCHEINEN_221_MS + 12 * 3600000; // 2.2.1 geladen, noch vor dem Stichtag
+const FRISCH = Date.UTC(2026, 11, 25, 6); // 2.2.1 geladen, noch vor dem Stichtag
 const NACH = Date.UTC(2027, 0, 5, 9);
 const UPDATE = Date.UTC(2027, 0, 20, 9);
 const UPDATE_222 = Date.UTC(2027, 1, 20, 9);
@@ -24,10 +25,11 @@ const nie = () => new Promise(() => {});
 function handy({ code = NEU, erste = NACH, letzte = erste, f = {}, l = {}, benutzt = false, notizGeht = true } = {}) {
     const h = { code, erste, letzte, f: { ...f }, l: { ...l }, benutzt, notiz: null };
     h.prozess = () => {
-        const jetzt = h.notiz || { vorherBenutzt: h.benutzt, ersteInstallation: h.erste, letzteAktualisierung: h.letzte, versionCode: h.code, festgehalten: notizGeht };
+        const ohneStand = !h.f['pro-status.json'];
+        const jetzt = h.notiz || { altdaten: ohneStand && 'abos.json' in h.f, vorherBenutzt: ohneStand && h.benutzt, ersteInstallation: h.erste, letzteAktualisierung: h.letzte, festgehalten: notizGeht };
         if (notizGeht) h.notiz = jetzt;
         h.benutzt = true;
-        return { ...jetzt, nebenprofil: false, kaufTest: false };
+        return { ...jetzt, kaufTest: false };
     };
     h.update = (c, wann) => { h.code = c; h.letzte = wann; };
     h.datenLoeschen = () => { h.f = {}; h.l = {}; h.benutzt = false; h.notiz = null; };
@@ -78,7 +80,7 @@ test('Fehler 1: keine Zahl direkt hinter einem Satzende – alle Texte der App i
 // ---------- Fehler 2 ----------
 
 test('Fehler 2a: 2.2.1 geladen, nie geöffnet, erst nach dem nächsten Update geöffnet: kein Pro', async () => {
-    for (const erste of [ERSCHEINEN_221_MS, FRISCH, STICHTAG_GRENZE_ANDROID_MS - 1, NACH]) {
+    for (const erste of [KAUF, FRISCH, STICHTAG_GRENZE_ANDROID_MS - 1, NACH]) {
         const h = handy({ erste });
         h.update(NEU + 1, UPDATE_222);
         assert.equal(await grund(h), 'kostenlos', new Date(erste).toISOString());
@@ -101,51 +103,30 @@ test('Fehler 2b: 2.2.1 kostenlos genutzt, Update, „App-Daten löschen“ (auch
     }
 });
 
-test('Fehler 2c: Uhr bei der Installation falsch, Update, Daten gelöscht: kein Pro, wenn das Datum nachweislich nicht stimmt', async () => {
-    for (const erste of [1000, Date.UTC(2020, 0, 1), APP_GIBT_ES_SEIT_MS - 1, Date.UTC(2027, 5, 1), Date.UTC(2031, 0, 1)]) {
+test('Fehler 2c: Uhr bei der Installation falsch, Update, Daten gelöscht: nie Pro', async () => {
+    for (const erste of [KAUF, 1000, Date.UTC(2020, 0, 1), APP_GIBT_ES_SEIT_MS - 1, Date.UTC(2027, 5, 1), Date.UTC(2031, 0, 1)]) {
         const h = handy({ erste });
         assert.equal(await grund(h), 'kostenlos');
         h.update(NEU + 1, UPDATE_222); h.datenLoeschen();
         assert.equal(await grund(h), 'kostenlos', new Date(erste).toISOString());
     }
-    // Bekannte Lücke (Bericht): Uhr genau auf die Zeit vor dem Erscheinen von 2.2.1 gestellt. Ohne Internet nicht erkennbar.
-    const h = handy({ erste: KAUF });
-    assert.equal(await grund(h), 'kostenlos', 'in 2.2.1 selbst nie');
-    h.update(NEU + 1, UPDATE_222);
-    assert.equal(await grund(h), 'kostenlos', 'nach dem Update allein auch nicht');
-    h.datenLoeschen();
-    assert.equal(await grund(h), 'bestand', 'erst mit gelöschten Daten: nicht von einem alten Käufer zu unterscheiden');
 });
 
-test('Fehler 2: 2.2.0 oder älter vor dem Erscheinen von 2.2.1 installiert: Pro, auch wenn 2.2.1 übersprungen wird und Daten gelöscht wurden', async () => {
+test('Fehler 2: 2.0.2 benutzt oder 2.2.0 mit Pro: Pro, auch wenn 2.2.1 übersprungen wird; nie geöffnet oder Daten gelöscht: Support', async () => {
     for (const code of [NEU, NEU + 1, NEU + 5]) {
-        for (const erste of [Date.UTC(2026, 10, 27), KAUF, ERSCHEINEN_221_MS - 1]) {
-            const h = handy({ erste }); h.update(code, UPDATE_222);
-            assert.equal(await grund(h), 'bestand', `nie geöffnet, ${code}`);
-            h.datenLoeschen();
-            assert.equal(await grund(h), 'bestand', `Daten gelöscht, ${code}`);
+        for (const erste of [Date.UTC(2026, 10, 27), KAUF]) {
             const k = handy({ erste, ...mit220(stand(erste, { bestand: true, grund: 'installation' })), benutzt: true }); k.update(code, UPDATE_222);
             assert.equal(await grund(k), 'bestand', `2.2.0 mit Pro, ${code}`);
             const alt = handy({ erste, f: { 'abos.json': '[]' }, benutzt: true }); alt.update(code, UPDATE_222);
             assert.equal(await grund(alt), 'bestand', `2.0.2 mit Daten, ${code}`);
+            const leer = handy({ erste, benutzt: true }); leer.update(code, UPDATE_222);
+            assert.equal(await grund(leer), 'bestand', `2.0.2 geöffnet ohne Daten, ${code}`);
+            const h = handy({ erste }); h.update(code, UPDATE_222);
+            assert.equal(await grund(h), 'kostenlos', `nie geöffnet, ${code}`);
+            k.datenLoeschen();
+            assert.equal(await grund(k), 'kostenlos', `Daten gelöscht, ${code}`);
         }
-        const leer = handy({ erste: Date.UTC(2030, 0, 1), benutzt: true }); leer.update(code, UPDATE_222);
-        assert.equal(await grund(leer), 'bestand', `2.0.2 geöffnet ohne Daten, Uhr falsch, ${code}`);
     }
-});
-
-test('Fehler 2: 2.2.0 zwischen Paketbau und Stichtag geladen: Pro mit 2.2.1; geöffnet auch, wenn 2.2.1 übersprungen wird', async () => {
-    const h = handy({ erste: FRISCH }); h.update(NEU, UPDATE);
-    assert.equal(await grund(h), 'bestand', 'nie geöffnet, Update auf 2.2.1');
-    const g = handy({ erste: FRISCH, ...mit220(stand(FRISCH, { bestand: true, grund: 'installation' })), benutzt: true }); g.update(NEU + 1, UPDATE_222);
-    assert.equal(await grund(g), 'bestand', 'geöffnet, direkt auf 2.2.2');
-});
-
-test('Fehler 2: Grenze liegt vor dem Stichtag; für die nächste Version muss das echte Erscheinen eingetragen sein', () => {
-    assert.ok(FRUEHESTES_UPDATE_221_MS <= ERSCHEINEN_221_MS && ERSCHEINEN_221_MS < STICHTAG_GRENZE_ANDROID_MS || ERSCHEINEN_221_EINGETRAGEN);
-    const code = Number(/def storeVersionCode = (\d+)/.exec(fs.readFileSync('android/app/build.gradle', 'utf8'))[1]);
-    assert.ok(code >= ERSTER_CODE_NEUE_REGEL);
-    if (code > ERSTER_CODE_NEUE_REGEL) assert.equal(ERSCHEINEN_221_EINGETRAGEN, true, 'ERSCHEINEN_221_MS in src/pro.js auf den echten Zeitpunkt setzen (Play Console)');
 });
 
 // ---------- Fehler 3 ----------
@@ -155,12 +136,11 @@ test('Fehler 3: Erster Start ohne jede Antwort, Eintrag angelegt, Abbruch: danac
         let h = handy({ erste, notizGeht });
         const v = await start(h, { installation: 'haengt', status: 'haengt' });
         assert.deepEqual([v.info().pro, v.info().grund, v.info().bestand], [false, 'unklar', false]);
-        assert.deepEqual(deuteZustand(h.f['pro-status.json']).herkunftOffen, { stand: false, nur210: false }, 'sofort gemerkt');
+        assert.deepEqual(deuteZustand(h.f['pro-status.json']).herkunftOffen, true, 'sofort gemerkt');
         h.f['abos.json'] = '[{"id":"a"}]'; h.l['abo-warner:sprache'] = 'de';
         for (let k = 0; k < 3; k++) assert.equal(await grund(h, { installation: 'haengt', status: 'fehler' }), 'unklar', 'weitere Abbrüche');
         if (danach === 'neues Handy') h = h.neuesHandy(UPDATE);
-        // Ohne Notiz und mit Uhr vor dem Stichtag sähe das Update wie ein altes aus; das Datum ist dann echt oder die bekannte Lücke.
-        if (danach === 'Update') { if (!notizGeht && erste !== NACH) continue; h.update(NEU + 1, UPDATE_222); }
+        if (danach === 'Update') h.update(NEU + 1, UPDATE_222);
         assert.equal(await grund(h), 'kostenlos', `${danach}, Notiz ${notizGeht}, ${new Date(erste).toISOString()}`);
     }
 });
@@ -184,7 +164,7 @@ test('Fehler 3: Antwort nach dem Zeitlimit zählt noch, ohne Neustart', async ()
     assert.equal(v.info().grund, 'bestand');
 });
 
-test('Fehler 3: Alte Käufer verlieren durch einen Abbruch beim Update nichts (2.0.2, 2.1.0, 2.2.0; Uhr richtig, zurück, vor)', async () => {
+test('Fehler 3: Ein Abbruch beim Update ändert die Entscheidung nicht (2.0.2, 2.1.0, 2.2.0; Uhr richtig, zurück, vor)', async () => {
     const VOR_GESTELLT = Date.UTC(2027, 5, 1), ZURUECK = Date.UTC(2020, 0, 1);
     for (const [uhr, erste] of [['richtig', KAUF], ['zurück', ZURUECK], ['vor', VOR_GESTELLT]]) {
         const faelle = {
@@ -198,10 +178,12 @@ test('Fehler 3: Alte Käufer verlieren durch einen Abbruch beim Update nichts (2
         };
         for (const [name, x] of Object.entries(faelle)) {
             const h = handy({ erste, letzte: UPDATE, benutzt: true, ...x });
+            // Gespeichertes Pro bleibt immer. Spuren aus 2.0.2 zählen bei richtiger Uhr, „nicht erkannt“ bleibt kostenlos.
+            const erwartet = /mit Pro|gekauft/.test(name) || (name.startsWith('2.0.2') && uhr === 'richtig');
             for (let k = 0; k < 3; k++) { await start(h, { installation: 'haengt', status: 'haengt' }); h.f['abos.json'] = '[{"id":"a"}]'; }
-            assert.equal((await start(h)).info().pro, true, `${name}, Uhr ${uhr}`);
+            assert.equal((await start(h)).info().pro, erwartet, `${name}, Uhr ${uhr}`);
             h.update(NEU + 1, UPDATE_222);
-            assert.equal((await start(h, { status: 'fehler' })).info().pro, true, `${name}, Uhr ${uhr}, nächstes Update offline`);
+            assert.equal((await start(h, { status: 'fehler' })).info().pro, erwartet, `${name}, Uhr ${uhr}, nächstes Update offline`);
         }
     }
 });

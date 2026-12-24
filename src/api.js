@@ -16,7 +16,7 @@ import { waehrungFuerLand } from './waehrungen.js';
 import { geraeteRegion } from './region.js';
 import { erzeugeSpeicher } from './speicher.js';
 import { t, tAnzahl, formatiereDatum as formatiereDatumAnzeige } from './i18n.js';
-import { erzeugeProVerwaltung } from './pro.js';
+import { erzeugeProVerwaltung, darfAnlegen, darfWiederherstellen } from './pro.js';
 import { SICHERUNGSSTAND_KEY, leseStand, schreibeStand, ergaenzeErstenEintrag, merkeAenderung, merkeSicherung, merkeWiederherstellung, merkeSpaeter, letzteSicherungInfo, ermittleErinnerung } from './sicherungsstand.js';
 import { formatiereDatumISO } from './calculator.js';
 import { sicherungsInhalt } from './sicherung.js';
@@ -91,7 +91,7 @@ const lokal = {
 
 const kaufStore = Capacitor.isNativePlatform() ? {
     status: () => Kauf.status(),
-    // Nur Android (ab 2.2.1): frische Installation oder Update? Siehe pruefeHerkunft in pro.js.
+    // Nur Android (ab 2.2.1): War vorher eine ältere Version da? Siehe pruefeHerkunft in pro.js.
     ...(Capacitor.getPlatform() === 'android' ? { installation: () => Kauf.installation() } : {}),
     produkt: () => Kauf.produkt(),
     kaufe: () => Kauf.kaufe(),
@@ -278,7 +278,15 @@ window.api = {
 
     // saveAbo/deleteAbo/updateAbo werfen einen Fehler, wenn nicht gespeichert
     // werden konnte. Die Oberfläche muss ihn anzeigen.
-    saveAbo: (neuesAbo) => mitAenderung(() => speicher.aendere((abos) => [...abos, neuesAbo])),
+    // Letzte Sicherung der Gratis-Grenze, unabhängig vom Weg in der Oberfläche: gezählt wird
+    // direkt vor dem Schreiben. Vorher muss der Pro-Stand auf dem Gerät liegen (pro.js).
+    saveAbo: (neuesAbo) => mitAenderung(async () => {
+        await pro.sichereStand();
+        return speicher.aendere((abos) => {
+            if (!darfAnlegen(pro.info().pro, abos.length)) throw new Error('Grenze der kostenlosen Version');
+            return [...abos, neuesAbo];
+        });
+    }),
 
     // Gelöschte Kündigung: ihre Ersparnis bleibt im Archiv (erst nach dem Speichern).
     deleteAbo: (id) => mitAenderung(async () => {
@@ -403,8 +411,12 @@ window.api = {
     // ersparnis: gelöschte Kündigungen aus der Sicherung (ab 2.2.0), werden mit den
     // vorhandenen zusammengeführt (jede id nur einmal, siehe ersparnis.js).
     ersetzeAlleAbos: async (neueAbos, ersparnis = []) => {
-        const ergebnis = await speicher.ersetze(neueAbos, (bisherige) =>
-            dateien.schreibe('abos-vor-wiederherstellung.json', JSON.stringify(bisherige, null, 2)));
+        await pro.sichereStand();
+        const ergebnis = await speicher.ersetze(neueAbos, (bisherige) => {
+            // Wie bei saveAbo: letzte Sicherung der Gratis-Grenze (nur Android), noch ist nichts ersetzt.
+            if (!darfWiederherstellen(window.api.plattform(), pro.info().pro, neueAbos.length, bisherige.length)) throw new Error('Grenze der kostenlosen Version');
+            return dateien.schreibe('abos-vor-wiederherstellung.json', JSON.stringify(bisherige, null, 2));
+        });
         aendereStand((stand) => merkeWiederherstellung(stand, Date.now()));
         if (ersparnis.length > 0) schreibeArchiv(fuehreArchiveZusammen(holeArchiv(), ersparnis));
         return ergebnis;

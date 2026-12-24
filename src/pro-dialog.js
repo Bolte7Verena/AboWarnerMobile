@@ -2,7 +2,8 @@
  * pro-dialog.js | Oberfläche für Kostenlos / Pro (ab 2.1.0).
  *
  * - Pro-Dialog: erscheint statt des Formulars, wenn schon GRATIS_GRENZE Einträge
- *   da sind und Pro fehlt. Preis kommt aus dem Store.
+ *   da sind und Pro fehlt. Preis kommt aus dem Store. Auf Android auch, wenn eine Sicherung
+ *   mehr Einträge enthält, als ohne Pro erlaubt sind.
  * - Statuszeile unter "Daten sichern": Stand, "Unbegrenzt freischalten",
  *   "Käufe wiederherstellen" (Pflicht bei Apple).
  * - Einmaliger Danke-Hinweis für Bestandskäufer.
@@ -10,7 +11,7 @@
  */
 
 import { t } from './i18n.js';
-import { GRATIS_GRENZE, darfAnlegen } from './pro.js';
+import { GRATIS_GRENZE, darfAnlegen, darfWiederherstellen } from './pro.js';
 import { zeigeMeldung, fokussiereOhneSprung } from './bestaetigung.js';
 
 let anzahlEintraege = 0;
@@ -75,15 +76,15 @@ async function stelleKaeufeWiederHer() {
     }
 }
 
-// Liefert true, wenn danach Pro gilt.
-export function zeigeProDialog() {
+// Liefert true, wenn danach Pro gilt. text: Erklärung, warum Pro nötig ist.
+export function zeigeProDialog(text = t('pro.text', { grenze: GRATIS_GRENZE })) {
     return new Promise((resolve) => {
         const overlay = document.createElement('div');
         overlay.className = 'modal-overlay bestaetigung-overlay pro-overlay';
         overlay.innerHTML = `
             <div class="glass-strong modal-dialog bestaetigung-dialog pro-dialog" role="dialog" aria-modal="true" aria-labelledby="pro-dialog-titel">
                 <h2 class="modal-title" id="pro-dialog-titel">${escapeHtml(t('pro.titel'))}</h2>
-                <p class="bestaetigung-text">${escapeHtml(t('pro.text', { grenze: GRATIS_GRENZE }))}</p>
+                <p class="bestaetigung-text">${escapeHtml(text)}</p>
                 <p class="bestaetigung-text">${escapeHtml(t('pro.zusatz'))}</p>
                 <p class="pro-dialog-meldung" aria-live="polite"></p>
                 <div class="pro-dialog-aktionen">
@@ -204,6 +205,20 @@ export async function pruefeNeuenEintrag() {
     if (!info.geprueft) info = await verwaltung().warteAufPruefung(3000);
     if (darfAnlegen(info.pro, anzahl)) return true;
     return zeigeProDialog();
+}
+
+// Vor dem Wiederherstellen einer Sicherung: true = darf ersetzen. Nur Android hat hier eine Grenze.
+// Ohne Pro ändert sich nichts, weder die Einträge noch die Datei.
+export async function pruefeWiederherstellung(neu, anzahlText) {
+    const darf = async (info) => darfWiederherstellen(window.api.plattform(), info.pro, neu, (await window.api.loadAbos()).length);
+    let info = verwaltung().info();
+    if (await darf(info)) return true;
+    if (!info.geprueft) info = await verwaltung().warteAufPruefung(3000);
+    if (await darf(info)) return true;
+    if (!(await zeigeProDialog(t('pro.textSicherung', { anzahl: anzahlText, grenze: GRATIS_GRENZE })))) return false;
+    // Erst die Danke-Meldung schließen lassen, dann fragt die App, ob ersetzt werden soll.
+    while (document.querySelector('.bestaetigung-overlay')) await new Promise((weiter) => { setTimeout(weiter, 100); });
+    return true;
 }
 
 // Einmaliger Danke-Hinweis für Bestandskäufer. Ist gerade ein Fenster offen,

@@ -9,7 +9,7 @@ Stand 24.12.2026. Vorbereitet, nirgends eingetragen, nichts hochgeladen.
 
 # Deutsch (de-DE)
 
-**Was ist neu, Version 2.2.1** (max. 500, hier 305)
+**Was ist neu, Version 2.2.1** (max. 500, hier 390)
 
 ```text
 • Steht eine Zahlung für Pro noch aus, sagt die App das jetzt klar
@@ -18,6 +18,7 @@ Stand 24.12.2026. Vorbereitet, nirgends eingetragen, nichts hochgeladen.
 • Wer Pro schon hat, behält es beim Update
 • Hilfe zu Pro verständlicher
 • Kaufen-Knopf auf schmalen Handys besser lesbar
+• Sicherungen mit mehr als 3 Einträgen lassen sich nur noch mit Pro wiederherstellen
 ```
 
 **Beschreibung: diesen Satz austauschen** (Beschreibung danach 3451 von 4000 Zeichen)
@@ -36,7 +37,7 @@ Neu:
 
 # English (en-US)
 
-**Was ist neu, Version 2.2.1** (max. 500, hier 307)
+**Was ist neu, Version 2.2.1** (max. 500, hier 376)
 
 ```text
 • If a payment for Pro is still pending, the app now says so clearly
@@ -45,6 +46,7 @@ Neu:
 • If you already have Pro, you keep it when you update
 • Clearer help about Pro
 • Purchase button easier to read on narrow phones
+• Backups with more than 3 entries can now only be restored with Pro
 ```
 
 **Beschreibung: diesen Satz austauschen** (Beschreibung danach 3240 von 4000 Zeichen)
@@ -63,7 +65,7 @@ Neu:
 
 # Español (es-ES)
 
-**Was ist neu, Version 2.2.1** (max. 500, hier 326)
+**Was ist neu, Version 2.2.1** (max. 500, hier 406)
 
 ```text
 • Si el pago de Pro sigue pendiente, la app ahora lo indica con claridad
@@ -72,6 +74,7 @@ Neu:
 • Si ya tienes Pro, lo conservas al actualizar
 • Ayuda sobre Pro más clara
 • Botón de compra más legible en móviles estrechos
+• Las copias de seguridad con más de 3 entradas ahora solo se restauran con Pro
 ```
 
 **Beschreibung: diesen Satz austauschen** (Beschreibung danach 3346 von 4000 Zeichen)
@@ -90,7 +93,7 @@ Neu:
 
 # Français (fr-FR)
 
-**Was ist neu, Version 2.2.1** (max. 500, hier 364)
+**Was ist neu, Version 2.2.1** (max. 500, hier 452)
 
 ```text
 • Si le paiement de Pro est encore en attente, l’application l’indique désormais clairement
@@ -99,6 +102,7 @@ Neu:
 • Si vous avez déjà Pro, vous le gardez lors de la mise à jour
 • Aide sur Pro plus claire
 • Bouton d’achat plus lisible sur les téléphones étroits
+• Les sauvegardes de plus de 3 entrées ne peuvent désormais être restaurées qu’avec Pro
 ```
 
 **Beschreibung: diesen Satz austauschen** (Beschreibung danach 3767 von 4000 Zeichen)
@@ -117,7 +121,7 @@ Neu:
 
 # Português (pt-BR)
 
-**Was ist neu, Version 2.2.1** (max. 500, hier 353)
+**Was ist neu, Version 2.2.1** (max. 500, hier 424)
 
 ```text
 • Se o pagamento do Pro ainda estiver pendente, o app agora informa isso com clareza
@@ -126,6 +130,7 @@ Neu:
 • Quem já tem o Pro continua com ele ao atualizar
 • Ajuda sobre o Pro mais clara
 • Botão de compra mais fácil de ler em celulares estreitos
+• Backups com mais de 3 itens agora só podem ser restaurados com o Pro
 ```
 
 **Beschreibung: diesen Satz austauschen** (Beschreibung danach 3283 von 4000 Zeichen)

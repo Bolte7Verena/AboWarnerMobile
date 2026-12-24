@@ -1,7 +1,6 @@
 import android.content.Context;
 import android.content.pm.PackageInfo;
 import android.os.Handler;
-import android.os.UserManager;
 import com.abowarner.pro.KaufPlugin;
 import com.android.billingclient.api.*;
 import com.getcapacitor.PluginCall;
@@ -118,16 +117,24 @@ public class Lauf {
         feld = KaufPlugin.class.getDeclaredField("ersterStart"); feld.setAccessible(true);
         merke = KaufPlugin.class.getDeclaredMethod("merkeErstenStart", Context.class); merke.setAccessible(true);
         Path ordner = Files.createTempDirectory("awp-kauf"); Context.datenOrdner = ordner.toString();
-        Path web = ordner.resolve("app_webview"), notiz = ordner.resolve("no_backup").resolve("erster-start-221");
+        Path web = ordner.resolve("app_webview"), notiz = ordner.resolve("no_backup").resolve("erster-start-221"), files = ordner.resolve("files"), abos = files.resolve("abos.json"), stand = files.resolve("pro-status.json");
         neu(); BillingClient.aufbau = new ArrayList<>(List.of("stumm")); prozess(1000, 2000); c = in();
-        z("K5 installation(): sofort, ohne Play Store, beide Zeiten, nicht vorher benutzt", hat(c, "ersteInstallation=1000") && c.r.contains("letzteAktualisierung=2000") && c.r.contains("vorherBenutzt=false") && c.r.contains("nebenprofil=false") && c.r.contains("versionCode=" + com.abowarner.pro.BuildConfig.VERSION_CODE) && c.r.contains("festgehalten=true"), c);
-        z("F3 Notiz liegt vor dem Start der WebView auf dem Gerät, außerhalb der Google-Sicherung", Files.readString(notiz).equals("1;nein;1000;2000;" + com.abowarner.pro.BuildConfig.VERSION_CODE + ";ende\n") && !Files.exists(web));
-        Files.createDirectory(web); merke.invoke(null, new Context()); c = in(); z("K5 im selben Prozess nicht neu bewertet", hat(c, "vorherBenutzt=false"), c);
-        prozess(1000, 9000); c = in(); z("F3 Abbruch, dann nächstes Update: weiter der erste Start (nicht benutzt, Zeiten von damals)", hat(c, "vorherBenutzt=false") && c.r.contains("letzteAktualisierung=2000") && c.r.contains("festgehalten=true"), c);
-        Files.writeString(notiz, "1;ja;1000;2000;11;ende\n"); prozess(5000, 9000); c = in(); z("F3 Notiz einer früheren Version wird nicht überschrieben", hat(c, "versionCode=11") && c.r.contains("vorherBenutzt=true") && c.r.contains("ersteInstallation=1000"), c);
-        for (String kaputt : new String[] { "", "1;nein;10", "Unsinn", "1;nein;x;y;12;ende" }) { Files.writeString(notiz, kaputt); prozess(3000, 4000); c = in(); z("F3 beschädigte Notiz (" + kaputt + "): neu festgehalten, kein Absturz", hat(c, "ersteInstallation=3000") && Files.readString(notiz).startsWith("1;ja;3000;4000;"), c); }
-        Files.delete(notiz); Files.delete(web); prozess(1000, 1000); c = in(); z("F2 App-Daten gelöscht: neu bewertet, nicht vorher benutzt", hat(c, "vorherBenutzt=false") && Files.exists(notiz), c);
-        Files.delete(notiz); Files.createDirectory(web); prozess(1000, 2000); UserManager.haupt = false; c = in(); z("K5 Update einer schon benutzten App, Nebenprofil", hat(c, "vorherBenutzt=true") && c.r.contains("nebenprofil=true"), c);
+        z("K5 installation(): sofort, ohne Play Store, beide Zeiten, keine Spur", hat(c, "ersteInstallation=1000") && c.r.contains("letzteAktualisierung=2000") && c.r.contains("vorherBenutzt=false") && c.r.contains("altdaten=false") && c.r.contains("festgehalten=true"), c);
+        z("FIX2 keine Versionsnummer und kein Nebenprofil mehr in der Antwort", !c.r.contains("versionCode") && !c.r.contains("nebenprofil"), c);
+        z("F3 Notiz liegt vor dem Start der WebView auf dem Gerät, außerhalb der Google-Sicherung", Files.readString(notiz).equals("2;nein;nein;1000;2000;ende\n") && !Files.exists(web));
+        Files.createDirectory(web); Files.createDirectory(files); Files.createFile(abos); merke.invoke(null, new Context()); c = in(); z("K5 im selben Prozess nicht neu bewertet", hat(c, "vorherBenutzt=false") && c.r.contains("altdaten=false"), c);
+        prozess(1000, 9000); c = in(); z("F3 Abbruch, Eintrag angelegt, dann nächstes Update: weiter der erste Start (keine Spur, Zeiten von damals)", hat(c, "vorherBenutzt=false") && c.r.contains("altdaten=false") && c.r.contains("letzteAktualisierung=2000") && c.r.contains("festgehalten=true"), c);
+        Files.writeString(notiz, "2;ja;ja;1000;2000;ende\n"); prozess(5000, 9000); c = in(); z("F3 Notiz einer früheren Version wird nicht überschrieben", hat(c, "vorherBenutzt=true") && c.r.contains("altdaten=true") && c.r.contains("ersteInstallation=1000"), c);
+        for (String kaputt : new String[] { "", "2;nein;nein;10", "Unsinn", "2;nein;nein;x;y;ende", "1;nein;1000;2000;12;ende" }) { Files.writeString(notiz, kaputt); prozess(3000, 4000); c = in(); z("F3 beschädigte Notiz (" + kaputt + "): neu festgehalten, kein Absturz", hat(c, "ersteInstallation=3000") && Files.readString(notiz).equals("2;ja;ja;3000;4000;ende\n"), c); }
+        // Update von 2.0.x: Einträge da, kein Pro-Stand
+        Files.delete(notiz); prozess(1000, 2000); c = in(); z("FIX2 Update von 2.0.x mit Einträgen: beide Spuren", hat(c, "altdaten=true") && c.r.contains("vorherBenutzt=true"), c);
+        Files.delete(notiz); Files.delete(abos); Files.createFile(files.resolve("notizen.json")); prozess(1000, 2000); c = in(); z("FIX2 Update von 2.0.x ohne Einträge: nur „schon benutzt“", hat(c, "altdaten=false") && c.r.contains("vorherBenutzt=true"), c);
+        // Google-Sicherung eines 2.0.x-Käufers: Einträge, aber keine WebView-Spur
+        Files.delete(notiz); Files.delete(web); Files.createFile(files.resolve("abos-kopie.json")); prozess(1000, 1000); c = in(); z("FIX2 neues Handy mit Sicherung aus 2.0.x: Einträge erkannt", hat(c, "altdaten=true") && c.r.contains("vorherBenutzt=false"), c);
+        // 2.1.0/2.2.0 haben einen Pro-Stand: der entscheidet, keine Spur
+        Files.delete(notiz); Files.createDirectory(web); Files.createFile(stand); prozess(1000, 2000); c = in(); z("FIX2 Update von 2.1.0/2.2.0 (Pro-Stand da): keine Spur", hat(c, "altdaten=false") && c.r.contains("vorherBenutzt=false"), c);
+        // App-Daten gelöscht: alles weg
+        Files.delete(notiz); Files.delete(web); try (var liste = Files.list(files)) { for (Path x : liste.toList()) Files.delete(x); } prozess(1000, 2000); c = in(); z("F2 App-Daten gelöscht: neu bewertet, keine Spur", hat(c, "vorherBenutzt=false") && c.r.contains("altdaten=false") && Files.exists(notiz), c);
         Files.delete(notiz); prozess(0, 0); PackageInfo.erste = 7000; PackageInfo.letzte = 8000; c = in(); z("Zeiten beim ersten Start nicht lesbar: später nachgeholt", hat(c, "ersteInstallation=7000") && c.r.contains("letzteAktualisierung=8000"), c);
         Files.delete(notiz); Files.delete(ordner.resolve("no_backup")); Files.createFile(ordner.resolve("no_backup")); prozess(1000, 2000); c = in(); z("Notiz nicht schreibbar: festgehalten=false, kein Absturz", hat(c, "festgehalten=false") && c.r.contains("ersteInstallation=1000"), c);
 

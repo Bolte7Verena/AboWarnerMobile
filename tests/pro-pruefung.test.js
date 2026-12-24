@@ -51,6 +51,10 @@ async function lauf(plattform, g, store) {
 // Ab 2.2.1: ohne weitere Angabe eine frische Installation (beide Zeiten gleich, so setzt Android sie).
 const android = (kaufAktiv, ersteInstallation, extra = {}) => ({ status: async () => ({ kaufAktiv, ersteInstallation, letzteAktualisierung: ersteInstallation, ...extra }) });
 const UPDATE = { letzteAktualisierung: Date.UTC(2027, 2, 5) };
+const GEKAUFT = Date.UTC(2026, 11, 10); // 2.0.x gekauft
+// Spuren einer Version vor 2.1.0, wie das Kauf-Plugin sie vor dem ersten Start ab 2.2.1 festhält.
+const MIT_DATEN = { ...UPDATE, altdaten: true, vorherBenutzt: true };
+const BENUTZT = { ...UPDATE, vorherBenutzt: true };
 const beleg = (umgebung, version, datum) => ({ kaufAktiv: false, widerrufen: false, belegStatus: 'ok', beleg: { umgebung, urspruenglicheVersion: version, urspruenglichesKaufdatum: datum } });
 const ios = (antwort) => ({ status: async () => antwort });
 const lies = (datei) => fs.readFileSync(datei, 'utf8');
@@ -58,7 +62,7 @@ const lies = (datei) => fs.readFileSync(datei, 'utf8');
 // ======================= Teil 1: die 21 Fälle der Prüfung =======================
 
 test('A1 Android Bestandskäufer mit Daten, Store hängt -> Pro (Bestand)', async () => {
-    const v = await lauf('android', geraet({ 'abos.json': '[]' }), { status: nie });
+    const v = await lauf('android', geraet({ 'abos.json': '[]' }), { installation: async () => ({ ersteInstallation: GEKAUFT, ...MIT_DATEN }), status: nie });
     assert.deepEqual([v.info().pro, v.info().grund], [true, 'bestand']);
 });
 
@@ -72,9 +76,11 @@ test('A3 Android neu nach Stichtag, online, kein Kauf -> kostenlos', async () =>
     assert.deepEqual([v.info().pro, v.info().grund], [false, 'kostenlos']);
 });
 
-test('A4 Android (Store-Build): Installation vor dem Stichtag zählt beim Update, frisch nie (ab 2.2.1)', async () => {
-    const v = await lauf('android', geraet(), android(false, Date.UTC(2026, 11, 21), UPDATE));
+test('A4 Android (Store-Build): Update zählt nur mit Spur einer älteren Version, frisch und Datum allein nie (ab 2.2.1)', async () => {
+    const v = await lauf('android', geraet(), android(false, Date.UTC(2026, 11, 21), BENUTZT));
     assert.deepEqual([v.info().pro, v.info().grund], [true, 'bestand']);
+    const nurDatum = await lauf('android', geraet(), android(false, Date.UTC(2026, 11, 21), UPDATE));
+    assert.deepEqual([nurDatum.info().pro, nurDatum.info().grund], [false, 'kostenlos']);
     const frisch = await lauf('android', geraet(), android(false, Date.UTC(2026, 11, 21)));
     assert.deepEqual([frisch.info().pro, frisch.info().grund], [false, 'kostenlos']);
 });
@@ -130,22 +136,22 @@ test('I6 iOS Bestandskäufer + gemeldete Erstattung -> bleibt Pro (Bestand)', as
     assert.equal(v.info().grund, 'bestand');
 });
 
-test('J1 (2 Fälle) Gratis-Nutzer; beide Pro-Ablagen verloren + Daten da -> Pro (K4, bewusst so gelassen)', async () => {
+test('J1 (2 Fälle) Gratis-Nutzer; beide Pro-Ablagen verloren + Daten da -> kein Pro (ab 2.2.1 vc13)', async () => {
     const g = geraet();
     const v1 = await lauf('android', g, android(false, NACH));
     assert.equal(v1.info().grund, 'kostenlos');
     g.files['abos.json'] = '[]';
     delete g.files['pro-status.json'];
     delete g.ls['abo-warner:pro-status'];
-    const v2 = await lauf('android', g, android(false, NACH));
-    assert.equal(v2.info().grund, 'bestand');
+    const v2 = await lauf('android', g, android(false, NACH)); // Das Plugin hatte vor dem ersten Start nichts vorgefunden.
+    assert.equal(v2.info().grund, 'kostenlos');
 });
 
-test('S (3 Fälle) Android-Stichtag einschließlich 26.12.2026 in jeder Zeitzone, ab 2.2.1 nur für Updates', () => {
-    const grund = (ersteInstallation) => pruefeHerkunft({ installation: { ersteInstallation, ...UPDATE } }).grund;
-    assert.equal(grund(Date.UTC(2026, 11, 27, 11, 59)), 'installation', '26.12. 23:59 UTC-12');
+test('S (3 Fälle) Android-Stichtag einschließlich 26.12.2026 in jeder Zeitzone, ab 2.2.1 nur für Updates mit Spur', () => {
+    const grund = (ersteInstallation) => pruefeHerkunft({ ersteInstallation, ...BENUTZT }).grund;
+    assert.equal(grund(Date.UTC(2026, 11, 27, 11, 59)), 'frueher', '26.12. 23:59 UTC-12');
     assert.equal(grund(Date.UTC(2026, 11, 27, 12, 0)), null, '27.12. 00:00 UTC-12');
-    assert.equal(grund(Date.UTC(2026, 11, 26, 10, 0)), 'installation', '27.12. 00:00 UTC+14');
+    assert.equal(grund(Date.UTC(2026, 11, 26, 10, 0)), 'frueher', '27.12. 00:00 UTC+14');
 });
 
 // ======================= Teil 2: Korrekturen =======================
@@ -181,15 +187,15 @@ test('F1 Kauf-Test-Build: Wiederherstellen findet den Kauf', async () => {
 });
 
 test('F1 Kauf-Test-Build: Daten einer älteren Version machen weiterhin zum Bestandskäufer (Testplan G2)', async () => {
-    const v = await lauf('android', geraet({ 'abos.json': '[]' }), android(false, VOR, { kaufTest: true }));
+    const v = await lauf('android', geraet({ 'abos.json': '[]' }), android(false, GEKAUFT, { ...MIT_DATEN, kaufTest: true }));
     assert.equal(v.info().grund, 'bestand');
 });
 
-test('F1 Store-Build (kaufTest fehlt oder false): Installationsdatum zählt beim Update; Kauf-Test ignoriert es', () => {
-    const grund = (extra) => pruefeHerkunft({ installation: { ersteInstallation: VOR, ...UPDATE, ...extra } }).grund;
-    assert.equal(grund({}), 'installation');
-    assert.equal(grund({ kaufTest: false }), 'installation');
-    assert.equal(grund({ kaufTest: 'true' }), 'installation', 'nur echtes true');
+test('F1 Store-Build (kaufTest fehlt oder false): „schon benutzt“ zählt beim Update; Kauf-Test ignoriert es', () => {
+    const grund = (extra) => pruefeHerkunft({ ersteInstallation: GEKAUFT, ...BENUTZT, ...extra }).grund;
+    assert.equal(grund({}), 'frueher');
+    assert.equal(grund({ kaufTest: false }), 'frueher');
+    assert.equal(grund({ kaufTest: 'true' }), 'frueher', 'nur echtes true');
     assert.equal(grund({ kaufTest: true }), null);
     assert.equal(werteStoreAus('ios', { ...beleg('Production', '9', VOR), kaufTest: true }).bestandGrund, 'beleg', 'iPhone kennt keinen Kauf-Test');
 });
@@ -237,9 +243,10 @@ test('F2 Codemagic "iOS – Build, Sign & TestFlight": fest 2.1.0 / Build 7, kei
     assert.deepEqual([...new Set([...pbx.matchAll(/MARKETING_VERSION = ([\d.]+);/g)].map((m) => m[1]))], ['2.1.0']);
 });
 
-// ---------- F3: Google nimmt Pro nie über leere Antworten weg ----------
+// ---------- F3: leere Antworten, solange der Play Store nicht nachweislich erreichbar ist ----------
+// (Kein Preis = nicht erreichbar. Erreichbar und dreimal kein Kauf = erstattet, siehe fix2-221.test.js.)
 
-test('F3 Android: auch nach 10 Starts ohne Kauf in der Abfrage (anderes Konto) bleibt Pro', async () => {
+test('F3 Android: auch nach 10 Starts ohne Kauf in der Abfrage bleibt Pro, solange kein Preis kommt (offline)', async () => {
     const g = geraet();
     await lauf('android', g, android(true, NACH));
     let v;
@@ -342,10 +349,10 @@ test('K5 Hilfe: Grenze kommt aus dem Code und wird beim Anzeigen eingesetzt', ()
 });
 
 test('K6 Danke-Hinweis: nur bei Daten einer älteren Version, nicht bei Installationsdatum oder Kaufbeleg allein', async () => {
-    const mitDaten = await lauf('android', geraet({ 'abos.json': '[]' }), android(false, NACH));
+    const mitDaten = await lauf('android', geraet({ 'abos.json': '[]' }), android(false, GEKAUFT, MIT_DATEN));
     assert.equal(mitDaten.info().dankFaellig, true, 'Daten aus 2.0.x');
-    const nurDatum = await lauf('android', geraet(), android(false, VOR, UPDATE));
-    assert.deepEqual([nurDatum.info().pro, nurDatum.info().dankFaellig], [true, false], 'Android Installationsdatum');
+    const nurDatum = await lauf('android', geraet(), android(false, GEKAUFT, BENUTZT));
+    assert.deepEqual([nurDatum.info().pro, nurDatum.info().dankFaellig], [true, false], 'Android schon benutzt, ohne Einträge');
     const nurBeleg = await lauf('ios', geraet(), ios(beleg('Production', '9', VOR)));
     assert.deepEqual([nurBeleg.info().pro, nurBeleg.info().dankFaellig], [true, false], 'iPhone Kaufbeleg');
     const einstellungen = await lauf('ios', geraet({}, { 'abo-warner:sprache': 'de' }), ios(beleg('Production', '9', VOR)));

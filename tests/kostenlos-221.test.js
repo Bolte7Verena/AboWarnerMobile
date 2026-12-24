@@ -1,6 +1,7 @@
 /**
  * kostenlos-221.test.js | Android 2.2.1: frische Installation nie automatisch Pro, wer Pro
- * hat oder wem es zusteht, behält es (K5); dazu K1, K2 und K6 auf der App-Seite.
+ * hat oder dessen ältere Version echte Spuren hinterlassen hat, behält es (K5; seit vc13 gilt: im
+ * Zweifel kein Pro, Entscheidung Jens 24.12.2026, Lücken siehe fix2-221.test.js); dazu K1, K2 und K6 auf der App-Seite.
  * Das Kauf-Plugin selbst (K1-K4) prüft tools/pruefen-kauf.mjs gegen einen nachgebauten Play Store.
  */
 
@@ -31,7 +32,10 @@ function geraet({ status = null, spur220 = false, dateien = {}, lokal = {} } = {
     };
 }
 
-async function start(g, installation, { kaufAktiv = false, plattform = 'android', store = {} } = {}) {
+async function start(g, zeiten, { kaufAktiv = false, plattform = 'android', store = {} } = {}) {
+    // Wie KaufPlugin.java: Spuren zählen nur, wenn es keinen Pro-Stand gibt.
+    const ohneStand = !g.f['pro-status.json'];
+    const installation = { ...zeiten, altdaten: ohneStand && Object.keys(g.f).some((n) => /^abos.*\.json$/.test(n)), vorherBenutzt: ohneStand && zeiten.vorherBenutzt === true };
     const v = erzeugeProVerwaltung({
         plattform, dateien: g.dateien, lokal: g.lokal, zeitlimitMs: 50,
         store: {
@@ -47,11 +51,7 @@ async function start(g, installation, { kaufAktiv = false, plattform = 'android'
     await v.warteAufPruefung(500);
     return v;
 }
-const inst = (ersteInstallation, letzteAktualisierung = ersteInstallation, x = {}) => ({ ersteInstallation, letzteAktualisierung, vorherBenutzt: false, nebenprofil: false, kaufTest: false, ...x });
-
-test('Merkmal von 2.2.0: Der Schlüssel in pro.js ist der, den 2.2.0 bei jedem Start schreibt', () => {
-    assert.match(fs.readFileSync('src/pro.js', 'utf8'), new RegExp(`const SPUR_220_KEY = '${SICHERUNGSSTAND_KEY}'`));
-});
+const inst = (ersteInstallation, letzteAktualisierung = ersteInstallation, x = {}) => ({ ersteInstallation, letzteAktualisierung, vorherBenutzt: false, festgehalten: true, kaufTest: false, ...x });
 
 test('Frische Installation: nie Pro, egal ob die Uhr richtig geht, zurück- oder vorgestellt ist; 4. Eintrag gesperrt', async () => {
     for (const [name, zeit] of [['richtig', NACH], ['zurückgestellt vor den Stichtag', VOR], ['zurückgestellt auf 1970', 1000], ['24.12.2026', Date.UTC(2026, 11, 24, 20)], ['vorgestellt', Date.UTC(2031, 0, 1)]]) {
@@ -76,7 +76,7 @@ test('Frische Installation mit echtem Kauf: Pro von selbst (gleiches Konto) und 
 
 test('Update mit vorhandenem Pro (Bestand oder Kauf aus 2.1.0/2.2.0): bleibt, bei jeder Uhr und offline', async () => {
     for (const [name, x] of [['Bestand', { bestand: true, grund: 'installation' }], ['Daten', { bestand: true, grund: 'daten', dankGezeigt: true }], ['Kauf', { kauf: true }]]) {
-        for (const zeiten of [inst(VOR, UPDATE), inst(NACH, UPDATE), inst(NACH, VOR), inst(UPDATE)]) {
+        for (const zeiten of [inst(VOR, UPDATE), inst(NACH, UPDATE), inst(NACH, VOR)]) {
             for (const spur220 of [true, false]) {
                 const g = geraet({ status: stand(x), spur220 });
                 assert.equal((await start(g, zeiten)).info().pro, true, name);
@@ -87,41 +87,27 @@ test('Update mit vorhandenem Pro (Bestand oder Kauf aus 2.1.0/2.2.0): bleibt, be
     }
 });
 
-test('Update von 2.0.x mit Daten: Pro und Danke, bei jeder Uhr', async () => {
-    for (const zeiten of [inst(VOR, UPDATE), inst(Date.UTC(2028, 0, 1), UPDATE), inst(Date.UTC(2020, 0, 1), UPDATE)]) {
-        const v = await start(geraet({ dateien: { 'abos.json': '[]' } }), zeiten);
-        assert.deepEqual([v.info().grund, v.info().dankFaellig], ['bestand', true]);
+test('Update von 2.0.x mit Daten: Pro und Danke bei richtiger Uhr; passt das Datum nicht, kein Pro (Support)', async () => {
+    const v = await start(geraet({ dateien: { 'abos.json': '[]' } }), inst(VOR, UPDATE));
+    assert.deepEqual([v.info().grund, v.info().dankFaellig], ['bestand', true]);
+    for (const zeiten of [inst(Date.UTC(2028, 0, 1), UPDATE), inst(Date.UTC(2020, 0, 1), UPDATE)]) {
+        assert.equal((await start(geraet({ dateien: { 'abos.json': '[]' } }), zeiten)).info().grund, 'kostenlos');
     }
 });
 
-test('Update von 2.0.x ohne Daten: Uhr richtig, zurück- oder vorgestellt -> Pro, sobald die App einmal offen war', async () => {
-    for (const erste of [VOR, Date.UTC(2020, 0, 1), Date.UTC(2027, 0, 10), Date.UTC(2030, 0, 1)]) {
-        const v = await start(geraet(), inst(erste, UPDATE, { vorherBenutzt: true }));
-        assert.equal(v.info().grund, 'bestand', new Date(erste).toISOString());
+test('Update von 2.0.x ohne Daten: Pro, wenn die App schon offen war und das Datum passt; sonst Support', async () => {
+    assert.equal((await start(geraet(), inst(VOR, UPDATE, { vorherBenutzt: true }))).info().grund, 'bestand');
+    for (const erste of [Date.UTC(2020, 0, 1), Date.UTC(2027, 0, 10), Date.UTC(2030, 0, 1)]) {
+        assert.equal((await start(geraet(), inst(erste, UPDATE, { vorherBenutzt: true }))).info().grund, 'kostenlos', new Date(erste).toISOString());
     }
-    // Nie geöffnet: mit richtiger Uhr über das Datum, mit vorgestellter Uhr über "Update vor Installation".
-    assert.equal((await start(geraet(), inst(VOR, UPDATE))).info().grund, 'bestand');
-    assert.equal((await start(geraet(), inst(Date.UTC(2030, 0, 1), UPDATE))).info().grund, 'bestand');
+    assert.equal((await start(geraet(), inst(VOR, UPDATE))).info().grund, 'kostenlos', 'nie geöffnet: keine Spur');
 });
 
-test('Update von 2.1.0 ohne gespeichertes Pro (Uhr ging mehr als 2 Wochen vor): Pro, ohne auf die Uhr zu sehen', async () => {
-    for (const erste of [NACH, Date.UTC(2027, 5, 1)]) {
-        for (const letzte of [UPDATE, Date.UTC(2027, 8, 1)]) {
-            const v = await start(geraet({ status: stand({ angelegtAm: new Date(erste).toISOString() }) }), inst(erste, letzte));
-            assert.equal(v.info().grund, 'bestand');
-        }
+test('Update von 2.1.0 oder 2.2.0 ohne gespeichertes Pro: bleibt kostenlos, egal was die Uhr sagt', async () => {
+    for (const spur220 of [false, true]) for (const angelegt of [VOR, NACH, Date.UTC(2027, 5, 1)]) for (const erste of [VOR, NACH, Date.UTC(2027, 5, 1)]) for (const letzte of [NACH - 3 * TAG, UPDATE, Date.UTC(2027, 8, 1)]) {
+        const g = geraet({ status: stand({ angelegtAm: new Date(angelegt).toISOString() }), spur220 });
+        assert.equal((await start(g, inst(erste, letzte, { vorherBenutzt: true }))).info().grund, 'kostenlos');
     }
-});
-
-test('Update von 2.2.0, vor dem Stichtag installiert, Pro damals nicht gespeichert: Pro', async () => {
-    assert.equal((await start(geraet({ status: stand(), spur220: true }), inst(VOR, UPDATE))).info().grund, 'bestand', 'Installationsdatum');
-    assert.equal((await start(geraet({ status: stand({ angelegtAm: new Date(VOR).toISOString() }), spur220: true }), inst(NACH, UPDATE))).info().grund, 'bestand', 'erster Start vor dem Stichtag');
-});
-
-test('Alter Käufer mit 2.2.0, Uhr ging bei der Installation vor und ist wieder richtig: Pro', async () => {
-    const vorgestellt = Date.UTC(2027, 5, 1);
-    const v = await start(geraet({ status: stand({ angelegtAm: new Date(vorgestellt).toISOString() }), spur220: true }), inst(vorgestellt, UPDATE));
-    assert.equal(v.info().grund, 'bestand');
 });
 
 test('2.2.0 nach dem Stichtag kostenlos installiert -> Update: kein Pro (Uhr richtig oder vorgestellt)', async () => {
@@ -134,21 +120,12 @@ test('2.2.0 nach dem Stichtag kostenlos installiert -> Update: kein Pro (Uhr ric
     assert.equal((await start(geraet(), inst(NACH, UPDATE))).info().grund, 'kostenlos', 'nie geöffnet');
 });
 
-test('Grenzfälle, im Zweifel für den alten Käufer (im Bericht genannt)', async () => {
-    // 2.2.0 kostenlos, Uhr beim Update leicht zurückgestellt: sieht genauso aus wie ein Käufer, dessen Uhr vorging.
-    const g = geraet({ status: stand(), spur220: true });
-    assert.equal((await start(g, inst(NACH, NACH - 3 * TAG))).info().grund, 'bestand');
-    // Käufer mit 2.2.0, Uhr geht dauerhaft vor, keine älteren Spuren: nicht von einem kostenlosen Nutzer zu unterscheiden.
-    const h = geraet({ status: stand({ angelegtAm: new Date(NACH + 200 * TAG).toISOString() }), spur220: true });
-    assert.equal((await start(h, inst(NACH + 200 * TAG, UPDATE + 200 * TAG))).info().grund, 'kostenlos');
-});
-
 test('Neues Handy mit Google-Sicherung: alter Käufer behält Pro, kostenloser Nutzer bekommt keins, bei jeder Uhr', async () => {
     for (const zeit of [UPDATE, VOR, Date.UTC(2031, 0, 1)]) {
         const neu = inst(zeit);
         assert.equal((await start(geraet({ status: stand({ bestand: true, grund: 'installation' }), spur220: true }), neu)).info().grund, 'bestand', 'Stand aus 2.1.0/2.2.0');
         assert.equal((await start(geraet({ dateien: { 'abos.json': '[]' } }), neu)).info().grund, 'bestand', 'Daten aus 2.0.x');
-        assert.equal((await start(geraet({ status: stand({ kauf: true }), spur220: true }), neu)).info().grund, 'kauf', 'Käufer');
+        assert.equal((await start(geraet({ status: stand({ kauf: true }), spur220: true }), neu, { kaufAktiv: true })).info().grund, 'kauf', 'Käufer, gleiches Google-Konto');
         assert.equal((await start(geraet({ status: stand(), spur220: true }), neu)).info().grund, 'kostenlos', 'kostenlos aus 2.2.0');
         assert.equal((await start(geraet({ status: stand({ herkunftGeprueft: true }), spur220: true }), neu)).info().grund, 'kostenlos', 'kostenlos aus 2.2.1');
     }
@@ -162,7 +139,7 @@ test('Zeiten nicht lesbar: nichts entschieden, nur „offen“ gemerkt, nächste
     const g = geraet();
     const v = await start(g, inst(0));
     assert.equal(v.info().grund, 'unklar');
-    assert.deepEqual([v.info().pro, deuteZustand(g.f['pro-status.json']).herkunftOffen, deuteZustand(g.f['pro-status.json']).herkunftGeprueft], [false, { stand: false, nur210: false }, undefined]);
+    assert.deepEqual([v.info().pro, deuteZustand(g.f['pro-status.json']).herkunftOffen, deuteZustand(g.f['pro-status.json']).herkunftGeprueft], [false, true, undefined]);
     assert.equal((await start(g, inst(NACH))).info().grund, 'kostenlos');
     // installation() fehlt oder hängt: status() liefert dieselben Angaben
     const w = await start(geraet(), inst(VOR), { store: { installation: async () => { throw new Error('x'); } } });
@@ -178,10 +155,10 @@ test('Entscheidung wird gespeichert und wieder gelesen; auf dem iPhone kommt nic
     assert.equal(i.f['pro-status.json'].includes('herkunft'), false);
 });
 
-test('pruefeHerkunft: Schwelle für "Uhr geht gerade nach" und Stichtag', () => {
+test('pruefeHerkunft: ein Update vor dem Erscheinen von 2.2.1 entkräftet die Spur (Uhr geht nach)', () => {
     assert.ok(FRUEHESTES_UPDATE_221_MS < STICHTAG_GRENZE_ANDROID_MS);
-    const f = (letzte) => pruefeHerkunft({ gespeichert: deuteZustand(stand()), schluessel: [KEY, SICHERUNGSSTAND_KEY], installation: inst(NACH, letzte) }).grund;
-    assert.equal(f(FRUEHESTES_UPDATE_221_MS), 'installation');
+    const f = (letzte) => pruefeHerkunft(inst(VOR, letzte, { vorherBenutzt: true })).grund;
+    assert.equal(f(FRUEHESTES_UPDATE_221_MS), 'frueher');
     assert.equal(f(FRUEHESTES_UPDATE_221_MS - 1), null);
 });
 

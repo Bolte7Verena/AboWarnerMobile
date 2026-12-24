@@ -16,7 +16,7 @@ import { pruefeSicherung, dekodiereDatei, MAX_DATEIGROESSE_BYTES } from './siche
 import { ermittleHauptwaehrung, normalisiereWaehrung } from './waehrungen.js';
 import { fuelleWaehrungsAuswahl, waehrungsOptionen } from './waehrungsauswahl.js';
 import { erzeugeUebersichtPdf, dateinameUebersicht } from './uebersicht-pdf.js';
-import { setzeAnzahlEintraege, pruefeNeuenEintrag } from './pro-dialog.js';
+import { setzeAnzahlEintraege, pruefeNeuenEintrag, pruefeWiederherstellung } from './pro-dialog.js';
 import { markiereGekuendigt, nimmKuendigungZurueck, setzeBestaetigt, beantworte, wartetAufBestaetigung } from './kuendigungsbestaetigung.js';
 import { berechneErsparnis } from './ersparnis.js';
 import { ersparnisText, gekuendigtMeldung } from './ersparnistexte.js';
@@ -637,6 +637,12 @@ async function stelleSicherungWiederHer(datei) {
     const pruefung = pruefeSicherung(text);
     if (!pruefung.ok) {
         zeigeDatenStatus(pruefung.meldung, 'fehler');
+        return;
+    }
+
+    // Android: mehr als 3 Einträge kommen nur mit Pro zurück (pro.js, darfWiederherstellen).
+    if (!(await pruefeWiederherstellung(pruefung.abos.length, anzahlText(pruefung.abos.length)))) {
+        zeigeDatenStatus(t('daten.brauchtPro'));
         return;
     }
 

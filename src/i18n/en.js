@@ -188,6 +188,7 @@ export default {
     'daten.ersetzen': 'Replace',
     'daten.wiederherstellenKnopf': 'Restore',
     'daten.abgebrochen': 'Restore canceled. Nothing was changed.',
+    'daten.brauchtPro': 'Not restored: you need Pro for this many entries. Nothing was changed, and neither was the file.',
     'daten.wiederherstellenFehler': 'Restore failed. Please try again.',
     'daten.wiederhergestellt': 'Backup restored: {anzahl}.',
     'daten.pdfErstellt': 'PDF created: {pfad}',
@@ -238,6 +239,7 @@ export default {
     'pro.statusPro': 'Pro unlocked: unlimited subscriptions and contracts.',
     'pro.titel': 'Unlimited subscriptions with Pro',
     'pro.text': 'The free version lets you add up to {grenze} subscriptions or contracts, with all features. With Pro, you can add as many as you like.',
+    'pro.textSicherung': 'This backup contains {anzahl}. With the free version you can restore up to {grenze}, with Pro all of them. The backup file stays unchanged, so keep it. Bought the app before the switch? Then email us your proof of purchase at kontakt@appvektor.com.',
     'pro.zusatz': 'One-time purchase, not a subscription. As before, your data stays only on your device.',
     'pro.kaufen': 'Unlock unlimited – {preis}',
     'pro.kaufenOhnePreis': 'Unlock unlimited',
@@ -254,7 +256,7 @@ export default {
     'pro.fehler': 'The purchase didn’t go through. Please try again later.',
     'pro.wiederhergestellt': 'Pro has been restored. You can now add unlimited subscriptions and contracts.',
     'pro.nichtGefundenIos': 'No Pro purchase was found for this Apple Account. Are you signed in with the same Apple Account you used for the purchase? Bought the app before the switch? Email us at kontakt@appvektor.com and we’ll help you.',
-    'pro.nichtGefundenAndroid': 'No Pro purchase was found for this Google Account. Are you signed in to the Play Store with the same account you used for the purchase? Bought the app before the switch? Email us at kontakt@appvektor.com and we’ll help you.',
+    'pro.nichtGefundenAndroid': 'No Pro purchase was found for this Google Account. Are you signed in to the Play Store with the same account you used for the purchase? Bought the app before the switch? Email us your proof of purchase at kontakt@appvektor.com and we’ll help you.',
     'pro.nichtErreichbarIos': 'Can’t connect to the App Store. Please try again with an internet connection.',
     'pro.nichtErreichbarAndroid': 'Can’t connect to Google Play. Please try again with an internet connection.',
     'pro.dankTitel': 'Thank you!',
@@ -428,7 +430,7 @@ export default {
                 <h3>2. Purpose of processing and data processed</h3>
                 <p>Abo-Warner Pro only processes the data you enter yourself (subscription name, cost, category, payment dates and notice periods and, if you enter them, contract number, customer number, the provider’s address and your sender details for the cancellation letter). This data is stored only locally in the app’s private area on your device: your subscriptions in a file, your sender details in the app’s local storage. There the app also automatically keeps a safety copy of this file so that your subscriptions can be restored if the file is damaged. The app does not transmit this data to AppVektor or to any third party.</p>
                 <p><strong>Scan from photo (optional):</strong> only when you tap “Scan from photo” and then “Take photo” or “Choose image” does the app open your device’s camera or image picker; only then may your device ask for permission. The image is analyzed exclusively on your device (iPhone: Apple’s “Vision” text recognition, which is part of the operating system; Android: the Tesseract text recognition included in the app). It is not saved and not transmitted; temporary files are deleted after reading. The recognized details are only entered into the form as suggestions and are saved only when you tap “Save subscription” yourself. Nothing is transmitted to AppVektor or to any third party.</p>
-                <p><strong>In-app purchase (optional):</strong> if you buy Pro, the purchase is handled by Apple (App Store) or Google (Google Play); their privacy policies apply. To do this, the app asks the App Store or Google Play on your device whether a purchase exists and checks since when the app has been purchased or installed and, on Android, whether an earlier version was already on the device. Only the Pro status is stored on your device: whether Pro is unlocked, for what reason (purchase or earlier version), whether the one-time thank-you message has been shown, when this status was created and, on Android, whether the check for an earlier version is done and whether Google Play has responded yet. For this check, the app on Android records once what it found when first opened from version 2.2.1 onwards: the time of installation and of the last update, the version number and whether the app had been opened before. The app does not transfer any data to AppVektor; from Apple or Google, AppVektor only receives the purchase information that they pass on to app providers. On Android, Google’s purchase interface contains a logging service from Google; the app has no internet permission, so this service cannot send anything from within the app.</p>
+                <p><strong>In-app purchase (optional):</strong> if you buy Pro, the purchase is handled by Apple (App Store) or Google (Google Play); their privacy policies apply. To do this, the app asks the App Store or Google Play on your device whether a purchase exists and checks since when the app has been purchased or installed and, on Android, whether an earlier version was already on the device. Only the Pro status is stored on your device: whether Pro is unlocked, for what reason (purchase or earlier version), whether the one-time thank-you message has been shown, when this status was created and, on Android, whether the check for an earlier version is done, whether Google Play has responded yet, how many times in a row Google Play did not find a stored purchase and which installation this status belongs to (time of installation). For this check, the app on Android records once what it found when first opened from version 2.2.1 onwards: the time of installation and of the last update, whether the app had been opened before and whether there were already entries from an earlier version. The app does not transfer any data to AppVektor; from Apple or Google, AppVektor only receives the purchase information that they pass on to app providers. On Android, Google’s purchase interface contains a logging service from Google; the app has no internet permission, so this service cannot send anything from within the app.</p>
 
                 <p><strong>Backups (optional):</strong> if you tap “Create backup” or “Back up by email”, the app creates a file on your device containing all your entries, including contract number, customer number and the provider’s address. With “Back up by email”, the app hands this file as an attachment to your device’s email app, or to the share menu if there is none. On Android, the app shows the email apps on your device with their name and icon so you can choose. It reads this information only for the selection and does not store it. The app itself does not send anything. You decide in your email app whether the email is sent and to whom. If you send it, your email provider transmits it and it is then in your mailbox (e.g., in the “Sent” folder) until you delete it; your email provider’s privacy policy applies to this. AppVektor does not receive the file. So that the app can remind you to back up, it stores in the app’s local storage only when and how you last backed up, when something was last changed, since when entries have existed and whether you chose “Later”. On Android, after opening an email app or another app, the app asks whether you sent or saved the backup. Until you answer, it remembers only the way and the time for this.</p>
 
@@ -488,7 +490,7 @@ export default {
                         <ol>
                             <li>On your old phone: at the bottom under “Back up your data”, tap “Back up by email” and email it to yourself. If your old phone is gone, see “My data is gone. What now?”.</li>
                             <li>On your new phone: install Abo-Warner Pro, open the email and save the attached file.</li>
-                            <li>In the app, tap “Restore backup” and choose the file.</li>
+                            <li>In the app, tap “Restore backup” and choose the file. If it holds more entries than are free, you need Pro first on Android.</li>
                             <li>If you have Pro, tap “Restore purchases”. More under “Free or Pro?”.</li>
                         </ol>
                     </div>
@@ -568,9 +570,9 @@ export default {
                     <div class="hilfe-antwort">
                         <p>Up to {grenze} subscriptions or contracts are free, with all features, and for more there’s Pro, a one-time purchase, not a subscription. You’ll find “Unlock unlimited” and “Restore purchases” at the very bottom under “Back up your data”.</p>
                         <ul>
-                            <li><strong>Bought Pro in the app:</strong> tap “Restore purchases” on any device. Sign in with the same Apple Account or Google Account you used for the purchase.</li>
-                            <li><strong>Had the app before the switch:</strong> you have Pro automatically after an update, or via “Restore purchases” after reinstalling on iPhone. If Pro is still missing, email us at kontakt@appvektor.com and we’ll help you.</li>
-                            <li><strong>Android:</strong> with Google backup, Pro usually returns on a new phone, otherwise the app can’t detect your purchase from before the switch. In that case, please write to kontakt@appvektor.com with the order number from your Google Play purchase confirmation (it starts with “GPA.”).</li>
+                            <li><strong>Bought Pro in the app:</strong> tap “Restore purchases” on any device, signed in with the Apple or Google Account you used. If the purchase is refunded, Pro ends and your entries stay.</li>
+                            <li><strong>Had the app before the switch:</strong> you have Pro automatically after an update, or via “Restore purchases” after reinstalling on iPhone. If Pro is still missing, email us your proof of purchase at kontakt@appvektor.com and we’ll help you.</li>
+                            <li><strong>Android:</strong> with Google backup, Pro usually returns on a new phone, otherwise the app can’t detect your purchase from before the switch. If you don’t have Pro, write to kontakt@appvektor.com with your proof of purchase: the Google Play order number (starting with “GPA.”).</li>
                         </ul>
                     </div>
                 </details>
