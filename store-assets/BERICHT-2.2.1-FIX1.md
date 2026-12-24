@@ -2,6 +2,8 @@ Fertig.
 
 # Bericht 2.2.1, Behebung des Prüfberichts (nur Android, vc12)
 
+**Nachtrag 24.12.2026:** vc12 wurde nie veröffentlicht und ist durch vc13 ersetzt. Die offenen Punkte 1 und 3 sind dort geschlossen. Das Eintragen von `ERSCHEINEN_221_MS` entfällt. Es gilt `BERICHT-2.2.1-FIX2.md`.
+
 Stand 24.12.2026, Zweig `update-2.2.1`. Fehler 1 bis 8 aus `PRUEFBERICHT-2.2.1.md` sind bearbeitet, Reste stehen unter „Was offen bleibt“. Nichts hochgeladen, nichts eingereicht, Webseite nicht veröffentlicht. Auf einem echten Handy ist noch nichts geprüft.
 
 **Paket:** `builds/AboWarnerPro-2.2.1-release-vc12.aab` (22.334.159 Bytes), Version 2.2.1, versionCode 12, gebaut aus Commit `864e703`

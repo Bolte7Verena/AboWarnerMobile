@@ -485,7 +485,7 @@ Geprüft im Code von update-2.0.2. Noch nicht in den Stores.
 - [ ] App auf kostenlos stellen, spätestens am 26.12.2026 (Jens; endgültig)
 - [x] In 2.2.1 behoben: K1 „gehört dir schon“ bei ausstehender Zahlung schaltet Pro ohne Bezahlung frei (KaufPlugin.java 295–296 und 392)
 - [x] In 2.2.1 behoben: K2 bis K8 aus dem Bericht (Nachfrage beim Zurückkehren, abgerissene Verbindung, späte Bestätigung, Uhr bei der Installation, Hilfesatz zum iPhone, enger Kaufen-Knopf, alter Kommentar)
-- [ ] Am echten Handy: echter Kauf, langsame Testkarte mit zweitem Tipp (K1), jetzt mit vc12
+- [ ] Am echten Handy: echter Kauf, langsame Testkarte mit zweitem Tipp (K1), jetzt mit vc13
 
 **Update 2.2.1 – Kauf und Pro-Regeln, nur Android, Paket vc11 (24.12.2026, Zweig update-2.2.1; Bericht store-assets/BERICHT-2.2.1.md; nichts hochgeladen, nichts eingereicht)**
 - [x] K1: „gehört dir schon“ fragt erst die Käufe bei Google ab; Pro nur, wenn wirklich bezahlt ist; sonst „Zahlung steht noch aus“ oder eine verständliche Meldung
@@ -509,10 +509,23 @@ Geprüft im Code von update-2.0.2. Noch nicht in den Stores.
 - [x] Neuer Prüflauf tools/pruefen-221.mjs (wartet auf das Fenster statt feste Zeit) und tests/fix1-221.test.js
 - [x] Paket builds/AboWarnerPro-2.2.1-release-vc12.aab, SHA-256 4345ae4641d4dead0a159174ef63cd30065aff4552e5b3a2ab06c50e3d067452; Kauf-Test aus
 - [x] Webseite: Datenschutz 2.2.1 in 5 Sprachen vorbereitet (Zweig datenschutz-2.2.0, c582dd7), nicht veröffentlicht
-- [ ] vc12 in der Play Console hochladen (Entscheidung Jens)
+- [x] vc12 nicht ausgeliefert, ersetzt durch vc13
 - [ ] Webseite: datenschutz-2.2.0 veröffentlichen, am besten zusammen mit 2.2.1 (Entscheidung Jens)
 - [ ] Webseiten-Zweig kostenlos-pro: enthält noch die alten Zahlen, vor dem Veröffentlichen datenschutz-2.2.0 neu einspielen
-- [ ] VOR DEM BAU DER NÄCHSTEN VERSION: Zeitpunkt, zu dem 2.2.1 erschienen ist, in src/pro.js eintragen (ERSCHEINEN_221_MS), sonst schlägt ein Test fehl
+- [x] Entfallen (vc13): Zeitpunkt des Erscheinens von 2.2.1 in src/pro.js eintragen (ERSCHEINEN_221_MS gibt es nicht mehr)
+
+**Update 2.2.1 – Schlupflöcher geschlossen, nur Android, Paket vc13 (24.12.2026, Zweig update-2.2.1; Bericht store-assets/BERICHT-2.2.1-FIX2.md; nichts hochgeladen, nichts eingereicht)**
+- [x] Neue Regel (Entscheidung Jens): im Zweifel kein geschenktes Pro; ein Datum allein gibt nie Pro; was 2.1.0/2.2.0 als kostenlos gespeichert hat, bleibt kostenlos
+- [x] 13 Schlupflöcher gefunden und geschlossen, je Loch ein Test (tests/fix2-221.test.js); Gegenprobe mit vc12: alle 13 fallen durch
+- [x] Sicherung mit mehr als 3 Einträgen wiederherstellen: auf Android nur mit Pro, sonst Kauf-Fenster (iPhone unverändert)
+- [x] Erstatteter Kauf: Pro endet nach 3 App-Starts, bei denen Google Play erreichbar ist und den Kauf nicht findet; Einträge bleiben; offline zählt nie
+- [x] Gekauftes Pro auf einem anderen Handy gilt erst, wenn Google Play es bestätigt
+- [x] Grenze 3 wird zusätzlich direkt vor dem Speichern geprüft
+- [x] Hilfe, Datenschutz und Versionshinweise in 5 Sprachen angepasst; alte Käufer ohne Pro schreiben mit Kaufnachweis an den Support
+- [x] Paket builds/AboWarnerPro-2.2.1-release-vc13.aab, SHA-256 c334838a585c31431043cdf65bb0c3b01dffbbf84ee5046576c96fe622c77c43; Kauf-Test aus
+- [x] Webseite: Datenschutz zu vc13 in 5 Sprachen vorbereitet (Zweig datenschutz-2.2.0, 37f37e6), nicht veröffentlicht
+- [ ] vc13 in der Play Console hochladen (Entscheidung Jens; bis dahin verschenkt 2.2.0 weiter Pro)
+- [ ] Am echten Handy: echter Kauf, Erstattung und danach 3 Starts, Google-Sicherung auf ein zweites Handy
 
 
 ## 4. Vor dem Start in den Stores (kein App-Code, nur zur Übersicht)
