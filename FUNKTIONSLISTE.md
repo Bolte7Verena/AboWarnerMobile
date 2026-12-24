@@ -483,9 +483,23 @@ Geprüft im Code von update-2.0.2. Noch nicht in den Stores.
 - [x] Paket vc10 geprüft (App-Code = Commit 351cd41): Grenze 3, Kauf, Stichtag, Texte in 5 Sprachen. Ergebnis: Kann auf kostenlos gestellt werden
 - [ ] Vor dem Umstellen in der Play Console: 2.2.0 zu 100 % ausgerollt, pro_unbegrenzt aktiv mit Preis in allen Ländern
 - [ ] App auf kostenlos stellen, spätestens am 26.12.2026 (Jens; endgültig)
-- [ ] Nächstes Update, zuerst: K1 „gehört dir schon“ bei ausstehender Zahlung schaltet Pro ohne Bezahlung frei (KaufPlugin.java 295–296 und 392)
-- [ ] Nächstes Update: K2 bis K8 aus dem Bericht (Nachfrage beim Zurückkehren, abgerissene Verbindung, späte Bestätigung, Uhr bei der Installation, Hilfesatz zum iPhone, enger Kaufen-Knopf, alter Kommentar)
-- [ ] Am echten Handy: echter Kauf mit vc10, langsame Testkarte mit zweitem Tipp (K1)
+- [x] In 2.2.1 behoben: K1 „gehört dir schon“ bei ausstehender Zahlung schaltet Pro ohne Bezahlung frei (KaufPlugin.java 295–296 und 392)
+- [x] In 2.2.1 behoben: K2 bis K8 aus dem Bericht (Nachfrage beim Zurückkehren, abgerissene Verbindung, späte Bestätigung, Uhr bei der Installation, Hilfesatz zum iPhone, enger Kaufen-Knopf, alter Kommentar)
+- [ ] Am echten Handy: echter Kauf, langsame Testkarte mit zweitem Tipp (K1), jetzt mit vc11
+
+**Update 2.2.1 – Kauf und Pro-Regeln, nur Android, Paket vc11 (24.12.2026, Zweig update-2.2.1; Bericht store-assets/BERICHT-2.2.1.md; nichts hochgeladen, nichts eingereicht)**
+- [x] K1: „gehört dir schon“ fragt erst die Käufe bei Google ab; Pro nur, wenn wirklich bezahlt ist; sonst „Zahlung steht noch aus“ oder eine verständliche Meldung
+- [x] K2: Rückkehr in die App fragt Käufe neu ab, bezahlte Zahlung schaltet Pro ohne Neustart frei
+- [x] K3: abgerissene Verbindung zu Google Play: neuer Versuch, feste Fristen, kein endloses „Einen Moment …“
+- [x] K4: Kaufbestätigung an Google wird begrenzt wiederholt, auch beim Zurückkehren
+- [x] K5: frische Installation bekommt nie mehr automatisch Pro, egal wie die Uhr steht; Updates, Google-Sicherung und echte Käufe behalten Pro
+- [x] K6: Hilfe „Kostenlos oder Pro?“ trennt iPhone und Android; Datenschutz in der App um die neue Prüfung ergänzt (5 Sprachen)
+- [x] K7: Kaufen-Knopf bei 320 px mit genug Rand; K8: Kommentar in build.gradle
+- [x] Neues Prüfwerkzeug tools/pruefen-kauf.mjs (nachgebauter Play Store) und tests/kostenlos-221.test.js
+- [x] Paket builds/AboWarnerPro-2.2.1-release-vc11.aab, SHA-256 c34dae82c4a8b48ae77cb6248c620e2430b00493f220acb16e053d5513114e2c; Kauf-Test aus
+- [x] Versionshinweise in 5 Sprachen und ein neuer Satz für die Google-Beschreibung (store-assets/store-texte-2.2.1.md)
+- [ ] vc11 in der Play Console hochladen (Entscheidung Jens)
+- [ ] Webseite: Datenschutz um dieselben zwei Ergänzungen zum In-App-Kauf erweitern (Android: Prüfung auf eine frühere Version)
 
 
 ## 4. Vor dem Start in den Stores (kein App-Code, nur zur Übersicht)
