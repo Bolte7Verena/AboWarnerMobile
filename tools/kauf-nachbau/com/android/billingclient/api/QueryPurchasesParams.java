@@ -1,0 +1,1 @@
+package com.android.billingclient.api; public final class QueryPurchasesParams{ public String t; public static Builder newBuilder(){return new Builder();} public static class Builder{ QueryPurchasesParams p=new QueryPurchasesParams(); public Builder setProductType(String t){p.t=t;return this;} public QueryPurchasesParams build(){return p;} } }

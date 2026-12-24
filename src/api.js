@@ -91,6 +91,8 @@ const lokal = {
 
 const kaufStore = Capacitor.isNativePlatform() ? {
     status: () => Kauf.status(),
+    // Nur Android (ab 2.2.1): frische Installation oder Update? Siehe pruefeHerkunft in pro.js.
+    ...(Capacitor.getPlatform() === 'android' ? { installation: () => Kauf.installation() } : {}),
     produkt: () => Kauf.produkt(),
     kaufe: () => Kauf.kaufe(),
     wiederherstellen: () => Kauf.wiederherstellen(),

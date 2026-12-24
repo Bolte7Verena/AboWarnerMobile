@@ -1,0 +1,1 @@
+package com.android.billingclient.api; public final class AcknowledgePurchaseParams{ public String t; public static Builder newBuilder(){return new Builder();} public static final class Builder{ AcknowledgePurchaseParams p=new AcknowledgePurchaseParams(); public Builder setPurchaseToken(String t){p.t=t;return this;} public AcknowledgePurchaseParams build(){return p;} } }

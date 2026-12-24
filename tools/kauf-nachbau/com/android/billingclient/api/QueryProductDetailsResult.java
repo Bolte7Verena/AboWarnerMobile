@@ -1,0 +1,1 @@
+package com.android.billingclient.api; import java.util.*; public final class QueryProductDetailsResult{ public List<ProductDetails> l=new ArrayList<>(); public List<ProductDetails> getProductDetailsList(){return l;} }

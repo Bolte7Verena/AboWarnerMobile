@@ -1,11 +1,13 @@
 package com.abowarner.pro;
 
 import android.app.Activity;
+import android.content.Context;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.UserManager;
 
 import com.android.billingclient.api.AcknowledgePurchaseParams;
 import com.android.billingclient.api.BillingClient;
@@ -24,9 +26,12 @@ import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
 
+import java.io.File;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 /**
  * Kostenlos + Pro (ab 2.1.0): In-App-Kauf "pro_unbegrenzt" direkt über Google
@@ -39,13 +44,19 @@ import java.util.List;
  * aus der App heraus kann der Dienst deshalb nichts senden.
  *
  * Methoden (Rückgaben siehe src/pro.js):
- *   status()           Kauf aktiv (true/false, null = unbekannt) + erstes Installationsdatum
- *                      + kaufTest (true nur im Kauf-Test-Build, siehe build.gradle AWP_KAUF_TEST)
+ *   installation()     Angaben zur Installation, sofort und ohne Play Store: erste Installation,
+ *                      letzte Aktualisierung, vorherBenutzt, nebenprofil, kaufTest
+ *                      (true nur im Kauf-Test-Build, siehe build.gradle AWP_KAUF_TEST)
+ *   status()           Kauf aktiv (true/false, null = unbekannt) + Angaben wie installation()
  *   produkt()          Preis aus Google Play
  *   kaufe()            Kauf starten
- *   wiederherstellen() Käufe neu abfragen
+ *   wiederherstellen() Käufe neu abfragen ("ausstehend": Zahlung läuft noch)
  * Ereignis "kaufGeaendert": Kauf kam außerhalb des Kauf-Dialogs an (z.B. ausstehende
- * Zahlung wurde bestätigt).
+ * Zahlung wurde bestätigt, auch während die App im Hintergrund lag).
+ *
+ * Regel (ab 2.2.1): Pro gibt es nur für einen Kauf, den Google mit dem Zustand PURCHASED
+ * liefert. "Gehört dir schon" (ITEM_ALREADY_OWNED) kommt auch bei einer noch nicht
+ * bezahlten Zahlung (PENDING) und schaltet deshalb nie selbst frei, siehe pruefeVorhandenenKauf.
  *
  * Erstattungen: Google meldet sie auf dem Gerät nicht ausdrücklich (erstattete Käufe
  * fehlen nur in der Abfrage, genau wie bei einem anderen Konto). Deshalb meldet dieses
@@ -56,11 +67,25 @@ public class KaufPlugin extends Plugin implements PurchasesUpdatedListener {
 
     static final String PRODUKT_ID = "pro_unbegrenzt";
 
-    private BillingClient client;
+    private volatile BillingClient client;
     // Wartende Aufrufe, bis die Verbindung zum Play Store steht.
-    private final List<Runnable> wartend = new ArrayList<>();
-    private final List<Fehlerfall> fehlerBeiAbbruch = new ArrayList<>();
+    private final List<Wartender> wartend = new ArrayList<>();
     private boolean verbindet = false;
+    // Nummer des laufenden Verbindungsversuchs: Antworten älterer Versuche zählen nicht mehr.
+    private int versuchNr = 0;
+    private Runnable versuchFrist;
+    private static final int VERBINDUNGS_VERSUCHE = 2;
+    private static final long VERSUCH_FRIST_MS = 5000;
+    private static final long NEUER_VERSUCH_NACH_MS = 500;
+    // Jede Abfrage ist spätestens dann beantwortet, auch wenn Google nie antwortet
+    // (kürzer als das Zeitlimit von 15 s in src/pro.js).
+    private static final long ABFRAGE_FRIST_MS = 14000;
+    // Kaufbestätigung an Google: Wiederholungen, solange die App läuft. Danach beim
+    // nächsten Zurückkehren in die App und bei jedem Start.
+    private static final long[] BESTAETIGUNG_NOCHMAL_NACH_MS = { 2000, 10000, 60000 };
+    private final Set<String> bestaetigungLaeuft = new HashSet<>();
+    // Erste Abfrage beim Start gestellt? Vorher fragt das Zurückkehren nicht selbst nach.
+    private boolean statusGefragt = false;
     // Laufender Kauf (höchstens einer).
     private PluginCall kaufAufruf;
     // Kauf-Fenster von Google wurde geöffnet (für die Prüfung beim Zurückkehren).
@@ -72,12 +97,37 @@ public class KaufPlugin extends Plugin implements PurchasesUpdatedListener {
     private final Handler haupt = new Handler(Looper.getMainLooper());
 
     interface Fehlerfall {
-        void fehler(BillingResult ergebnis);
+        void fehler();
+    }
+
+    private static final class Wartender {
+        final Runnable aufgabe;
+        final Fehlerfall fehler;
+
+        Wartender(Runnable aufgabe, Fehlerfall fehler) {
+            this.aufgabe = aufgabe;
+            this.fehler = fehler;
+        }
+    }
+
+    // Sorgt dafür, dass eine Abfrage genau einmal beantwortet wird (Antwort, Fehler oder Frist).
+    private static final class Einmal {
+        private boolean vergeben = false;
+
+        synchronized boolean nimm() {
+            if (vergeben) return false;
+            vergeben = true;
+            return true;
+        }
     }
 
     @Override
     public void load() {
-        client = BillingClient.newBuilder(getContext())
+        client = neuerClient();
+    }
+
+    private BillingClient neuerClient() {
+        return BillingClient.newBuilder(getContext())
             .setListener(this)
             .enablePendingPurchases(PendingPurchasesParams.newBuilder().enableOneTimeProducts().build())
             .enableAutoServiceReconnection()
@@ -86,58 +136,167 @@ public class KaufPlugin extends Plugin implements PurchasesUpdatedListener {
 
     @Override
     protected void handleOnDestroy() {
+        haupt.removeCallbacksAndMessages(null);
         if (client != null) client.endConnection();
     }
 
-    // Führt aufgabe aus, sobald die Verbindung steht; sonst fehler.
-    private synchronized void mitVerbindung(Runnable aufgabe, Fehlerfall fehler) {
-        if (client.isReady()) {
-            aufgabe.run();
-            return;
+    // Führt aufgabe aus, sobald die Verbindung steht; sonst fehler. Genau eins von beiden.
+    private void mitVerbindung(Runnable aufgabe, Fehlerfall fehler) {
+        boolean bereit;
+        synchronized (this) {
+            bereit = client.isReady();
+            if (!bereit) {
+                wartend.add(new Wartender(aufgabe, fehler));
+                if (verbindet) return;
+                verbindet = true;
+            }
         }
-        wartend.add(aufgabe);
-        fehlerBeiAbbruch.add(fehler);
-        if (verbindet) return;
-        verbindet = true;
-        client.startConnection(new BillingClientStateListener() {
-            @Override
-            public void onBillingSetupFinished(BillingResult ergebnis) {
-                List<Runnable> aufgaben;
-                List<Fehlerfall> fehlerfaelle;
-                synchronized (KaufPlugin.this) {
-                    verbindet = false;
-                    aufgaben = new ArrayList<>(wartend);
-                    fehlerfaelle = new ArrayList<>(fehlerBeiAbbruch);
-                    wartend.clear();
-                    fehlerBeiAbbruch.clear();
-                }
-                if (ergebnis.getResponseCode() == BillingClient.BillingResponseCode.OK) {
-                    for (Runnable r : aufgaben) r.run();
-                } else {
-                    for (Fehlerfall f : fehlerfaelle) f.fehler(ergebnis);
-                }
-            }
-
-            @Override
-            public void onBillingServiceDisconnected() {
-                // enableAutoServiceReconnection verbindet beim nächsten Aufruf neu.
-            }
-        });
+        if (bereit) aufgabe.run();
+        else verbinde(1);
     }
 
-    private long ersteInstallation() {
-        try {
-            PackageManager pm = getContext().getPackageManager();
-            PackageInfo info;
-            if (Build.VERSION.SDK_INT >= 33) {
-                info = pm.getPackageInfo(getContext().getPackageName(), PackageManager.PackageInfoFlags.of(0));
-            } else {
-                info = pm.getPackageInfo(getContext().getPackageName(), 0);
-            }
-            return info.firstInstallTime;
-        } catch (Exception e) {
-            return 0;
+    private void verbinde(int versuch) {
+        final BillingClient ziel;
+        final int nr;
+        final Runnable frist;
+        synchronized (this) {
+            nr = ++versuchNr;
+            ziel = client;
+            frist = () -> versuchGescheitert(ziel, nr, versuch, true);
+            versuchFrist = frist;
         }
+        haupt.postDelayed(frist, VERSUCH_FRIST_MS);
+        try {
+            ziel.startConnection(new BillingClientStateListener() {
+                @Override
+                public void onBillingSetupFinished(BillingResult ergebnis) {
+                    int code = ergebnis.getResponseCode();
+                    if (code == BillingClient.BillingResponseCode.OK) {
+                        verbindungFertig(ziel, true);
+                    } else if (code == BillingClient.BillingResponseCode.DEVELOPER_ERROR) {
+                        // "Verbindet gerade schon" (Googles Bibliothek verbindet selbst neu):
+                        // auf diese Verbindung warten, die Frist läuft weiter.
+                        return;
+                    } else {
+                        boolean vorhanden = code != BillingClient.BillingResponseCode.BILLING_UNAVAILABLE
+                            && code != BillingClient.BillingResponseCode.FEATURE_NOT_SUPPORTED;
+                        // Kein Play Store auf dem Gerät: ein zweiter Versuch ändert nichts.
+                        versuchGescheitert(ziel, nr, vorhanden ? versuch : VERBINDUNGS_VERSUCHE, false);
+                    }
+                }
+
+                @Override
+                public void onBillingServiceDisconnected() {
+                    // Während des Aufbaus: neuer Versuch. Später abgerissen: Der Versuch ist
+                    // dann schon abgeschlossen, der nächste Aufruf verbindet neu.
+                    versuchGescheitert(ziel, nr, versuch, false);
+                }
+            });
+        } catch (RuntimeException e) {
+            versuchGescheitert(ziel, nr, versuch, true);
+        }
+    }
+
+    private void versuchGescheitert(BillingClient ziel, int nr, int versuch, boolean haengt) {
+        BillingClient alt = null;
+        synchronized (this) {
+            if (!verbindet || ziel != client || nr != versuchNr) return;
+            versuchNr++; // weitere Meldungen dieses Versuchs zählen nicht mehr
+            haupt.removeCallbacks(versuchFrist);
+            if (haengt) {
+                // Der alte Client bleibt sonst in "verbindet gerade" stecken.
+                alt = client;
+                client = neuerClient();
+            }
+        }
+        if (alt != null) {
+            try {
+                alt.endConnection();
+            } catch (RuntimeException e) {
+                // schon beendet
+            }
+        }
+        if (versuch < VERBINDUNGS_VERSUCHE) {
+            haupt.postDelayed(() -> {
+                synchronized (KaufPlugin.this) {
+                    if (!verbindet) return; // inzwischen doch verbunden
+                }
+                verbinde(versuch + 1);
+            }, NEUER_VERSUCH_NACH_MS);
+        } else {
+            synchronized (this) {
+                ziel = client;
+            }
+            verbindungFertig(ziel, false);
+        }
+    }
+
+    private void verbindungFertig(BillingClient ziel, boolean ok) {
+        List<Wartender> alle;
+        synchronized (this) {
+            if (!verbindet || ziel != client) return;
+            verbindet = false;
+            versuchNr++;
+            haupt.removeCallbacks(versuchFrist);
+            alle = new ArrayList<>(wartend);
+            wartend.clear();
+        }
+        for (Wartender w : alle) {
+            if (ok) w.aufgabe.run();
+            else w.fehler.fehler();
+        }
+    }
+
+    // Vor dem Start der WebView (MainActivity): War die App auf diesem Gerät schon einmal
+    // offen? Dann gibt es den Ordner der WebView bereits. Nur einmal je App-Prozess fragen,
+    // danach hat dieser Start ihn selbst angelegt.
+    private static Boolean vorherBenutzt;
+
+    static synchronized void merkeVorherigeNutzung(Context context) {
+        if (vorherBenutzt != null) return;
+        try {
+            vorherBenutzt = new File(context.getApplicationInfo().dataDir, "app_webview").exists();
+        } catch (RuntimeException e) {
+            vorherBenutzt = false;
+        }
+    }
+
+    // Angaben für die Frage "frische Installation oder Update?" (src/pro.js, pruefeHerkunft).
+    // Android setzt bei einer frischen Installation beide Zeiten auf denselben Wert und ändert
+    // bei einem Update nur lastUpdateTime (AOSP, ScanPackageUtils.scanPackageOnly).
+    private void schreibeInstallation(JSObject antwort) {
+        long erste = 0;
+        long letzte = 0;
+        try {
+            PackageInfo info = paketInfo();
+            erste = info.firstInstallTime;
+            letzte = info.lastUpdateTime;
+        } catch (Exception e) {
+            // 0 = unbekannt
+        }
+        boolean nebenprofil = false;
+        try {
+            // Zweites Nutzerkonto oder Arbeitsprofil: Dort kann lastUpdateTime zur
+            // Installation eines anderen Kontos gehören.
+            UserManager nutzer = (UserManager) getContext().getSystemService(Context.USER_SERVICE);
+            nebenprofil = nutzer != null && !nutzer.isSystemUser();
+        } catch (RuntimeException e) {
+            // im Zweifel normales Konto
+        }
+        antwort.put("ersteInstallation", erste);
+        antwort.put("letzteAktualisierung", letzte);
+        antwort.put("vorherBenutzt", vorherBenutzt != null && vorherBenutzt);
+        antwort.put("nebenprofil", nebenprofil);
+        // Nur im Kauf-Test-Build true (beim Bauen gesetzt, nie im Code fest).
+        antwort.put("kaufTest", BuildConfig.KAUF_TEST);
+    }
+
+    private PackageInfo paketInfo() throws PackageManager.NameNotFoundException {
+        PackageManager pm = getContext().getPackageManager();
+        if (Build.VERSION.SDK_INT >= 33) {
+            return pm.getPackageInfo(getContext().getPackageName(), PackageManager.PackageInfoFlags.of(0));
+        }
+        return pm.getPackageInfo(getContext().getPackageName(), 0);
     }
 
     private static boolean enthaeltPro(Purchase kauf) {
@@ -149,76 +308,167 @@ public class KaufPlugin extends Plugin implements PurchasesUpdatedListener {
         return false;
     }
 
-    private static boolean istPro(Purchase kauf) {
-        return enthaeltPro(kauf) && kauf.getPurchaseState() == Purchase.PurchaseState.PURCHASED;
-    }
-
     // Google erstattet Käufe automatisch, die nicht innerhalb von 3 Tagen bestätigt werden.
     private void bestaetige(Purchase kauf) {
         if (kauf.isAcknowledged() || kauf.getPurchaseState() != Purchase.PurchaseState.PURCHASED) return;
-        AcknowledgePurchaseParams params = AcknowledgePurchaseParams.newBuilder().setPurchaseToken(kauf.getPurchaseToken()).build();
-        client.acknowledgePurchase(params, ergebnis -> {
-            // Schlägt es fehl, wird es beim nächsten Start erneut versucht (status()).
+        String token = kauf.getPurchaseToken();
+        synchronized (this) {
+            if (!bestaetigungLaeuft.add(token)) return; // läuft schon
+        }
+        versucheBestaetigung(token, 0);
+    }
+
+    private void versucheBestaetigung(String token, int versuch) {
+        Einmal einmal = new Einmal();
+        Runnable frist = () -> {
+            if (einmal.nimm()) bestaetigungGescheitert(token, versuch);
+        };
+        haupt.postDelayed(frist, ABFRAGE_FRIST_MS);
+        mitVerbindung(() -> {
+            AcknowledgePurchaseParams params = AcknowledgePurchaseParams.newBuilder().setPurchaseToken(token).build();
+            client.acknowledgePurchase(params, ergebnis -> {
+                if (!einmal.nimm()) return;
+                haupt.removeCallbacks(frist);
+                if (ergebnis.getResponseCode() == BillingClient.BillingResponseCode.OK) {
+                    synchronized (KaufPlugin.this) {
+                        bestaetigungLaeuft.remove(token);
+                    }
+                } else {
+                    bestaetigungGescheitert(token, versuch);
+                }
+            });
+        }, () -> {
+            if (!einmal.nimm()) return;
+            haupt.removeCallbacks(frist);
+            bestaetigungGescheitert(token, versuch);
         });
     }
 
-    // Callback: Boolean.TRUE/FALSE, oder null wenn unbekannt.
-    interface KaufAntwort {
-        void antwort(Boolean aktiv);
+    private void bestaetigungGescheitert(String token, int versuch) {
+        if (versuch < BESTAETIGUNG_NOCHMAL_NACH_MS.length) {
+            haupt.postDelayed(() -> versucheBestaetigung(token, versuch + 1), BESTAETIGUNG_NOCHMAL_NACH_MS[versuch]);
+        } else {
+            // Vorerst aufgeben: Das Zurückkehren in die App und jeder Start versuchen es erneut.
+            synchronized (this) {
+                bestaetigungLaeuft.remove(token);
+            }
+        }
     }
 
-    private void frageKaeufe(KaufAntwort antwort) {
+    // Stand des Kaufs laut Google. bekannt = false: Abfrage gescheitert, dann ist nichts belegt.
+    static final class Stand {
+        final boolean bekannt;
+        final boolean gekauft;
+        final boolean ausstehend;
+
+        Stand(boolean bekannt, boolean gekauft, boolean ausstehend) {
+            this.bekannt = bekannt;
+            this.gekauft = gekauft;
+            this.ausstehend = ausstehend;
+        }
+    }
+
+    private static final Stand UNBEKANNT = new Stand(false, false, false);
+
+    interface StandAntwort {
+        void stand(Stand stand);
+    }
+
+    // Einzige Stelle, die aus Googles Käufen "gekauft" ableitet: nur beim Zustand PURCHASED.
+    private Stand werteKaeufeAus(List<Purchase> kaeufe) {
+        boolean gekauft = false;
+        boolean ausstehend = false;
+        for (Purchase kauf : kaeufe) {
+            if (!enthaeltPro(kauf)) continue;
+            if (kauf.getPurchaseState() == Purchase.PurchaseState.PURCHASED) {
+                gekauft = true;
+                bestaetige(kauf);
+            } else if (kauf.getPurchaseState() == Purchase.PurchaseState.PENDING) {
+                ausstehend = true;
+            }
+        }
+        return new Stand(true, gekauft, ausstehend && !gekauft);
+    }
+
+    // Käufe bei Google abfragen. Antwortet genau einmal, spätestens nach ABFRAGE_FRIST_MS.
+    private void frageStand(StandAntwort antwort) {
+        Einmal einmal = new Einmal();
+        Runnable frist = () -> {
+            if (einmal.nimm()) antwort.stand(UNBEKANNT);
+        };
+        haupt.postDelayed(frist, ABFRAGE_FRIST_MS);
         mitVerbindung(() -> {
             QueryPurchasesParams params = QueryPurchasesParams.newBuilder().setProductType(BillingClient.ProductType.INAPP).build();
             client.queryPurchasesAsync(params, (ergebnis, kaeufe) -> {
-                if (ergebnis.getResponseCode() != BillingClient.BillingResponseCode.OK || kaeufe == null) {
-                    antwort.antwort(null);
+                boolean ok = ergebnis.getResponseCode() == BillingClient.BillingResponseCode.OK && kaeufe != null;
+                Stand stand = ok ? werteKaeufeAus(kaeufe) : UNBEKANNT;
+                if (!einmal.nimm()) {
+                    // Antwort kam nach der Frist: einen gefundenen Kauf trotzdem melden.
+                    if (stand.gekauft) meldeKauf();
                     return;
                 }
-                boolean aktiv = false;
-                for (Purchase kauf : kaeufe) {
-                    if (istPro(kauf)) {
-                        aktiv = true;
-                        bestaetige(kauf);
-                    }
-                }
-                antwort.antwort(aktiv);
+                haupt.removeCallbacks(frist);
+                antwort.stand(stand);
             });
-        }, ergebnis -> antwort.antwort(null));
+        }, () -> {
+            if (!einmal.nimm()) return;
+            haupt.removeCallbacks(frist);
+            antwort.stand(UNBEKANNT);
+        });
+    }
+
+    // Kauf außerhalb des Kauf-Dialogs gefunden (nur nach Zustand PURCHASED aufrufen).
+    private void meldeKauf() {
+        JSObject daten = new JSObject();
+        daten.put("kaufAktiv", true);
+        daten.put("widerrufen", false);
+        notifyListeners("kaufGeaendert", daten);
+    }
+
+    @PluginMethod
+    public void installation(PluginCall call) {
+        JSObject antwort = new JSObject();
+        schreibeInstallation(antwort);
+        call.resolve(antwort);
     }
 
     @PluginMethod
     public void status(PluginCall call) {
-        final long erste = ersteInstallation();
-        frageKaeufe(aktiv -> {
+        statusGefragt = true;
+        frageStand(stand -> {
             JSObject antwort = new JSObject();
-            antwort.put("ersteInstallation", erste);
-            antwort.put("kaufAktiv", aktiv == null ? JSObject.NULL : aktiv);
-            // Nur im Kauf-Test-Build true (beim Bauen gesetzt, nie im Code fest).
-            antwort.put("kaufTest", BuildConfig.KAUF_TEST);
+            schreibeInstallation(antwort);
+            antwort.put("kaufAktiv", stand.bekannt ? (Object) stand.gekauft : JSObject.NULL);
             call.resolve(antwort);
         });
     }
 
     @PluginMethod
     public void wiederherstellen(PluginCall call) {
-        frageKaeufe(aktiv -> {
-            if (aktiv == null) {
+        frageStand(stand -> {
+            if (!stand.bekannt) {
                 call.reject("Google Play nicht erreichbar", "NICHT_ERREICHBAR");
                 return;
             }
             JSObject antwort = new JSObject();
-            antwort.put("kaufAktiv", aktiv);
+            antwort.put("kaufAktiv", stand.gekauft);
+            antwort.put("ausstehend", stand.ausstehend);
             antwort.put("widerrufen", false);
             call.resolve(antwort);
         });
     }
 
     private interface ProduktAntwort {
-        void antwort(ProductDetails produkt, BillingResult ergebnis);
+        void antwort(ProductDetails produkt);
     }
 
+    // Antwortet genau einmal, null = nicht ladbar.
     private void ladeProdukt(ProduktAntwort antwort) {
+        Einmal einmal = new Einmal();
+        Runnable frist = () -> {
+            if (einmal.nimm()) antwort.antwort(null);
+        };
+        haupt.postDelayed(frist, ABFRAGE_FRIST_MS);
         mitVerbindung(() -> {
             QueryProductDetailsParams params = QueryProductDetailsParams.newBuilder()
                 .setProductList(Collections.singletonList(
@@ -228,15 +478,21 @@ public class KaufPlugin extends Plugin implements PurchasesUpdatedListener {
                         .build()))
                 .build();
             client.queryProductDetailsAsync(params, (ergebnis, resultat) -> {
+                if (!einmal.nimm()) return;
+                haupt.removeCallbacks(frist);
                 ProductDetails produkt = null;
                 if (ergebnis.getResponseCode() == BillingClient.BillingResponseCode.OK && resultat != null) {
                     for (ProductDetails p : resultat.getProductDetailsList()) {
                         if (PRODUKT_ID.equals(p.getProductId())) produkt = p;
                     }
                 }
-                antwort.antwort(produkt, ergebnis);
+                antwort.antwort(produkt);
             });
-        }, ergebnis -> antwort.antwort(null, ergebnis));
+        }, () -> {
+            if (!einmal.nimm()) return;
+            haupt.removeCallbacks(frist);
+            antwort.antwort(null);
+        });
     }
 
     // Grundpreis des Einmalprodukts (Angebot ohne Angebots-ID); gibt es nur Aktionsangebote, das erste.
@@ -252,7 +508,7 @@ public class KaufPlugin extends Plugin implements PurchasesUpdatedListener {
 
     @PluginMethod
     public void produkt(PluginCall call) {
-        ladeProdukt((produkt, ergebnis) -> {
+        ladeProdukt(produkt -> {
             ProductDetails.OneTimePurchaseOfferDetails angebot = grundangebot(produkt);
             if (angebot == null) {
                 call.reject("Preis nicht ladbar", "NICHT_ERREICHBAR");
@@ -275,11 +531,11 @@ public class KaufPlugin extends Plugin implements PurchasesUpdatedListener {
             }
             kaufAufruf = call;
         }
-        ladeProdukt((produkt, ergebnis) -> {
+        ladeProdukt(produkt -> {
             ProductDetails.OneTimePurchaseOfferDetails angebot = grundangebot(produkt);
             Activity activity = getActivity();
             if (angebot == null || activity == null) {
-                beendeKauf("fehler");
+                beendeKauf(call, "fehler");
                 return;
             }
             BillingFlowParams.ProductDetailsParams teil = BillingFlowParams.ProductDetailsParams.newBuilder()
@@ -293,9 +549,9 @@ public class KaufPlugin extends Plugin implements PurchasesUpdatedListener {
                 BillingResult start = client.launchBillingFlow(activity, params);
                 int code = start.getResponseCode();
                 if (code == BillingClient.BillingResponseCode.ITEM_ALREADY_OWNED) {
-                    beendeKauf("gekauft");
+                    pruefeVorhandenenKauf(call);
                 } else if (code != BillingClient.BillingResponseCode.OK) {
-                    beendeKauf("fehler");
+                    beendeKauf(call, "fehler");
                 } else {
                     // OK: Ergebnis kommt über onPurchasesUpdated (Rückfall: handleOnResume).
                     synchronized (KaufPlugin.this) {
@@ -306,99 +562,83 @@ public class KaufPlugin extends Plugin implements PurchasesUpdatedListener {
         });
     }
 
-    private void beendeKauf(String ergebnis) {
-        PluginCall call;
+    // Google meldet "gehört dir schon" (ITEM_ALREADY_OWNED). Das gilt auch für eine Zahlung,
+    // die noch aussteht. Deshalb erst die Käufe abfragen; nur PURCHASED zählt als gekauft.
+    // Abfrage gescheitert oder kein Kauf gefunden: "ungeprueft", kein Pro.
+    private void pruefeVorhandenenKauf(PluginCall call) {
+        frageStand(stand -> beendeKauf(call, stand.gekauft ? "gekauft" : stand.ausstehend ? "ausstehend" : "ungeprueft"));
+    }
+
+    // Beendet genau diesen Kaufversuch. Späte Antworten zu einem schon beendeten Versuch
+    // treffen nie einen neueren; ein dabei gefundener Kauf wird als Ereignis gemeldet.
+    private void beendeKauf(PluginCall call, String ergebnis) {
+        boolean offen;
         synchronized (this) {
-            call = kaufAufruf;
-            kaufAufruf = null;
-            kaufFensterOffen = false;
+            offen = kaufAufruf != null && kaufAufruf == call;
+            if (offen) {
+                kaufAufruf = null;
+                kaufFensterOffen = false;
+            }
         }
-        if (call == null) return;
+        if (!offen) {
+            if ("gekauft".equals(ergebnis)) meldeKauf();
+            return;
+        }
         JSObject antwort = new JSObject();
         antwort.put("ergebnis", ergebnis);
         call.resolve(antwort);
     }
 
-    // Zurück in der App, nachdem Googles Kauf-Fenster offen war. Normalerweise ist der
-    // Kauf dann schon über onPurchasesUpdated abgeschlossen. Falls nicht, nach kurzer
-    // Wartezeit selbst nachfragen: gekauft / ausstehend / sonst Fehler. Kommt die
-    // Antwort von Google später doch noch, meldet onPurchasesUpdated sie als Ereignis.
+    // Zurück in der App.
+    // - Googles Kauf-Fenster war offen: Normalerweise ist der Kauf dann schon über
+    //   onPurchasesUpdated abgeschlossen. Falls nicht, nach kurzer Wartezeit selbst
+    //   nachfragen, damit der Dialog nie hängen bleibt.
+    // - Sonst (ab 2.2.1): Käufe neu abfragen. Eine inzwischen bezahlte Zahlung schaltet Pro
+    //   ohne Neustart frei, und eine gescheiterte Kaufbestätigung wird wiederholt.
     @Override
     protected void handleOnResume() {
         super.handleOnResume();
+        final PluginCall offen;
         synchronized (this) {
-            if (kaufAufruf == null || !kaufFensterOffen) return;
+            offen = kaufAufruf;
+            if (offen != null && !kaufFensterOffen) return;
+        }
+        if (offen == null) {
+            if (!statusGefragt) return; // App-Start: status() fragt gleich selbst
+            frageStand(stand -> {
+                if (stand.gekauft) meldeKauf();
+            });
+            return;
         }
         haupt.postDelayed(() -> {
             synchronized (KaufPlugin.this) {
-                if (kaufAufruf == null || !kaufFensterOffen) return;
+                if (kaufAufruf != offen || !kaufFensterOffen) return;
             }
-            fragePro((gekauft, ausstehend) -> {
-                if (gekauft) beendeKauf("gekauft");
-                else if (ausstehend) beendeKauf("ausstehend");
-                else beendeKauf("fehler");
-            });
+            frageStand(stand -> beendeKauf(offen, stand.gekauft ? "gekauft" : stand.ausstehend ? "ausstehend" : "fehler"));
         }, NACHFRAGE_NACH_MS);
-    }
-
-    private interface ProStand {
-        void stand(boolean gekauft, boolean ausstehend);
-    }
-
-    // Wie frageKaeufe, unterscheidet aber zusätzlich "ausstehend"; bei Fehler beides false.
-    private void fragePro(ProStand antwort) {
-        mitVerbindung(() -> {
-            QueryPurchasesParams params = QueryPurchasesParams.newBuilder().setProductType(BillingClient.ProductType.INAPP).build();
-            client.queryPurchasesAsync(params, (ergebnis, kaeufe) -> {
-                boolean gekauft = false;
-                boolean ausstehend = false;
-                if (ergebnis.getResponseCode() == BillingClient.BillingResponseCode.OK && kaeufe != null) {
-                    for (Purchase kauf : kaeufe) {
-                        if (!enthaeltPro(kauf)) continue;
-                        if (kauf.getPurchaseState() == Purchase.PurchaseState.PURCHASED) {
-                            gekauft = true;
-                            bestaetige(kauf);
-                        } else if (kauf.getPurchaseState() == Purchase.PurchaseState.PENDING) {
-                            ausstehend = true;
-                        }
-                    }
-                }
-                antwort.stand(gekauft, ausstehend);
-            });
-        }, ergebnis -> antwort.stand(false, false));
     }
 
     @Override
     public void onPurchasesUpdated(BillingResult ergebnis, List<Purchase> kaeufe) {
         int code = ergebnis.getResponseCode();
-        boolean gekauft = false;
-        boolean ausstehend = false;
-        if (code == BillingClient.BillingResponseCode.OK && kaeufe != null) {
-            for (Purchase kauf : kaeufe) {
-                if (!enthaeltPro(kauf)) continue;
-                if (kauf.getPurchaseState() == Purchase.PurchaseState.PURCHASED) {
-                    gekauft = true;
-                    bestaetige(kauf);
-                } else if (kauf.getPurchaseState() == Purchase.PurchaseState.PENDING) {
-                    ausstehend = true;
-                }
-            }
-        }
-        boolean warImDialog;
+        Stand stand = code == BillingClient.BillingResponseCode.OK && kaeufe != null ? werteKaeufeAus(kaeufe) : UNBEKANNT;
+        PluginCall offen;
         synchronized (this) {
-            warImDialog = kaufAufruf != null;
+            offen = kaufAufruf;
         }
-        if (warImDialog) {
-            if (gekauft || code == BillingClient.BillingResponseCode.ITEM_ALREADY_OWNED) beendeKauf("gekauft");
-            else if (ausstehend) beendeKauf("ausstehend");
-            else if (code == BillingClient.BillingResponseCode.USER_CANCELED) beendeKauf("abgebrochen");
-            else beendeKauf("fehler");
-        } else if (gekauft) {
+        if (offen == null) {
             // z.B. ausstehende Zahlung wurde bestätigt, während die App offen ist.
-            JSObject daten = new JSObject();
-            daten.put("kaufAktiv", true);
-            daten.put("widerrufen", false);
-            notifyListeners("kaufGeaendert", daten);
+            if (stand.gekauft) meldeKauf();
+        } else if (stand.gekauft) {
+            beendeKauf(offen, "gekauft");
+        } else if (stand.ausstehend) {
+            beendeKauf(offen, "ausstehend");
+        } else if (code == BillingClient.BillingResponseCode.ITEM_ALREADY_OWNED) {
+            pruefeVorhandenenKauf(offen);
+        } else if (code == BillingClient.BillingResponseCode.USER_CANCELED) {
+            beendeKauf(offen, "abgebrochen");
+        } else {
+            beendeKauf(offen, "fehler");
         }
     }
 }

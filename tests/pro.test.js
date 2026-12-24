@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {
     GRATIS_GRENZE, PRODUKT_ID, STICHTAG_GRENZE_IOS_MS, STICHTAG_GRENZE_ANDROID_MS, FRUEHESTES_ECHTES_KAUFDATUM_MS, LETZTER_BEZAHLTER_IOS_BUILD, PRO_DATEI, PRO_SPEICHER_KEY,
-    darfAnlegen, hatAltdaten, deuteZustand, leererZustand, werteStoreAus, fuehreZusammen, berechnePro, erzeugeProVerwaltung
+    darfAnlegen, hatAltdaten, deuteZustand, leererZustand, werteStoreAus, pruefeHerkunft, fuehreZusammen, berechnePro, erzeugeProVerwaltung
 } from '../src/pro.js';
 import { SPRACHEN } from '../src/i18n.js';
 
@@ -112,12 +112,12 @@ test('Apple: unsinnige Werte im Beleg machen niemanden zum Bestandskäufer', () 
 
 // ---------- Google ----------
 
-test('Google: erste Installation vor dem Stichtag -> Bestandskäufer, danach nicht', () => {
-    assert.equal(werteStoreAus('android', { kaufAktiv: false, ersteInstallation: VOR_STICHTAG }).bestandGrund, 'installation');
-    assert.equal(werteStoreAus('android', { kaufAktiv: false, ersteInstallation: NACH_STICHTAG }).bestandGrund, null);
-    const ohne = werteStoreAus('android', { kaufAktiv: false, ersteInstallation: 0 });
-    assert.equal(ohne.bestandGrund, null);
-    assert.equal(ohne.belegKlar, false);
+test('Google: beim Update zählt die erste Installation vor dem Stichtag, werteStoreAus entscheidet darüber nicht mehr', () => {
+    const grund = (ersteInstallation) => pruefeHerkunft({ installation: { ersteInstallation, letzteAktualisierung: Date.UTC(2027, 2, 5) } });
+    assert.deepEqual(grund(VOR_STICHTAG), { klar: true, grund: 'installation' });
+    assert.deepEqual(grund(NACH_STICHTAG), { klar: true, grund: null });
+    assert.deepEqual(grund(0), { klar: false, grund: null }, 'keine Zeiten: nicht entschieden');
+    assert.equal(werteStoreAus('android', { kaufAktiv: false, ersteInstallation: VOR_STICHTAG, letzteAktualisierung: NACH_STICHTAG }).bestandGrund, null);
 });
 
 test('Google: Play Store antwortet nicht (kaufAktiv null) -> unklar', () => {
@@ -204,7 +204,9 @@ function fakeStore(statusAntwort, extra = {}) {
 }
 
 const neuIos = () => iosBeleg('Production', '7', NACH_STICHTAG);
-const neuAndroid = () => ({ kaufAktiv: false, ersteInstallation: NACH_STICHTAG });
+// Frische Installation: Android setzt beide Zeiten gleich. Update: die zweite ist neuer.
+const neuAndroid = () => ({ kaufAktiv: false, ersteInstallation: NACH_STICHTAG, letzteAktualisierung: NACH_STICHTAG });
+const updateAndroid = (ersteInstallation) => ({ kaufAktiv: false, ersteInstallation, letzteAktualisierung: Date.UTC(2027, 2, 5) });
 
 async function starte(plattform, g, store, optionen = {}) {
     const v = erzeugeProVerwaltung({ plattform, dateien: g.dateien, lokal: g.lokal, store, zeitlimitMs: 50, ...optionen });
@@ -247,8 +249,8 @@ test('Neuer Nutzer Android nach dem Stichtag: kostenlos', async () => {
     assert.equal(v.info().grund, 'kostenlos');
 });
 
-test('Android: vor dem Stichtag installiert, ohne Daten -> Pro, aber kein Danke (K6)', async () => {
-    const v = await starte('android', geraet(), fakeStore({ kaufAktiv: false, ersteInstallation: VOR_STICHTAG }));
+test('Android: vor dem Stichtag installiert, jetzt Update, ohne Daten -> Pro, aber kein Danke (K6)', async () => {
+    const v = await starte('android', geraet(), fakeStore(updateAndroid(VOR_STICHTAG)));
     assert.equal(v.info().grund, 'bestand');
     assert.equal(v.info().dankFaellig, false, 'Installationsdatum zeigt nicht sicher einen Kauf vor der Umstellung');
 });
@@ -413,12 +415,12 @@ test('Kein fester Preis im App-Code', () => {
     }
 });
 
-test('Projektdateien: package.json 2.1.0, Android 2.2.0 mit versionCode Store 10 / Kauf-Test 9, iOS 2.1.0 Build 7, Produkt-ID in beiden Plugins', () => {
+test('Projektdateien: package.json 2.1.0, Android 2.2.1 mit versionCode Store 11, iOS 2.1.0 Build 7, Produkt-ID in beiden Plugins', () => {
     assert.equal(JSON.parse(fs.readFileSync('package.json', 'utf8')).version, '2.1.0');
     const gradle = fs.readFileSync('android/app/build.gradle', 'utf8');
-    assert.match(gradle, /def storeVersionCode = 10\b/);
+    assert.match(gradle, /def storeVersionCode = 11\b/);
     assert.match(gradle, /versionCode kaufTest \? storeVersionCode - 1 : storeVersionCode/);
-    assert.match(gradle, /versionName kaufTest \? "2\.2\.0-kauftest" : "2\.2\.0"/);
+    assert.match(gradle, /versionName kaufTest \? "2\.2\.1-kauftest" : "2\.2\.1"/);
     assert.match(gradle, /com\.android\.billingclient:billing:/);
     const pbx = fs.readFileSync('ios/App/App.xcodeproj/project.pbxproj', 'utf8');
     assert.equal((pbx.match(/MARKETING_VERSION = 2\.1\.0;/g) || []).length, 2);
@@ -524,25 +526,26 @@ test('Stichtag iPhone: gekauft am 10.01.2027 -> Pro, am 12.01.2027 -> kostenlos'
 
 // ---------- Neu 23.12.2026: Android-Stichtag vorgezogen auf 26.12.2026 (Entscheidung Jens) ----------
 
-test('Stichtag Android: 26.12.2026 zählt in jeder Zeitzone noch mit, 27.12.2026 nicht mehr', () => {
+test('Stichtag Android: 26.12.2026 zählt in jeder Zeitzone noch mit, 27.12.2026 nicht mehr (Update)', () => {
+    const grund = (ersteInstallation) => pruefeHerkunft({ installation: { ersteInstallation, letzteAktualisierung: Date.UTC(2027, 2, 5) } }).grund;
     assert.equal(STICHTAG_GRENZE_ANDROID_MS, Date.UTC(2026, 11, 27, 12, 0, 0), 'Grenze 27.12.2026 12:00 UTC');
-    assert.equal(werteStoreAus('android', { kaufAktiv: false, ersteInstallation: Date.UTC(2026, 11, 27, 11, 59) }).bestandGrund, 'installation', '26.12. 23:59 UTC-12');
-    assert.equal(werteStoreAus('android', { kaufAktiv: false, ersteInstallation: Date.UTC(2026, 11, 27, 12, 0) }).bestandGrund, null, '27.12. 00:00 UTC-12');
-    assert.equal(werteStoreAus('android', { kaufAktiv: false, ersteInstallation: Date.UTC(2026, 11, 26, 9, 59) }).bestandGrund, 'installation', '26.12. 23:59 UTC+14');
-    assert.equal(werteStoreAus('android', { kaufAktiv: false, ersteInstallation: Date.UTC(2026, 11, 26, 10, 0) }).bestandGrund, 'installation', '27.12. 00:00 UTC+14 (zählt noch: Grenze ist die späteste Zeitzone)');
-    assert.equal(werteStoreAus('android', { kaufAktiv: false, ersteInstallation: Date.UTC(2026, 11, 26, 22, 59) }).bestandGrund, 'installation', '26.12. 23:59 Berlin');
+    assert.equal(grund(Date.UTC(2026, 11, 27, 11, 59)), 'installation', '26.12. 23:59 UTC-12');
+    assert.equal(grund(Date.UTC(2026, 11, 27, 12, 0)), null, '27.12. 00:00 UTC-12');
+    assert.equal(grund(Date.UTC(2026, 11, 26, 9, 59)), 'installation', '26.12. 23:59 UTC+14');
+    assert.equal(grund(Date.UTC(2026, 11, 26, 10, 0)), 'installation', '27.12. 00:00 UTC+14 (zählt noch: Grenze ist die späteste Zeitzone)');
+    assert.equal(grund(Date.UTC(2026, 11, 26, 22, 59)), 'installation', '26.12. 23:59 Berlin');
     // Der iPhone-Stichtag gilt für Android nicht mehr
-    assert.equal(werteStoreAus('android', { kaufAktiv: false, ersteInstallation: Date.UTC(2027, 0, 5, 12, 0) }).bestandGrund, null, '05.01.2027');
+    assert.equal(grund(Date.UTC(2027, 0, 5, 12, 0)), null, '05.01.2027');
     assert.ok(STICHTAG_GRENZE_ANDROID_MS < STICHTAG_GRENZE_IOS_MS);
 });
 
-test('Stichtag Android: installiert am 26.12.2026 -> Pro, am 28.12.2026 -> kostenlos', async () => {
+test('Stichtag Android, Update: installiert am 26.12.2026 -> Pro, am 28.12.2026 -> kostenlos', async () => {
     for (const datum of [Date.UTC(2026, 11, 26, 0, 0), Date.UTC(2026, 11, 26, 11, 0), Date.UTC(2026, 11, 27, 11, 59)]) {
-        const v = await starte('android', geraet(), fakeStore({ kaufAktiv: false, ersteInstallation: datum }));
+        const v = await starte('android', geraet(), fakeStore(updateAndroid(datum)));
         assert.deepEqual([v.info().pro, v.info().grund], [true, 'bestand'], new Date(datum).toISOString());
     }
     for (const datum of [Date.UTC(2026, 11, 28, 0, 0), Date.UTC(2026, 11, 28, 23, 0), Date.UTC(2027, 0, 5, 12, 0)]) {
-        const v = await starte('android', geraet(), fakeStore({ kaufAktiv: false, ersteInstallation: datum }));
+        const v = await starte('android', geraet(), fakeStore(updateAndroid(datum)));
         assert.deepEqual([v.info().pro, v.info().grund], [false, 'kostenlos'], new Date(datum).toISOString());
     }
 });

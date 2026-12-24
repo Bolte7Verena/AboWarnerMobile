@@ -7,6 +7,8 @@ import com.getcapacitor.BridgeActivity;
 public class MainActivity extends BridgeActivity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
+        // Vor allem anderen: War die App hier schon einmal offen? (KaufPlugin, ab 2.2.1)
+        KaufPlugin.merkeVorherigeNutzung(this);
         // Eigene Plugins der App (Texterkennung auf dem Gerät, "Per Foto einlesen").
         registerPlugin(TextErkennungPlugin.class);
         // Eigenes Plugin: In-App-Kauf "pro_unbegrenzt" über Google Play Billing.

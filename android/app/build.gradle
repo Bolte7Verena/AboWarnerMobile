@@ -13,16 +13,17 @@ if (hatSigningConfig) {
 }
 
 // Kauf-Test-Build (ab 2.1.0): Nur wenn beim Bauen die Umgebungsvariable
-// AWP_KAUF_TEST=ja gesetzt ist, ignoriert die App das erste Installationsdatum
-// (sonst wäre bis zum Android-Stichtag 26.12.2026 jede Android-Installation automatisch
-// Pro und der Kauf im internen Test nicht prüfbar). Im Code steht der Schalter
-// nie fest auf "an". Der Test-Build bekommt einen eigenen, KLEINEREN versionCode
-// und den Namen "2.2.0-kauftest"; der Store-Build (ohne Variable) liegt immer
-// darüber und ersetzt ihn. Anleitung: PRUEFBERICHT-2.1.0-FIX.md.
+// AWP_KAUF_TEST=ja gesetzt ist, ignoriert die App die Angaben zur Installation
+// (src/pro.js, pruefeHerkunft). Seit 2.2.1 bekommt eine frische Installation nie mehr
+// automatisch Pro, der Kauf ist deshalb auch mit dem Store-Build prüfbar. Gebraucht
+// wird der Test-Build nur noch auf Handys, die die App schon vor dem Stichtag hatten.
+// Im Code steht der Schalter nie fest auf "an". Der Test-Build bekommt einen eigenen,
+// KLEINEREN versionCode und den Namen "2.2.1-kauftest"; der Store-Build (ohne Variable)
+// liegt immer darüber und ersetzt ihn. Anleitung: PRUEFBERICHT-2.1.0-FIX.md.
 def kaufTest = System.getenv("AWP_KAUF_TEST") == "ja"
-def storeVersionCode = 10
+def storeVersionCode = 11
 if (kaufTest) {
-    logger.warn("ACHTUNG: KAUF-TEST-BUILD (AWP_KAUF_TEST=ja): Installationsdatum wird ignoriert. Nur für den internen Test, NIE für die Produktion.")
+    logger.warn("ACHTUNG: KAUF-TEST-BUILD (AWP_KAUF_TEST=ja): Angaben zur Installation werden ignoriert. Nur für den internen Test, NIE für die Produktion.")
 }
 
 android {
@@ -35,9 +36,10 @@ android {
         applicationId "com.abowarner.pro"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        // Store-Build 9, Kauf-Test-Build 8 (immer eins darunter).
+        // Store-Build = storeVersionCode, Kauf-Test-Build immer eins darunter. Achtung bei 11:
+        // 10 ist schon vergeben (2.2.0 im Store). Vor einem neuen Kauf-Test-Build die Nummern anpassen.
         versionCode kaufTest ? storeVersionCode - 1 : storeVersionCode
-        versionName kaufTest ? "2.2.0-kauftest" : "2.2.0"
+        versionName kaufTest ? "2.2.1-kauftest" : "2.2.1"
         buildConfigField "boolean", "KAUF_TEST", kaufTest ? "true" : "false"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {

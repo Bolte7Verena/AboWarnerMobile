@@ -1,0 +1,2 @@
+package com.getcapacitor; public class Plugin { public java.util.List<String> ev=new java.util.ArrayList<>(); static androidx.appcompat.app.AppCompatActivity A=new androidx.appcompat.app.AppCompatActivity();
+public void load(){} protected void handleOnDestroy(){} protected void handleOnResume(){} public android.content.Context getContext(){return A;} public androidx.appcompat.app.AppCompatActivity getActivity(){return A;} protected void notifyListeners(String n,JSObject d){ev.add(n+d);} }

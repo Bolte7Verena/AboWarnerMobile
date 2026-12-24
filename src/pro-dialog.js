@@ -64,6 +64,7 @@ async function stelleKaeufeWiederHer() {
         return { pro, meldung: pro ? t('pro.wiederhergestellt') : tPlattform('pro.nichtGefunden') };
     } catch (error) {
         if (error && error.abgebrochen === true) return { pro: false, meldung: '' };
+        if (error && error.ausstehend === true) return { pro: false, meldung: t('pro.ausstehendAndroid') };
         return { pro: false, meldung: tPlattform('pro.nichtErreichbar') };
     }
 }
@@ -114,9 +115,18 @@ export function zeigeProDialog() {
             if (beendet) return;
             beendet = true;
             window.removeEventListener('keydown', escHandler, true);
+            nichtMehrBeobachten();
             overlay.remove();
             resolve(ergebnis);
         }
+
+        // Android: Die ausstehende Zahlung wurde bestätigt, während dieser Dialog offen ist
+        // (z.B. beim Zurückkehren in die App): Dialog schließen, Pro melden.
+        const nichtMehrBeobachten = verwaltung().beobachte((info) => {
+            if (beendet || beschaeftigt || info.grund !== 'kauf' || window.api.plattform() !== 'android') return;
+            beenden(true);
+            zeigeMeldung({ titel: t('pro.erfolgTitel'), text: t('pro.erfolgText'), knopfText: t('pro.weiter') });
+        });
 
         // Escape schließt nur diesen Dialog. Abgefangen auf window in der Capture-Phase,
         // also bevor der Escape-Handler des Formulars (index.js, auf document) ihn sieht:
@@ -138,12 +148,15 @@ export function zeigeProDialog() {
             setzeBeschaeftigt(true);
             const ergebnis = await verwaltung().kaufe();
             setzeBeschaeftigt(false);
-            if (ergebnis === 'gekauft') {
+            // Android: Der Kauf kann auch währenddessen als Ereignis angekommen sein.
+            const schonPro = window.api.plattform() === 'android' && verwaltung().info().grund === 'kauf';
+            if (ergebnis === 'gekauft' || schonPro) {
                 beenden(true);
                 await zeigeMeldung({ titel: t('pro.erfolgTitel'), text: t('pro.erfolgText'), knopfText: t('pro.weiter') });
                 return;
             }
-            if (ergebnis === 'ausstehend') meldungEl.textContent = t('pro.ausstehend');
+            if (ergebnis === 'ausstehend') meldungEl.textContent = t(window.api.plattform() === 'android' ? 'pro.ausstehendAndroid' : 'pro.ausstehend');
+            else if (ergebnis === 'ungeprueft') meldungEl.textContent = t('pro.kaufUngeprueft');
             else if (ergebnis === 'fehler') meldungEl.textContent = t('pro.fehler');
             // abgebrochen: keine Meldung, Dialog bleibt offen
         });
