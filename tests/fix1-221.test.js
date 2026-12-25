@@ -236,11 +236,11 @@ test('Fehler 7: Wer Pro hat, behält es ohne Play Store, ohne Internet, ohne Ins
     }
 });
 
-test('iPhone unverändert: unklar bleibt wie Pro, keine Android-Felder im Stand', async () => {
+test('iPhone: unklar = Grenze 3 (ab 2.2.1), keine Android-Felder im Stand', async () => {
     let text = null;
     const v = erzeugeProVerwaltung({ plattform: 'ios', zeitlimitMs: 20, dateien: { lies: async () => text, schreibe: async (n, t) => { text = t; }, liste: async () => [] }, lokal: { lies: () => null, schreibe() {}, schluessel: () => [] }, store: { status: async () => { throw new Error('offline'); } } });
     await v.starte(); await v.warteAufPruefung(100);
-    assert.deepEqual([v.info().pro, v.info().grund], [true, 'unklar']);
+    assert.deepEqual([v.info().pro, v.info().grund], [false, 'unklar']);
     assert.doesNotMatch(text, /herkunft|kaufGeprueft/);
 });
 

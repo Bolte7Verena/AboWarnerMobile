@@ -93,6 +93,8 @@ const kaufStore = Capacitor.isNativePlatform() ? {
     status: () => Kauf.status(),
     // Nur Android (ab 2.2.1): War vorher eine ältere Version da? Siehe pruefeHerkunft in pro.js.
     ...(Capacitor.getPlatform() === 'android' ? { installation: () => Kauf.installation() } : {}),
+    // Nur iPhone (ab 2.2.1): Apples Kaufbeleg, getrennt vom Kaufstand (KaufPlugin.swift).
+    ...(Capacitor.getPlatform() === 'ios' ? { beleg: (optionen) => Kauf.beleg(optionen) } : {}),
     produkt: () => Kauf.produkt(),
     kaufe: () => Kauf.kaufe(),
     wiederherstellen: () => Kauf.wiederherstellen(),
@@ -413,7 +415,7 @@ window.api = {
     ersetzeAlleAbos: async (neueAbos, ersparnis = []) => {
         await pro.sichereStand();
         const ergebnis = await speicher.ersetze(neueAbos, (bisherige) => {
-            // Wie bei saveAbo: letzte Sicherung der Gratis-Grenze (nur Android), noch ist nichts ersetzt.
+            // Wie bei saveAbo: letzte Sicherung der Gratis-Grenze, noch ist nichts ersetzt.
             if (!darfWiederherstellen(window.api.plattform(), pro.info().pro, neueAbos.length, bisherige.length)) throw new Error('Grenze der kostenlosen Version');
             return dateien.schreibe('abos-vor-wiederherstellung.json', JSON.stringify(bisherige, null, 2));
         });

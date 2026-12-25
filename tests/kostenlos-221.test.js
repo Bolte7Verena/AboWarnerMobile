@@ -194,7 +194,7 @@ test('K1 Quelltext: ITEM_ALREADY_OWNED führt nur in die Abfrage, "gekauft" nur 
 
 test('K6 Hilfe: Google-Sicherung und Mailadresse für Android, „Käufe wiederherstellen“ für das iPhone (5 Sprachen)', () => {
     for (const [l, t] of Object.entries(SPRACHEN)) {
-        const punkte = t['hilfe.inhalt'].split('<details').find((x) => x.includes('{grenze}')).match(/<li>[^]*?<\/li>/g);
+        const punkte = t['hilfe.inhalt'].split('<details').find((x) => x.includes('{grenze}')).match(/<li[^>]*>[^]*?<\/li>/g);
         assert.equal(punkte.length, 3, l);
         assert.ok(punkte[1].includes('iPhone') && punkte[1].includes(t['pro.wiederherstellen']), `${l} iPhone`);
         assert.ok(/Android/.test(punkte[2]) && /Google/.test(punkte[2]) && punkte[2].includes('kontakt@appvektor.com') && !punkte[2].includes(t['pro.wiederherstellen']), `${l} Android`);

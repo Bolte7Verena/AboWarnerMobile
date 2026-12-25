@@ -8,11 +8,17 @@ import Capacitor
 /// App Store auf dem Gerät; Apple signiert die Antworten, StoreKit prüft sie.
 ///
 /// Methoden (Rückgaben siehe src/pro.js):
-///   status()           Kauf aktiv/widerrufen + Kaufbeleg der App (AppTransaction, ab iOS 16)
+///   status()           Kauf aktiv/widerrufen, Umgebung des Kaufs, TestFlight ja/nein.
+///                      Ohne Kaufbeleg: Hängt der, soll der Kaufstand trotzdem ankommen.
+///   beleg()            Kaufbeleg der App (AppTransaction, ab iOS 16). Fragt still; nur mit
+///                      { nachfragen: true } darf Apple ein Anmeldefenster zeigen.
 ///   produkt()          Preis aus dem App Store (displayPrice)
 ///   kaufe()            Kauf starten
 ///   wiederherstellen() AppStore.sync(), danach Kaufstatus ({ abgebrochen: true }, wenn
 ///                      die Anmeldung beim App Store abgebrochen wurde)
+/// Laut Apple zeigen nur AppStore.sync() und AppTransaction.refresh() ein Anmeldefenster. Beide
+/// laufen deshalb nur, wenn der Nutzer selbst auf "Käufe wiederherstellen" tippt.
+/// Zeitlimits stehen in src/pro.js; eine Antwort, die später kommt, wird dort noch übernommen.
 /// Ereignis "kaufGeaendert": Kauf kam außerhalb des Kauf-Dialogs an (z.B. Kaufanfrage
 /// der Familie freigegeben) oder wurde von Apple widerrufen (Erstattung).
 @objc(KaufPlugin)
@@ -21,6 +27,7 @@ public class KaufPlugin: CAPPlugin, CAPBridgedPlugin {
     public let jsName = "Kauf"
     public let pluginMethods: [CAPPluginMethod] = [
         CAPPluginMethod(name: "status", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "beleg", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "produkt", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "kaufe", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "wiederherstellen", returnType: CAPPluginReturnPromise)
@@ -37,7 +44,9 @@ public class KaufPlugin: CAPPlugin, CAPBridgedPlugin {
                       transaktion.productID == KaufPlugin.produktID else { continue }
                 await transaktion.finish()
                 let widerrufen = transaktion.revocationDate != nil
-                self?.meldeKaufGeaendert(["kaufAktiv": !widerrufen, "widerrufen": widerrufen])
+                var daten: [String: Any] = ["kaufAktiv": !widerrufen, "widerrufen": widerrufen]
+                KaufPlugin.ergaenzeUmgebung(&daten, transaktion)
+                self?.meldeKaufGeaendert(daten)
             }
         }
     }
@@ -65,52 +74,83 @@ public class KaufPlugin: CAPPlugin, CAPBridgedPlugin {
         aktualisierungen?.cancel()
     }
 
-    /// (aktiv, widerrufen) aus den lokal vorliegenden, von Apple signierten Transaktionen.
-    static func kaufZustand() async -> (Bool, Bool) {
-        var aktiv = false
+    /// Kaufstand aus den lokal vorliegenden, von Apple signierten Transaktionen (ohne Anmeldefenster).
+    static func kaufZustand() async -> [String: Any] {
+        var antwort: [String: Any] = [
+            "kaufAktiv": false,
+            "widerrufen": false,
+            "testInstallation": istTestInstallation()
+        ]
         for await ergebnis in Transaction.currentEntitlements {
             if case .verified(let transaktion) = ergebnis,
                transaktion.productID == produktID,
                transaktion.revocationDate == nil {
-                aktiv = true
+                antwort["kaufAktiv"] = true
+                ergaenzeUmgebung(&antwort, transaktion)
+                return antwort
             }
         }
-        var widerrufen = false
-        if !aktiv, let letzte = await Transaction.latest(for: produktID),
+        if let letzte = await Transaction.latest(for: produktID),
            case .verified(let transaktion) = letzte,
            transaktion.revocationDate != nil {
-            widerrufen = true
+            antwort["widerrufen"] = true
         }
-        return (aktiv, widerrufen)
+        return antwort
+    }
+
+    /// Stammt der Kauf aus dem echten App Store oder aus Apples Testumgebung? (ab iOS 16)
+    static func ergaenzeUmgebung(_ daten: inout [String: Any], _ transaktion: Transaction) {
+        daten["testInstallation"] = istTestInstallation()
+        if #available(iOS 16.0, *) {
+            daten["kaufUmgebung"] = umgebungsText(transaktion.environment)
+        }
+    }
+
+    /// Fester Text für die echte Umgebung, damit src/pro.js nicht von Apples Schreibweise abhängt.
+    @available(iOS 16.0, *)
+    static func umgebungsText(_ umgebung: AppStore.Environment) -> String {
+        return umgebung == .production ? "Production" : umgebung.rawValue
+    }
+
+    /// true = sicher TestFlight (der Beleg heißt dort "sandboxReceipt"). false heißt nur: nicht
+    /// erkannt. Reiner Dateiname, also sofort da und auch ohne Internet.
+    static func istTestInstallation() -> Bool {
+        return Bundle.main.appStoreReceiptURL?.lastPathComponent == "sandboxReceipt"
     }
 
     @objc func status(_ call: CAPPluginCall) {
         Task {
-            let (aktiv, widerrufen) = await KaufPlugin.kaufZustand()
-            var antwort: [String: Any] = ["kaufAktiv": aktiv, "widerrufen": widerrufen]
-            if #available(iOS 16.0, *) {
-                do {
-                    let ergebnis = try await AppTransaction.shared
-                    switch ergebnis {
-                    case .verified(let beleg):
-                        antwort["belegStatus"] = "ok"
-                        antwort["beleg"] = [
-                            "umgebung": beleg.environment.rawValue,
-                            "urspruenglicheVersion": beleg.originalAppVersion,
-                            "urspruenglichesKaufdatum": beleg.originalPurchaseDate.timeIntervalSince1970 * 1000
-                        ] as [String: Any]
-                    case .unverified:
-                        antwort["belegStatus"] = "ungeprueft"
-                    }
-                } catch {
-                    antwort["belegStatus"] = "fehler"
-                }
-            } else {
-                // iOS 15: kein Kaufbeleg über StoreKit 2 -> die App behandelt das als "unklar" (Pro).
-                antwort["belegStatus"] = "nichtVerfuegbar"
+            call.resolve(await KaufPlugin.kaufZustand())
+        }
+    }
+
+    @objc func beleg(_ call: CAPPluginCall) {
+        let nachfragen = call.getBool("nachfragen") ?? false
+        Task {
+            guard #available(iOS 16.0, *) else {
+                // iOS 15: kein Kaufbeleg über StoreKit 2 (Regel dafür in src/pro.js).
+                call.resolve(["belegStatus": "nichtVerfuegbar"])
+                return
+            }
+            var antwort = KaufPlugin.deuteBeleg(try? await AppTransaction.shared)
+            if nachfragen, antwort["belegStatus"] as? String != "ok" {
+                antwort = KaufPlugin.deuteBeleg(try? await AppTransaction.refresh())
             }
             call.resolve(antwort)
         }
+    }
+
+    /// nil = Apple hat keinen Beleg geliefert (z.B. offline oder nicht angemeldet).
+    @available(iOS 16.0, *)
+    static func deuteBeleg(_ ergebnis: VerificationResult<AppTransaction>?) -> [String: Any] {
+        guard let ergebnis = ergebnis else { return ["belegStatus": "fehler"] }
+        guard case .verified(let beleg) = ergebnis else { return ["belegStatus": "ungeprueft"] }
+        let angaben: [String: Any] = [
+            "umgebung": umgebungsText(beleg.environment),
+            "urspruenglicheVersion": beleg.originalAppVersion,
+            "urspruenglichesKaufdatum": beleg.originalPurchaseDate.timeIntervalSince1970 * 1000
+        ]
+        return ["belegStatus": "ok", "beleg": angaben]
     }
 
     @objc func produkt(_ call: CAPPluginCall) {
@@ -162,7 +202,9 @@ public class KaufPlugin: CAPPlugin, CAPBridgedPlugin {
                         return
                     }
                     await transaktion.finish()
-                    call.resolve(["ergebnis": "gekauft"])
+                    var antwort: [String: Any] = ["ergebnis": "gekauft"]
+                    KaufPlugin.ergaenzeUmgebung(&antwort, transaktion)
+                    call.resolve(antwort)
                 case .userCancelled:
                     call.resolve(["ergebnis": "abgebrochen"])
                 case .pending:
@@ -190,8 +232,7 @@ public class KaufPlugin: CAPPlugin, CAPBridgedPlugin {
                 call.reject("App Store nicht erreichbar", "NICHT_ERREICHBAR", error)
                 return
             }
-            let (aktiv, widerrufen) = await KaufPlugin.kaufZustand()
-            call.resolve(["kaufAktiv": aktiv, "widerrufen": widerrufen])
+            call.resolve(await KaufPlugin.kaufZustand())
         }
     }
 }

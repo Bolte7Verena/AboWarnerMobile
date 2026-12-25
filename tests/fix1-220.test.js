@@ -91,7 +91,7 @@ test('Fund 19: DE einheitlich „Mailprogramm“', () => {
 test('Fund 20: PT Datenschutz, beim Kauf ist die AppVektor gemeint, nicht „o fornecedor“', () => {
     const ds = inSprache('pt', () => t('datenschutz.inhalt'));
     assert.doesNotMatch(ds, /transmite dados ao fornecedor;/);
-    assert.match(ds, /O app não transmite dados à AppVektor; da Apple ou do Google, a AppVektor recebe apenas/);
+    assert.match(ds.replace(/<\/?span[^>]*>/g, ''), /O app não transmite dados à AppVektor; da Apple ou do Google, a AppVektor recebe apenas/);
 });
 
 test('Fund 20 (gleicher Fehler in DE/EN/ES): Datenschutz nennt AppVektor, wo nicht der Vertragspartner gemeint ist', () => {

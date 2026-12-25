@@ -111,28 +111,30 @@ test('I1 iOS Sandbox/TestFlight frisch -> kostenlos (Prüfer sieht den Kauf)', a
     assert.deepEqual([v.info().pro, v.info().grund], [false, 'kostenlos']);
 });
 
-test('I2 iOS Production, gekauft vor Stichtag, Build 9 -> Pro (Bestand)', async () => {
-    const v = await lauf('ios', geraet(), ios(beleg('Production', '9', VOR)));
+test('I2 iOS Production, Build 7 -> Pro (Bestand), Build 9 trotz frühem Datum nicht (ab 2.2.1)', async () => {
+    const v = await lauf('ios', geraet(), ios(beleg('Production', '7', VOR)));
     assert.equal(v.info().grund, 'bestand');
+    const neu = await lauf('ios', geraet(), ios(beleg('Production', '9', VOR)));
+    assert.equal(neu.info().grund, 'kostenlos');
 });
 
-test('I3 iOS Production, neu nach Stichtag, Build 7 -> kostenlos', async () => {
-    const v = await lauf('ios', geraet(), ios(beleg('Production', '7', NACH)));
+test('I3 iOS Production, neu, Build 8 -> kostenlos', async () => {
+    const v = await lauf('ios', geraet(), ios(beleg('Production', '8', NACH)));
     assert.equal(v.info().grund, 'kostenlos');
 });
 
-test('I4 iOS Production, Build 1 nach Stichtag -> Pro: deshalb muss der Build fest 6 sein (F2)', async () => {
+test('I4 iOS Production, Build 1 nach Stichtag -> Pro: deshalb muss der Build fest 8 sein (F2)', async () => {
     const v = await lauf('ios', geraet(), ios(beleg('Production', '1', NACH)));
     assert.equal(v.info().grund, 'bestand', 'Regel unverändert; abgesichert über die feste Buildnummer in Codemagic');
 });
 
-test('I5 iOS 15 ohne Kaufbeleg -> Pro (unklar)', async () => {
+test('I5 iOS 15 ohne Kaufbeleg, frisch -> kostenlos (ab 2.2.1)', async () => {
     const v = await lauf('ios', geraet(), ios({ kaufAktiv: false, widerrufen: false, belegStatus: 'nichtVerfuegbar' }));
-    assert.deepEqual([v.info().pro, v.info().grund], [true, 'unklar']);
+    assert.deepEqual([v.info().pro, v.info().grund], [false, 'kostenlos']);
 });
 
 test('I6 iOS Bestandskäufer + gemeldete Erstattung -> bleibt Pro (Bestand)', async () => {
-    const v = await lauf('ios', geraet({ 'abos.json': '[]' }), ios({ ...beleg('Production', '9', NACH), widerrufen: true }));
+    const v = await lauf('ios', geraet({ 'abos.json': '[]' }), ios({ ...beleg('Production', '5', NACH), widerrufen: true }));
     assert.equal(v.info().grund, 'bestand');
 });
 
@@ -197,7 +199,7 @@ test('F1 Store-Build (kaufTest fehlt oder false): „schon benutzt“ zählt bei
     assert.equal(grund({ kaufTest: false }), 'frueher');
     assert.equal(grund({ kaufTest: 'true' }), 'frueher', 'nur echtes true');
     assert.equal(grund({ kaufTest: true }), null);
-    assert.equal(werteStoreAus('ios', { ...beleg('Production', '9', VOR), kaufTest: true }).bestandGrund, 'beleg', 'iPhone kennt keinen Kauf-Test');
+    assert.equal(werteStoreAus('ios', { ...beleg('Production', '5', VOR), kaufTest: true }).bestandGrund, 'beleg', 'iPhone kennt keinen Kauf-Test');
 });
 
 test('F1 Schalter nur beim Bauen: build.gradle liest AWP_KAUF_TEST, nichts steht fest auf "an"', () => {
@@ -223,7 +225,7 @@ test('F1 Kauf-Test-Build ist in der App sichtbar gekennzeichnet', () => {
 
 // ---------- F2: feste iOS-Buildnummer ----------
 
-test('F2 Codemagic "iOS – Build, Sign & TestFlight": fest 2.1.0 / Build 7, kein Hochzählen, Abbruch sonst', () => {
+test('F2 Codemagic "iOS – Build, Sign & TestFlight": fest 2.2.1 / Build 8 vom Zweig update-2.2.1-ios, kein Hochzählen, Abbruch sonst', () => {
     const yaml = lies('codemagic.yaml');
     const start = yaml.indexOf('  ios-app-store:');
     const ende = yaml.indexOf('\n  ios-screenshots:');
@@ -232,15 +234,16 @@ test('F2 Codemagic "iOS – Build, Sign & TestFlight": fest 2.1.0 / Build 7, kei
     assert.match(ablauf, /name: iOS – Build, Sign & TestFlight/);
     assert.doesNotMatch(ablauf, /agvtool/, 'keine Nummer setzen');
     assert.doesNotMatch(ablauf, /get-latest-build-number/, 'kein "letzte + 1"');
-    assert.equal((ablauf.match(/ERWARTET_BUILD="7"/g) || []).length, 2, 'vor dem Bauen und im fertigen Paket');
-    assert.equal((ablauf.match(/ERWARTET_VERSION="2\.1\.0"/g) || []).length, 2);
+    assert.equal((ablauf.match(/ERWARTET_BUILD="8"/g) || []).length, 2, 'vor dem Bauen und im fertigen Paket');
+    assert.equal((ablauf.match(/ERWARTET_VERSION="2\.2\.1"/g) || []).length, 2);
+    assert.match(ablauf, /ERWARTET_BRANCH="update-2\.2\.1-ios"/);
     assert.equal((ablauf.match(/exit 1/g) || []).length >= 4, true);
     assert.match(ablauf, /rm -f build\/ios\/ipa\/\*\.ipa/, 'falsches Paket wird gelöscht');
     assert.equal((ablauf.match(/- name: /g) || []).length, 6, 'gleich viele Schritte wie vorher');
     // Projekt passt dazu
     const pbx = lies('ios/App/App.xcodeproj/project.pbxproj');
-    assert.deepEqual([...new Set([...pbx.matchAll(/CURRENT_PROJECT_VERSION = (\d+);/g)].map((m) => m[1]))], ['7']);
-    assert.deepEqual([...new Set([...pbx.matchAll(/MARKETING_VERSION = ([\d.]+);/g)].map((m) => m[1]))], ['2.1.0']);
+    assert.deepEqual([...new Set([...pbx.matchAll(/CURRENT_PROJECT_VERSION = (\d+);/g)].map((m) => m[1]))], ['8']);
+    assert.deepEqual([...new Set([...pbx.matchAll(/MARKETING_VERSION = ([\d.]+);/g)].map((m) => m[1]))], ['2.2.1']);
 });
 
 // ---------- F3: leere Antworten, solange der Play Store nicht nachweislich erreichbar ist ----------
@@ -271,14 +274,14 @@ test('F3 Android: Kauf-Ereignis ohne Kauf nimmt Pro nicht weg; das Plugin meldet
     assert.doesNotMatch(lies('android/app/src/main/java/com/abowarner/pro/KaufPlugin.java'), /"widerrufen", true/);
 });
 
-test('F3 iOS unverändert: Pro geht nur bei ausdrücklichem Widerruf von Apple', async () => {
+test('F3 iOS: ein echter Kauf geht nur bei ausdrücklichem Widerruf von Apple', async () => {
     const g = geraet();
-    const store = ios({ ...beleg('Production', '7', NACH), kaufAktiv: true });
+    const store = ios({ ...beleg('Production', '8', NACH), kaufAktiv: true, kaufUmgebung: 'Production' });
     const v1 = await lauf('ios', g, store);
     assert.equal(v1.info().grund, 'kauf');
-    const v2 = await lauf('ios', g, ios(beleg('Production', '7', NACH)));
+    const v2 = await lauf('ios', g, ios(beleg('Production', '8', NACH)));
     assert.equal(v2.info().grund, 'kauf', 'kein Kauf in der Liste ist kein Widerruf');
-    const v3 = await lauf('ios', g, ios({ ...beleg('Production', '7', NACH), widerrufen: true }));
+    const v3 = await lauf('ios', g, ios({ ...beleg('Production', '8', NACH), widerrufen: true }));
     assert.equal(v3.info().grund, 'kostenlos');
 });
 
@@ -318,10 +321,10 @@ test('K1 Escape im Pro-Dialog: auf window in der Capture-Phase abgefangen, Formu
 });
 
 test('K2 Wiederherstellen: Anmeldung abgebrochen -> eigener Fehler, keine Verbindungsmeldung', async () => {
-    const v = await lauf('ios', geraet(), { ...ios(beleg('Production', '7', NACH)), wiederherstellen: async () => ({ abgebrochen: true }) });
+    const v = await lauf('ios', geraet(), { ...ios(beleg('Production', '8', NACH)), wiederherstellen: async () => ({ abgebrochen: true }) });
     await assert.rejects(() => v.wiederherstellen(), (fehler) => fehler.abgebrochen === true);
     assert.equal(v.info().grund, 'kostenlos', 'nichts geändert');
-    const offline = await lauf('ios', geraet(), { ...ios(beleg('Production', '7', NACH)), wiederherstellen: async () => { throw new Error('offline'); } });
+    const offline = await lauf('ios', geraet(), { ...ios(beleg('Production', '8', NACH)), wiederherstellen: async () => { throw new Error('offline'); } });
     await assert.rejects(() => offline.wiederherstellen(), (fehler) => fehler.abgebrochen !== true);
     assert.match(lies('src/pro-dialog.js'), /if \(error && error\.abgebrochen === true\) return \{ pro: false, meldung: '' \};/);
     assert.match(lies('ios/App/App/KaufPlugin.swift'), /case \.userCancelled = storeFehler/);
@@ -353,8 +356,8 @@ test('K6 Danke-Hinweis: nur bei Daten einer älteren Version, nicht bei Installa
     assert.equal(mitDaten.info().dankFaellig, true, 'Daten aus 2.0.x');
     const nurDatum = await lauf('android', geraet(), android(false, GEKAUFT, BENUTZT));
     assert.deepEqual([nurDatum.info().pro, nurDatum.info().dankFaellig], [true, false], 'Android schon benutzt, ohne Einträge');
-    const nurBeleg = await lauf('ios', geraet(), ios(beleg('Production', '9', VOR)));
+    const nurBeleg = await lauf('ios', geraet(), ios(beleg('Production', '5', VOR)));
     assert.deepEqual([nurBeleg.info().pro, nurBeleg.info().dankFaellig], [true, false], 'iPhone Kaufbeleg');
-    const einstellungen = await lauf('ios', geraet({}, { 'abo-warner:sprache': 'de' }), ios(beleg('Production', '9', VOR)));
+    const einstellungen = await lauf('ios', geraet({}, { 'abo-warner:sprache': 'de' }), ios(beleg('Production', '5', VOR)));
     assert.equal(einstellungen.info().dankFaellig, true, 'nur Einstellungen aus 2.0.x');
 });

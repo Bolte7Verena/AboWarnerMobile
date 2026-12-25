@@ -2,7 +2,7 @@
  * pro-dialog.js | Oberfläche für Kostenlos / Pro (ab 2.1.0).
  *
  * - Pro-Dialog: erscheint statt des Formulars, wenn schon GRATIS_GRENZE Einträge
- *   da sind und Pro fehlt. Preis kommt aus dem Store. Auf Android auch, wenn eine Sicherung
+ *   da sind und Pro fehlt. Preis kommt aus dem Store. Auch, wenn eine Sicherung
  *   mehr Einträge enthält, als ohne Pro erlaubt sind.
  * - Statuszeile unter "Daten sichern": Stand, "Unbegrenzt freischalten",
  *   "Käufe wiederherstellen" (Pflicht bei Apple).
@@ -27,11 +27,11 @@ function escapeHtml(text) {
 }
 
 // Plattformabhängige Texte ("App Store" / "Google Play").
-function tPlattform(schluessel) {
-    return t(`${schluessel}${window.api.plattform() === 'ios' ? 'Ios' : 'Android'}`);
+function tPlattform(schluessel, werte) {
+    return t(`${schluessel}${window.api.plattform() === 'ios' ? 'Ios' : 'Android'}`, werte);
 }
 
-// Android: Hat Google Play (noch) nicht geantwortet, gilt die Grenze trotzdem (pro.js). Nach dem
+// Hat der Store (noch) nicht geantwortet, gilt die Grenze trotzdem (pro.js). Nach dem
 // Versuch zeigt die Statuszeile das auch, beim Start noch nicht (ein Käufer sähe kurz "kostenlos").
 function giltAlsKostenlos(info) {
     return info.grund === 'kostenlos' || (info.grund === 'unklar' && !info.pro && info.geprueft);
@@ -86,6 +86,7 @@ export function zeigeProDialog(text = t('pro.text', { grenze: GRATIS_GRENZE })) 
                 <h2 class="modal-title" id="pro-dialog-titel">${escapeHtml(t('pro.titel'))}</h2>
                 <p class="bestaetigung-text">${escapeHtml(text)}</p>
                 <p class="bestaetigung-text">${escapeHtml(t('pro.zusatz'))}</p>
+                ${window.api.plattform() === 'ios' ? `<p class="bestaetigung-text pro-schon-gekauft">${escapeHtml(t('pro.schonGekauftIos'))}</p>` : ''}
                 <p class="pro-dialog-meldung" aria-live="polite"></p>
                 <div class="pro-dialog-aktionen">
                     <button type="button" class="btn btn-primary pro-kaufen-btn" disabled>${escapeHtml(t('pro.preisLaedt'))}</button>
@@ -102,6 +103,8 @@ export function zeigeProDialog(text = t('pro.text', { grenze: GRATIS_GRENZE })) 
         const meldungEl = overlay.querySelector('.pro-dialog-meldung');
         let preis = null;
         let beschaeftigt = false;
+        let kauft = false;
+        const ios = window.api.plattform() === 'ios';
         let beendet = false;
 
         function setzeKaufenKnopf() {
@@ -127,10 +130,11 @@ export function zeigeProDialog(text = t('pro.text', { grenze: GRATIS_GRENZE })) 
             resolve(ergebnis);
         }
 
-        // Android: Pro steht fest, während dieser Dialog offen ist (ausstehende Zahlung bestätigt
-        // oder Google Play antwortet erst jetzt): Dialog schließen, einen Kauf melden.
+        // Pro steht fest, während dieser Dialog offen ist (ausstehende Zahlung bestätigt oder der
+        // Store antwortet erst jetzt): Dialog schließen, einen Kauf melden. iPhone: auch während die
+        // App noch auf das Ende des Kaufs wartet.
         const nichtMehrBeobachten = verwaltung().beobachte((info) => {
-            if (beendet || beschaeftigt || !['kauf', 'bestand'].includes(info.grund) || window.api.plattform() !== 'android') return;
+            if (beendet || (beschaeftigt && !(ios && kauft)) || !['kauf', 'bestand'].includes(info.grund)) return;
             beenden(true);
             if (info.grund === 'kauf') zeigeMeldung({ titel: t('pro.erfolgTitel'), text: t('pro.erfolgText'), knopfText: t('pro.weiter') });
         });
@@ -153,10 +157,13 @@ export function zeigeProDialog(text = t('pro.text', { grenze: GRATIS_GRENZE })) 
             if (beschaeftigt || !preis) return;
             meldungEl.textContent = '';
             setzeBeschaeftigt(true);
+            kauft = true;
             const ergebnis = await verwaltung().kaufe();
+            kauft = false;
+            if (beendet) return; // iPhone: oben schon geschlossen und gemeldet
             setzeBeschaeftigt(false);
-            // Android: Der Kauf kann auch währenddessen als Ereignis angekommen sein.
-            const schonPro = window.api.plattform() === 'android' && verwaltung().info().grund === 'kauf';
+            // Der Kauf kann auch währenddessen als Ereignis angekommen sein.
+            const schonPro = verwaltung().info().grund === 'kauf';
             if (ergebnis === 'gekauft' || schonPro) {
                 beenden(true);
                 await zeigeMeldung({ titel: t('pro.erfolgTitel'), text: t('pro.erfolgText'), knopfText: t('pro.weiter') });
@@ -194,28 +201,34 @@ export function zeigeProDialog(text = t('pro.text', { grenze: GRATIS_GRENZE })) 
     });
 }
 
+async function frageNach(info) {
+    if (window.api.plattform() === 'ios') verwaltung().pruefeErneut();
+    else if (info.geprueft) return info;
+    return verwaltung().warteAufPruefung(3000);
+}
+
 // Vor dem Öffnen des Formulars "Neues Abo" und vor dem Speichern: true = darf anlegen.
 export async function pruefeNeuenEintrag() {
     let info = verwaltung().info();
     if (info.pro && info.grund !== 'unklar') return true;
     const anzahl = (await window.api.loadAbos()).length;
     if (anzahl < GRATIS_GRENZE) return true;
-    // Gerade gestartet und der Store hat noch nicht geantwortet: kurz warten. Danach gilt auf
-    // Android die Grenze (auch wenn Google Play nie antwortet), auf dem iPhone weiter "wie Pro".
-    if (!info.geprueft) info = await verwaltung().warteAufPruefung(3000);
+    // Der Store hat noch nicht geantwortet: kurz warten. Danach gilt die Grenze, auch wenn er nie
+    // antwortet. iPhone: Vorher immer noch einmal fragen (ohne Anmeldefenster).
+    info = await frageNach(info);
     if (darfAnlegen(info.pro, anzahl)) return true;
     return zeigeProDialog();
 }
 
-// Vor dem Wiederherstellen einer Sicherung: true = darf ersetzen. Nur Android hat hier eine Grenze.
+// Vor dem Wiederherstellen einer Sicherung: true = darf ersetzen.
 // Ohne Pro ändert sich nichts, weder die Einträge noch die Datei.
 export async function pruefeWiederherstellung(neu, anzahlText) {
     const darf = async (info) => darfWiederherstellen(window.api.plattform(), info.pro, neu, (await window.api.loadAbos()).length);
     let info = verwaltung().info();
     if (await darf(info)) return true;
-    if (!info.geprueft) info = await verwaltung().warteAufPruefung(3000);
+    info = await frageNach(info);
     if (await darf(info)) return true;
-    if (!(await zeigeProDialog(t('pro.textSicherung', { anzahl: anzahlText, grenze: GRATIS_GRENZE })))) return false;
+    if (!(await zeigeProDialog(tPlattform('pro.textSicherung', { anzahl: anzahlText, grenze: GRATIS_GRENZE })))) return false;
     // Erst die Danke-Meldung schließen lassen, dann fragt die App, ob ersetzt werden soll.
     while (document.querySelector('.bestaetigung-overlay')) await new Promise((weiter) => { setTimeout(weiter, 100); });
     return true;

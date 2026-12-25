@@ -330,11 +330,13 @@ test('Erster Start an jeder Stelle beendet (auch mehrfach): Neue bekommen nie Pr
     assert.equal(stellen, 88);
 });
 
-test('iPhone unverändert: Wiederherstellen ohne Grenze, kein Zähler, keine Android-Felder (echte api.js)', async () => {
+test('iPhone ab 2.2.1: Sicherung mit mehr als 3 Einträgen wie Android gesperrt, kein Zähler, keine Android-Felder (echte api.js)', async () => {
     const h = handy();
     const api = await app(h, { plattform: 'ios' });
     assert.equal(api.pro.info().grund, 'kostenlos');
-    await api.ersetzeAlleAbos(abos(8));
-    assert.equal(gespeichert(h).length, 8);
+    await assert.rejects(() => api.ersetzeAlleAbos(abos(8)));
+    assert.equal(gespeichert(h).length, 0);
+    await api.ersetzeAlleAbos(abos(3));
+    assert.equal(gespeichert(h).length, 3);
     assert.doesNotMatch(h.f['pro-status.json'], /herkunft|installation|kaufLeer|kaufGeprueft/);
 });

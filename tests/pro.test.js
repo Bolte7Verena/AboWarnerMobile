@@ -7,7 +7,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {
-    GRATIS_GRENZE, PRODUKT_ID, STICHTAG_GRENZE_IOS_MS, STICHTAG_GRENZE_ANDROID_MS, FRUEHESTES_ECHTES_KAUFDATUM_MS, LETZTER_BEZAHLTER_IOS_BUILD, PRO_DATEI, PRO_SPEICHER_KEY,
+    GRATIS_GRENZE, PRODUKT_ID, STICHTAG_GRENZE_ANDROID_MS, FRUEHESTES_ECHTES_KAUFDATUM_MS, LETZTER_BEZAHLTER_IOS_BUILD, PRO_DATEI, PRO_SPEICHER_KEY,
     darfAnlegen, hatAltdaten, deuteZustand, leererZustand, werteStoreAus, pruefeHerkunft, fuehreZusammen, berechnePro, erzeugeProVerwaltung
 } from '../src/pro.js';
 import { SPRACHEN } from '../src/i18n.js';
@@ -17,21 +17,14 @@ const NACH_STICHTAG = Date.UTC(2027, 2, 1);
 
 // ---------- Feste Werte ----------
 
-test('Feste Werte: Grenze 3, Produkt pro_unbegrenzt, letzter bezahlter iOS-Build 5', () => {
+test('Feste Werte: Grenze 3, Produkt pro_unbegrenzt, letzter bezahlter iOS-Build 7', () => {
     assert.equal(GRATIS_GRENZE, 3);
     assert.equal(PRODUKT_ID, 'pro_unbegrenzt');
-    assert.equal(LETZTER_BEZAHLTER_IOS_BUILD, 5);
+    assert.equal(LETZTER_BEZAHLTER_IOS_BUILD, 7);
 });
 
-test('Stichtag iPhone: 10.01.2027 zählt in jeder Zeitzone noch mit, 11.01.2027 nicht mehr', () => {
-    assert.equal(STICHTAG_GRENZE_IOS_MS, Date.UTC(2027, 0, 11, 12, 0, 0), 'Grenze 11.01.2027 12:00 UTC');
-    // 10.01.2027 23:59 in Samoa (UTC-11) = 11.01.2027 10:59 UTC
-    assert.ok(Date.UTC(2027, 0, 11, 10, 59) < STICHTAG_GRENZE_IOS_MS);
-    // 10.01.2027 23:59 in Berlin
-    assert.ok(Date.UTC(2027, 0, 10, 22, 59) < STICHTAG_GRENZE_IOS_MS);
-    // 11.01.2027 14:00 in Berlin = 13:00 UTC
-    assert.ok(Date.UTC(2027, 0, 11, 13, 0) >= STICHTAG_GRENZE_IOS_MS);
-    // Früheste echte Kaufzeit iPhone: 01.01.2026
+test('iPhone ab 2.2.1: kein Stichtag mehr, weder in pro.js noch beim Kaufdatum', async () => {
+    assert.equal('STICHTAG_GRENZE_IOS_MS' in await import('../src/pro.js'), false);
     assert.equal(FRUEHESTES_ECHTES_KAUFDATUM_MS, Date.UTC(2026, 0, 1));
 });
 
@@ -79,12 +72,11 @@ const iosBeleg = (umgebung, version, datum, extra = {}) => ({
     beleg: { umgebung, urspruenglicheVersion: version, urspruenglichesKaufdatum: datum }, ...extra
 });
 
-test('Apple: Kaufbeleg vor dem Stichtag oder bezahlter Build -> Bestandskäufer', () => {
-    assert.equal(werteStoreAus('ios', iosBeleg('Production', '6', VOR_STICHTAG)).bestandGrund, 'beleg');
-    assert.equal(werteStoreAus('ios', iosBeleg('Production', '5', NACH_STICHTAG)).bestandGrund, 'beleg');
-    assert.equal(werteStoreAus('ios', iosBeleg('Production', '1', NACH_STICHTAG)).bestandGrund, 'beleg');
-    assert.equal(werteStoreAus('ios', iosBeleg('Production', '6', NACH_STICHTAG)).bestandGrund, null);
-    assert.equal(werteStoreAus('ios', iosBeleg('Production', '12', NACH_STICHTAG)).bestandGrund, null);
+test('Apple: Bestandskäufer ist, wessen Kaufbeleg einen Build bis 7 nennt, das Kaufdatum ist egal', () => {
+    for (const datum of [VOR_STICHTAG, NACH_STICHTAG]) {
+        for (const build of ['1', '3', '5', '6', '7']) assert.equal(werteStoreAus('ios', iosBeleg('Production', build, datum)).bestandGrund, 'beleg', build);
+        for (const build of ['8', '9', '12', '100']) assert.equal(werteStoreAus('ios', iosBeleg('Production', build, datum)).bestandGrund, null, build);
+    }
 });
 
 test('Apple: Testumgebung (TestFlight, App-Prüfung) zählt nie als Bestandskäufer', () => {
@@ -96,10 +88,10 @@ test('Apple: Testumgebung (TestFlight, App-Prüfung) zählt nie als Bestandskäu
     }
 });
 
-test('Apple: ohne gültigen Kaufbeleg ist der Stand unklar (iOS 15, Fehler, ungeprüft)', () => {
-    for (const belegStatus of ['nichtVerfuegbar', 'fehler', 'ungeprueft']) {
+test('Apple: Fehler oder ungeprüfter Beleg = unklar; iOS 15 hat keinen Beleg, dort ist der Stand damit klar', () => {
+    for (const belegStatus of ['nichtVerfuegbar', 'fehler', 'ungeprueft', undefined]) {
         const a = werteStoreAus('ios', { kaufAktiv: false, widerrufen: false, belegStatus });
-        assert.equal(a.belegKlar, false, belegStatus);
+        assert.equal(a.belegKlar, belegStatus === 'nichtVerfuegbar', belegStatus);
         assert.equal(a.bestandGrund, null);
     }
 });
@@ -107,7 +99,8 @@ test('Apple: ohne gültigen Kaufbeleg ist der Stand unklar (iOS 15, Fehler, unge
 test('Apple: unsinnige Werte im Beleg machen niemanden zum Bestandskäufer', () => {
     assert.equal(werteStoreAus('ios', iosBeleg('Production', 'abc', NACH_STICHTAG)).bestandGrund, null);
     assert.equal(werteStoreAus('ios', iosBeleg('Production', '', 0)).bestandGrund, null);
-    assert.equal(werteStoreAus('ios', iosBeleg('Production', '6', -5)).bestandGrund, null);
+    assert.equal(werteStoreAus('ios', iosBeleg('Production', '0', -5)).bestandGrund, null);
+    assert.equal(werteStoreAus('ios', iosBeleg('Production', '-3', NACH_STICHTAG)).bestandGrund, null);
 });
 
 // ---------- Google ----------
@@ -130,18 +123,18 @@ test('Google: Play Store antwortet nicht (kaufAktiv null) -> unklar', () => {
 
 // ---------- Entscheidung ----------
 
-test('berechnePro: Browser, Bestand, Kauf = Pro; unklar nur auf dem iPhone; klar ohne alles = kostenlos', () => {
+test('berechnePro: Browser, Bestand, Kauf = Pro; unklar = Grenze 3 auf beiden; klar ohne alles = kostenlos', () => {
     const leer = leererZustand();
     assert.deepEqual(berechnePro('web', leer, true), { pro: true, grund: 'web' });
     assert.deepEqual(berechnePro('ios', { ...leer, bestand: true }, true), { pro: true, grund: 'bestand' });
     assert.deepEqual(berechnePro('android', { ...leer, kauf: true }, true), { pro: true, grund: 'kauf' });
-    assert.deepEqual(berechnePro('ios', leer, false), { pro: true, grund: 'unklar' });
+    assert.deepEqual(berechnePro('ios', leer, false), { pro: false, grund: 'unklar' });
     assert.deepEqual(berechnePro('android', leer, false), { pro: false, grund: 'unklar' });
     assert.deepEqual(berechnePro('android', leer, true), { pro: false, grund: 'kostenlos' });
 });
 
 test('Rückerstattung Apple: nur ein gemeldeter Widerruf entzieht den Kauf', () => {
-    const gekauft = { ...leererZustand(), kauf: true };
+    const gekauft = { ...leererZustand(), kauf: true, kaufArt: 'echt' };
     const ohneKauf = werteStoreAus('ios', { ...iosBeleg('Production', '9', NACH_STICHTAG), kaufAktiv: false, widerrufen: false });
     assert.equal(fuehreZusammen(gekauft, ohneKauf, 'ios').zustand.kauf, true, 'kein Kauf in der Liste ist kein Widerruf');
     const widerruf = werteStoreAus('ios', { ...iosBeleg('Production', '9', NACH_STICHTAG), kaufAktiv: false, widerrufen: true });
@@ -167,7 +160,7 @@ test('Google: eine einzelne leere oder fehlende Antwort nimmt einen Kauf nicht w
 
 test('Bestand bleibt dauerhaft, egal was der Store später meldet', () => {
     let z = { ...leererZustand(), bestand: true, grund: 'daten' };
-    z = fuehreZusammen(z, werteStoreAus('ios', { ...iosBeleg('Production', '9', NACH_STICHTAG), widerrufen: true }), 'ios').zustand;
+    z = fuehreZusammen(z, werteStoreAus('ios', { ...iosBeleg('Production', '7', NACH_STICHTAG), widerrufen: true }), 'ios').zustand;
     z = fuehreZusammen(z, werteStoreAus('android', { kaufAktiv: false, ersteInstallation: NACH_STICHTAG }), 'android').zustand;
     assert.equal(z.bestand, true);
     assert.equal(berechnePro('ios', z, true).pro, true);
@@ -206,7 +199,7 @@ function fakeStore(statusAntwort, extra = {}) {
     return store;
 }
 
-const neuIos = () => iosBeleg('Production', '7', NACH_STICHTAG);
+const neuIos = () => iosBeleg('Production', '8', NACH_STICHTAG);
 // Frische Installation: Android setzt beide Zeiten gleich. Update: die zweite ist neuer.
 const neuAndroid = () => ({ kaufAktiv: false, ersteInstallation: NACH_STICHTAG, letzteAktualisierung: NACH_STICHTAG });
 // Update einer Version vor 2.1.0, die schon einmal offen war (Spur hält das Kauf-Plugin fest).
@@ -226,7 +219,8 @@ test('Update von 2.0.x mit Abos: sofort Pro (auch offline), Danke-Hinweis fälli
     const info = v.info();
     assert.equal(info.pro, true);
     assert.equal(info.grund, 'bestand');
-    assert.equal(info.dankFaellig, true);
+    assert.equal(info.dankFaellig, false, 'erst wenn Apple den Kauf bestätigt hat');
+    assert.equal((await starte('ios', g, fakeStore(iosBeleg('Production', '4', VOR_STICHTAG)))).info().dankFaellig, true);
     assert.equal(JSON.parse(g.dateien.daten[PRO_DATEI]).grund, 'daten');
     assert.equal(JSON.parse(g.lokal.daten[PRO_SPEICHER_KEY]).bestand, true);
 });
@@ -264,16 +258,16 @@ test('Apple-Prüfer / TestFlight (Sandbox): frische Installation ist kostenlos u
     assert.equal(v.info().grund, 'kostenlos');
 });
 
-test('Store antwortet nicht oder wirft: iPhone wie Pro, Android Grenze 3 (Entscheidung 24.12.2026)', async () => {
+test('Store antwortet nicht oder wirft: Grenze 3 auf iPhone und Android (Entscheidungen 24. und 25.12.2026)', async () => {
     const nie = await starte('ios', geraet(), fakeStore(() => new Promise(() => {})));
-    assert.deepEqual([nie.info().pro, nie.info().grund], [true, 'unklar']);
+    assert.deepEqual([nie.info().pro, nie.info().grund], [false, 'unklar']);
     const fehler = await starte('android', geraet(), fakeStore(() => { throw new Error('offline'); }));
     assert.deepEqual([fehler.info().pro, fehler.info().grund], [false, 'unklar']);
 });
 
-test('iOS 15 (kein Kaufbeleg): Pro', async () => {
+test('iOS 15 (kein Kaufbeleg), frisch installiert: Grenze 3', async () => {
     const v = await starte('ios', geraet(), fakeStore({ kaufAktiv: false, widerrufen: false, belegStatus: 'nichtVerfuegbar' }));
-    assert.deepEqual([v.info().pro, v.info().grund], [true, 'unklar']);
+    assert.deepEqual([v.info().pro, v.info().grund], [false, 'kostenlos']);
 });
 
 test('Offline gestartet, später erreichbar: Bestandskäufer wird nachträglich erkannt', async () => {
@@ -313,7 +307,7 @@ test('Kauf bleibt nach Neustart offline erhalten', async () => {
 });
 
 test('Wiederherstellen: gefunden -> Pro; nicht gefunden -> false; Store nicht erreichbar -> Fehler', async () => {
-    const gefunden = await starte('ios', geraet(), fakeStore(neuIos(), { wiederherstellen: async () => ({ kaufAktiv: true, widerrufen: false }) }));
+    const gefunden = await starte('ios', geraet(), fakeStore(neuIos(), { wiederherstellen: async () => ({ kaufAktiv: true, widerrufen: false, kaufUmgebung: 'Production' }) }));
     assert.equal(await gefunden.wiederherstellen(), true);
     assert.equal(gefunden.info().grund, 'kauf');
 
@@ -370,7 +364,7 @@ test('Speichern schlägt fehl: kein Absturz, Pro-Stand gilt trotzdem für diese 
     const g = geraet({ dateien: { 'abos.json': '[]' } });
     g.dateien.schreibe = async () => { throw new Error('voll'); };
     g.lokal.schreibe = () => { throw new Error('voll'); };
-    const v = await starte('ios', g, fakeStore(neuIos()));
+    const v = await starte('ios', g, fakeStore(iosBeleg('Production', '5', VOR_STICHTAG)));
     assert.equal(v.info().grund, 'bestand');
 });
 
@@ -419,7 +413,7 @@ test('Kein fester Preis im App-Code', () => {
     }
 });
 
-test('Projektdateien: package.json 2.1.0, Android 2.2.1 mit versionCode Store 14, iOS 2.1.0 Build 7, Produkt-ID in beiden Plugins', () => {
+test('Projektdateien: package.json 2.1.0, Android 2.2.1 mit versionCode Store 14, iOS 2.2.1 Build 8, Produkt-ID in beiden Plugins', () => {
     assert.equal(JSON.parse(fs.readFileSync('package.json', 'utf8')).version, '2.1.0');
     const gradle = fs.readFileSync('android/app/build.gradle', 'utf8');
     assert.match(gradle, /def storeVersionCode = 14\b/);
@@ -427,8 +421,8 @@ test('Projektdateien: package.json 2.1.0, Android 2.2.1 mit versionCode Store 14
     assert.match(gradle, /versionName kaufTest \? "2\.2\.1-kauftest" : "2\.2\.1"/);
     assert.match(gradle, /com\.android\.billingclient:billing:/);
     const pbx = fs.readFileSync('ios/App/App.xcodeproj/project.pbxproj', 'utf8');
-    assert.equal((pbx.match(/MARKETING_VERSION = 2\.1\.0;/g) || []).length, 2);
-    assert.equal((pbx.match(/CURRENT_PROJECT_VERSION = 7;/g) || []).length, 2);
+    assert.equal((pbx.match(/MARKETING_VERSION = 2\.2\.1;/g) || []).length, 2);
+    assert.equal((pbx.match(/CURRENT_PROJECT_VERSION = 8;/g) || []).length, 2);
     assert.match(pbx, /CAFE00012F00000000000001 \/\* KaufPlugin\.swift in Sources \*\/ = \{isa = PBXBuildFile; fileRef = CAFE00012F00000000000002 /);
     assert.match(pbx, /CAFE00012F00000000000002 \/\* KaufPlugin\.swift \*\/ = \{isa = PBXFileReference; [^\n]*path = KaufPlugin\.swift;/);
     assert.match(pbx, /\t\t\t\tCAFE00012F00000000000002 \/\* KaufPlugin\.swift \*\/,/, 'in der Gruppe App');
@@ -450,7 +444,7 @@ test('Android: Internet-Berechtigung wird im Manifest entfernt', () => {
 });
 
 
-// ---------- Neu 22.12.2026: Stichtag 10.01.2027, Schutz für Apples App-Prüfung ----------
+// ---------- Neu 22.12.2026: Schutz für Apples App-Prüfung (ab 2.2.1 ohne Stichtag) ----------
 
 test('Apple: Umgebung "Production", Build "1.0", Datum 01.08.2013 (Testwerte) -> kostenlos, Stand klar', () => {
     const a = werteStoreAus('ios', iosBeleg('Production', '1.0', 1375340400000));
@@ -462,46 +456,28 @@ test('Apple: Production, Build 3, gekauft 15.12.2026 -> Pro (Bestand)', () => {
     assert.equal(werteStoreAus('ios', iosBeleg('Production', '3', Date.UTC(2026, 11, 15))).bestandGrund, 'beleg');
 });
 
-test('Apple: unbekannter Umgebungstext, echtes Datum -> Pro (im Zweifel für den Käufer)', () => {
-    for (const umgebung of ['production', 'PRODUCTION', 'Unbekannt', '', undefined, null]) {
-        assert.equal(werteStoreAus('ios', iosBeleg(umgebung, '9', Date.UTC(2026, 11, 15))).bestandGrund, 'beleg', String(umgebung));
+test('Apple: nur die Umgebung "Production" zählt, alles andere nie (ab 2.2.1)', () => {
+    for (const umgebung of ['Production', 'production', ' PRODUCTION ']) {
+        assert.equal(werteStoreAus('ios', iosBeleg(umgebung, '3', Date.UTC(2026, 11, 15))).bestandGrund, 'beleg', umgebung);
     }
-    // Sandbox/Xcode in jeder Schreibweise zählen nie, auch mit echtem Datum
-    for (const umgebung of ['Sandbox', 'sandbox', ' Xcode ', 'XCODE']) {
-        assert.equal(werteStoreAus('ios', iosBeleg(umgebung, '3', Date.UTC(2026, 11, 15))).bestandGrund, null, umgebung);
+    for (const umgebung of ['Sandbox', 'sandbox', ' Xcode ', 'XCODE', 'Unbekannt', '', undefined, null]) {
+        assert.equal(werteStoreAus('ios', iosBeleg(umgebung, '3', Date.UTC(2026, 11, 15))).bestandGrund, null, String(umgebung));
     }
 });
 
 test('Apple: Kaufdatum fehlt oder unlesbar -> Buildnummer entscheidet', () => {
     for (const datum of [undefined, null, '', 'abc', NaN, 0, -5]) {
         assert.equal(werteStoreAus('ios', iosBeleg('Production', '4', datum)).bestandGrund, 'beleg', `Build 4, Datum ${datum}`);
-        assert.equal(werteStoreAus('ios', iosBeleg('Production', '6', datum)).bestandGrund, null, `Build 6, Datum ${datum}`);
+        assert.equal(werteStoreAus('ios', iosBeleg('Production', '8', datum)).bestandGrund, null, `Build 8, Datum ${datum}`);
     }
 });
 
 test('Apple: Als bezahlter Build zählt nur eine reine ganze Zahl, nie ein Wert mit Punkt (Runde 3, K2)', () => {
-    const NACH = Date.UTC(2027, 0, 20, 12, 0, 0);   // nach der Stichtag-Grenze
-    const GEKAUFT = Date.UTC(2026, 11, 15, 12, 0, 0); // 15.12.2026
-    // Vorgaben aus dem Auftrag
-    assert.equal(werteStoreAus('ios', iosBeleg('Production', '2.1.0', NACH)).bestandGrund, null, '"2.1.0" nach dem Stichtag = kostenlos');
-    assert.equal(werteStoreAus('ios', iosBeleg('Production', '2.0.1', GEKAUFT)).bestandGrund, 'beleg', '"2.0.1" gekauft 15.12.2026 = Pro (über das Datum)');
-    assert.equal(werteStoreAus('ios', iosBeleg('Production', '3', NACH)).bestandGrund, 'beleg', '"3" nach dem Stichtag = Pro');
-    assert.equal(werteStoreAus('ios', iosBeleg('Production', '6', NACH)).bestandGrund, null, '"6" nach dem Stichtag = kostenlos');
-    // Weitere Werte mit Punkt nach dem Stichtag: nie bezahlter Build
-    for (const version of ['1.0', '2.0.1', '5.0', '1.', '.5', '3.1']) {
-        assert.equal(werteStoreAus('ios', iosBeleg('Production', version, NACH)).bestandGrund, null, `"${version}" nach dem Stichtag`);
-    }
-    // Reine ganze Zahlen 1 bis 5 (auch mit Leerzeichen) zählen
-    for (const version of ['1', '2', '4', '5', ' 5 ']) {
-        assert.equal(werteStoreAus('ios', iosBeleg('Production', version, NACH)).bestandGrund, 'beleg', `"${version}" nach dem Stichtag`);
-    }
-    // Ohne lesbares Datum: "1.0" (Apples Testwert) ist kein bezahlter Build mehr, "4" schon
-    assert.equal(werteStoreAus('ios', iosBeleg('Production', '1.0', undefined)).bestandGrund, null, '"1.0" ohne Datum');
-    assert.equal(werteStoreAus('ios', iosBeleg('Production', '2.1.0', null)).bestandGrund, null, '"2.1.0" ohne Datum');
-    assert.equal(werteStoreAus('ios', iosBeleg('Production', '4', null)).bestandGrund, 'beleg', '"4" ohne Datum');
-    // Kaufdatum vor dem Stichtag: bisherige Käufer weiter Pro, egal was als Version kommt
-    for (const version of ['2.0.1', '2.1.0', '1.0', '6', '', undefined]) {
-        assert.equal(werteStoreAus('ios', iosBeleg('Production', version, GEKAUFT)).bestandGrund, 'beleg', `"${version}" gekauft 15.12.2026`);
+    for (const datum of [Date.UTC(2026, 11, 15), Date.UTC(2027, 0, 20), undefined]) {
+        for (const version of ['1.0', '2.0.1', '2.1.0', '5.0', '1.', '.5', '3.1', '', undefined]) {
+            assert.equal(werteStoreAus('ios', iosBeleg('Production', version, datum)).bestandGrund, null, `"${version}"`);
+        }
+        for (const version of ['1', '2', '4', '7', ' 5 ']) assert.equal(werteStoreAus('ios', iosBeleg('Production', version, datum)).bestandGrund, 'beleg', `"${version}"`);
     }
 });
 
@@ -511,22 +487,11 @@ test('Apple: neuer Nutzer mit Version "2.1.0" nach dem Stichtag: ganzer Ablauf k
     assert.equal(v.info().grund, 'kostenlos');
 });
 
-test('Apple: Kaufdatum genau 01.01.2026 00:00 UTC zählt nicht, eine Millisekunde später schon', () => {
-    assert.equal(werteStoreAus('ios', iosBeleg('Production', '9', FRUEHESTES_ECHTES_KAUFDATUM_MS)).bestandGrund, null);
-    assert.equal(werteStoreAus('ios', iosBeleg('Production', '9', FRUEHESTES_ECHTES_KAUFDATUM_MS + 1)).bestandGrund, 'beleg');
+test('Apple: Kaufdatum bis 01.01.2026 00:00 UTC ist Apples Testwert und zählt nicht, eine Millisekunde später schon', () => {
+    assert.equal(werteStoreAus('ios', iosBeleg('Production', '5', FRUEHESTES_ECHTES_KAUFDATUM_MS)).bestandGrund, null);
+    assert.equal(werteStoreAus('ios', iosBeleg('Production', '5', FRUEHESTES_ECHTES_KAUFDATUM_MS + 1)).bestandGrund, 'beleg');
 });
 
-test('Stichtag iPhone: gekauft am 10.01.2027 -> Pro, am 12.01.2027 -> kostenlos', async () => {
-    // 10.01.2027 23:59 in Samoa (UTC-11), Berlin mittags und 00:01 in Kiritimati (UTC+14)
-    for (const datum of [Date.UTC(2027, 0, 11, 10, 59), Date.UTC(2027, 0, 10, 11, 0), Date.UTC(2027, 0, 9, 10, 1)]) {
-        const v = await starte('ios', geraet(), fakeStore(iosBeleg('Production', '6', datum)));
-        assert.deepEqual([v.info().pro, v.info().grund], [true, 'bestand'], new Date(datum).toISOString());
-    }
-    for (const datum of [Date.UTC(2027, 0, 12, 0, 0), Date.UTC(2027, 0, 12, 23, 0)]) {
-        const v = await starte('ios', geraet(), fakeStore(iosBeleg('Production', '6', datum)));
-        assert.deepEqual([v.info().pro, v.info().grund], [false, 'kostenlos'], new Date(datum).toISOString());
-    }
-});
 
 // ---------- Neu 23.12.2026: Android-Stichtag vorgezogen auf 26.12.2026 (Entscheidung Jens) ----------
 
@@ -538,9 +503,7 @@ test('Stichtag Android: Spur zählt nur bei Installation bis 26.12.2026 (in jede
     assert.equal(grund(Date.UTC(2026, 11, 26, 9, 59)), 'frueher', '26.12. 23:59 UTC+14');
     assert.equal(grund(Date.UTC(2026, 11, 26, 10, 0)), 'frueher', '27.12. 00:00 UTC+14 (zählt noch: Grenze ist die späteste Zeitzone)');
     assert.equal(grund(Date.UTC(2026, 11, 26, 22, 59)), 'frueher', '26.12. 23:59 Berlin');
-    // Der iPhone-Stichtag gilt für Android nicht mehr
     assert.equal(grund(Date.UTC(2027, 0, 5, 12, 0)), null, '05.01.2027');
-    assert.ok(STICHTAG_GRENZE_ANDROID_MS < STICHTAG_GRENZE_IOS_MS);
 });
 
 test('Stichtag Android, Update: installiert am 26.12.2026 -> Pro, am 28.12.2026 -> kostenlos', async () => {
@@ -567,10 +530,10 @@ test('Stichtag Android: am 05.01.2027 mit schon gespeichertem Bestand (Update vo
     assert.deepEqual([v2.info().pro, v2.info().grund], [true, 'bestand']);
 });
 
-test('Stichtag iPhone bleibt 10.01.2027: gekauft am 05.01.2027 -> Pro, am 12.01.2027 -> kostenlos', async () => {
-    const pro = await starte('ios', geraet(), fakeStore(iosBeleg('Production', '6', Date.UTC(2027, 0, 5, 12, 0))));
+test('iPhone ohne Stichtag: Build 7 am 12.01.2027 gekauft -> Pro, Build 8 am 25.12.2026 geladen -> kostenlos', async () => {
+    const pro = await starte('ios', geraet(), fakeStore(iosBeleg('Production', '7', Date.UTC(2027, 0, 12, 12, 0))));
     assert.deepEqual([pro.info().pro, pro.info().grund], [true, 'bestand']);
-    const frei = await starte('ios', geraet(), fakeStore(iosBeleg('Production', '6', Date.UTC(2027, 0, 12, 12, 0))));
+    const frei = await starte('ios', geraet(), fakeStore(iosBeleg('Production', '8', Date.UTC(2026, 11, 25, 12, 0))));
     assert.deepEqual([frei.info().pro, frei.info().grund], [false, 'kostenlos']);
 });
 

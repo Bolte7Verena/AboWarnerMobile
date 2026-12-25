@@ -213,8 +213,9 @@ for (const l of SPRACHEN) test(`Fehler 5 und Datenschutz (${l}): anderes Google-
     const antwort = quelle.slice(ab, quelle.indexOf('</ol>', ab));
     assert.ok(antwort.includes(kauf) && antwort.indexOf(kauf) < antwort.indexOf(sicherung), 'Reihenfolge der Schritte');
     assert.equal((antwort.match(/<li>/g) || []).length, 4);
-    assert.match(quelle, konto);
-    assert.match(quelle, zeit);
+    const text = quelle.replace(/<\/?span[^>]*>/g, ''); // ab 2.2.1 iPhone: Android-Teile sind markiert
+    assert.match(text, konto);
+    assert.match(text, zeit);
 });
 
 test('Version: vc14 ist 2.2.1, das Kauf-Plugin liefert den Messpunkt unabhängig von der Uhr', () => {

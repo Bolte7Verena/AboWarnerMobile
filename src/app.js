@@ -640,7 +640,7 @@ async function stelleSicherungWiederHer(datei) {
         return;
     }
 
-    // Android: mehr als 3 Einträge kommen nur mit Pro zurück (pro.js, darfWiederherstellen).
+    // Mehr als 3 Einträge kommen nur mit Pro zurück (pro.js, darfWiederherstellen).
     if (!(await pruefeWiederherstellung(pruefung.abos.length, anzahlText(pruefung.abos.length)))) {
         zeigeDatenStatus(t('daten.brauchtPro'));
         return;

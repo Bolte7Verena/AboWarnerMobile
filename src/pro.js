@@ -4,21 +4,18 @@
  * - Kostenlos: bis zu GRATIS_GRENZE Einträge (Abos und Verträge), alle Funktionen.
  * - Pro: einmaliger In-App-Kauf "pro_unbegrenzt" (nicht verbrauchbar), unbegrenzt
  *   viele Einträge. Der Preis kommt immer aus dem Store, nie aus dem Code.
- * - Bestandskäufer (App vor dem Stichtag erhalten) sind automatisch Pro. Stichtag je Plattform
- *   (Entscheidung Jens, 23.12.2026): iPhone 10.01.2027, Android 26.12.2026, jeweils einschließlich:
- *     iPhone:  Apples Kaufbeleg (AppTransaction): ursprüngliches Kaufdatum vor dem
- *              Stichtag oder ursprüngliche Buildnummer <= 5 (alle bezahlten Builds).
- *              In Apples Testumgebung (TestFlight) liefert Apple immer "1.0" und das
- *              Datum 01.08.2013. Deshalb zählt der Beleg nicht
- *              - bei der Umgebung "Sandbox" oder "Xcode" (sonst schon, auch bei einem
- *                unerwarteten Text: im Zweifel für den Käufer), und
- *              - wenn das Kaufdatum am oder vor dem 01.01.2026 liegt. So früh kann
- *                niemand gekauft haben (erstes iOS-Projekt 08/2026, Start 11/2026).
- *                Das schützt auch die App-Prüfung, falls Apple dort nicht "Sandbox"
- *                meldet (Bericht BERICHT-IOS-KAUF.md). Der Stand ist dann klar: kostenlos.
- *              Fehlt das Kaufdatum oder ist es unlesbar, entscheidet die Buildnummer.
- *              Als Buildnummer zählt nur eine reine ganze Zahl ("1" bis "5"); Werte mit
- *              Punkt ("1.0", "2.1.0") zählen nie als bezahlter Build.
+ * - Bestandskäufer sind automatisch Pro:
+ *     iPhone (ab 2.2.1, Entscheidung Jens, 25.12.2026: kein Stichtag, nie die Handy-Uhr):
+ *              Es zählt nur Apples geprüfter Kaufbeleg (AppTransaction, ab iOS 16). Nennt er als
+ *              ersten Build eine ganze Zahl bis LETZTER_BEZAHLTER_IOS_BUILD, wurde die App bezahlt.
+ *              - Testumgebung (TestFlight, Xcode, App-Prüfung) zählt nie: Umgebung nicht
+ *                "Production", Version "1.0" oder Kaufdatum bis 01.01.2026 (Apples Platzhalter
+ *                ist der 01.08.2013). Ein gespeicherter Bestand ruht dort (testbeleg), damit
+ *                Tester und Prüfer das Kauf-Fenster sehen.
+ *              - Daten einer Version vor 2.1.0 beim ersten Start geben Pro sofort, auch offline.
+ *                Nennt der Beleg später einen Build, der nie bezahlt war, endet es wieder.
+ *              - iOS 15 kennt keinen Kaufbeleg: Dort zählen diese Daten oder ein Pro-Stand, den
+ *                2.1.0 angelegt hat (2.1.0 gab es nur zu kaufen). Sonst hilft der Support.
  *     Android (ab 2.2.1, die App ist seit 24.12.2026 kostenlos; Entscheidung Jens, 24.12.2026:
  *              im Zweifel kein geschenktes Pro): Pro gibt es nur
  *              - mit einem Pro-Stand, den 2.1.0 oder 2.2.0 schon als Pro gespeichert hat,
@@ -29,16 +26,14 @@
  *              Die Spuren hält das Kauf-Plugin vor dem allerersten Start ab 2.2.1 fest, bevor
  *              die App selbst etwas schreibt. Entschieden wird genau einmal (herkunftGeprueft).
  *              Wer dadurch zu Unrecht kein Pro hat, schreibt dem Support (Hilfe in der App).
- *     iPhone:  auch die Markierung beim ersten Start von 2.1.0, wenn schon Daten einer
- *              älteren Version auf dem Gerät liegen.
- *   Einmal erkannt, bleibt "Bestand" dauerhaft (gespeichert), auch nach einem Update, z.B.
- *   von 2.1.0 (damals Stichtag 10.01.2027 für beide) auf 2.2.0.
- * - Unklar (Store hat noch nie geantwortet):
- *     iPhone:  wie Pro (auch iOS 15 ohne Kaufbeleg).
- *     Android (Entscheidung Jens, 24.12.2026): Grenze 3 wie kostenlos. Einmal festgestellt,
- *              gilt "kostenlos" auch ohne Play Store weiter (kaufGeprueft).
+ *   Einmal erkannt, bleibt "Bestand" gespeichert.
+ * - Unklar (Store hat noch nie geantwortet), beide Plattformen: Grenze 3 wie kostenlos.
+ *     Android: Einmal festgestellt, gilt "kostenlos" auch ohne Play Store weiter (kaufGeprueft).
+ *     iPhone:  Die App fragt beim Start, beim Zurückkehren und vor dem 4. Eintrag von selbst
+ *              nach, ohne Anmeldefenster. Eine späte Antwort zählt immer noch.
  * - Ein Kauf wird nur entzogen, wenn der Store eine Erstattung meldet:
- *   Apple mit Widerrufsdatum. Google meldet Erstattungen auf dem Gerät nicht
+ *   Apple mit Widerrufsdatum. Ein Testkauf (TestFlight) zählt nur, solange Apple ihn meldet, und
+ *   gilt nicht in der Store-Version. Google meldet Erstattungen auf dem Gerät nicht
  *   ausdrücklich, der Kauf fehlt dann nur in der Abfrage. Deshalb endet ein gekauftes Pro auf
  *   Android, wenn Google Play ERSTATTET_NACH_MAL-mal hintereinander klar antwortet, dass es
  *   keinen Kauf gibt, und dabei erreichbar ist (Preis ladbar). Zwischen zwei Zählungen liegen
@@ -49,6 +44,8 @@
  * - Ein gekauftes Pro gilt auf Android nur für die Installation, in der es bestätigt wurde. Kommt
  *   der Stand über eine Sicherung oder Kopie auf ein anderes Handy, muss Google Play den Kauf dort
  *   erst bestätigen (gleiches Konto: von selbst).
+ * - Gespeichert wird doppelt, mit laufender Nummer (nr). Beim Laden gilt der neuere Stand: Ließ sich
+ *   beim Kauf eine Ablage nicht schreiben, fehlt Pro danach auch offline nicht.
  * - Danke-Hinweis nur für Nutzer, die beim ersten Start von 2.1.0 schon Daten einer
  *   älteren (bezahlten) Version hatten. Kaufbeleg/Installationsdatum allein zeigen
  *   nicht sicher, dass vor der Umstellung gekauft wurde.
@@ -63,11 +60,8 @@
 
 export const GRATIS_GRENZE = 3;
 export const PRODUKT_ID = 'pro_unbegrenzt';
-// Stichtag einschließlich, in jeder Zeitzone (der Tag endet zuletzt in UTC-12, also am
-// Folgetag 12:00 UTC). Zwei getrennte Werte (Entscheidung Jens, 23.12.2026):
-// iPhone: 10.01.2027 einschließlich -> Grenze 11.01.2027 12:00 UTC.
-export const STICHTAG_GRENZE_IOS_MS = Date.UTC(2027, 0, 11, 12, 0, 0);
-// Android: 26.12.2026 einschließlich -> Grenze 27.12.2026 12:00 UTC.
+// Stichtag nur für Android: 26.12.2026 einschließlich, in jeder Zeitzone (der Tag endet zuletzt in
+// UTC-12) -> Grenze 27.12.2026 12:00 UTC.
 // Ab 2.2.1 gibt er allein nie mehr Pro: Eine Spur einer älteren Version zählt nur, wenn die App
 // davor installiert wurde (pruefeHerkunft).
 export const STICHTAG_GRENZE_ANDROID_MS = Date.UTC(2026, 11, 27, 12, 0, 0);
@@ -85,21 +79,27 @@ export const ZAEHL_ABSTAND_MS = 24 * 60 * 60 * 1000;
 // iPhone: Ein Kaufbeleg mit Kaufdatum am oder vor diesem Zeitpunkt ist kein echter Kauf
 // (Apples Testumgebung meldet 01.08.2013). Kaufdatum muss danach liegen.
 export const FRUEHESTES_ECHTES_KAUFDATUM_MS = Date.UTC(2026, 0, 1, 0, 0, 0);
-const TEST_UMGEBUNGEN = ['sandbox', 'xcode'];
-export const LETZTER_BEZAHLTER_IOS_BUILD = 5;
+// Alle Builds bis einschließlich 7 (2.0.1 bis 2.1.0) gab es nur zu kaufen. Build 8 (2.2.1) ist der
+// erste, der auch kostenlos geladen werden kann.
+export const LETZTER_BEZAHLTER_IOS_BUILD = 7;
 export const PRO_DATEI = 'pro-status.json';
 export const PRO_SPEICHER_KEY = 'abo-warner:pro-status';
 const STORE_ZEITLIMIT_MS = 15000;
 const INSTALLATION_ZEITLIMIT_MS = 3000;
+// iPhone: Kaufen und Wiederherstellen warten höchstens so lange (Passwort, Bestätigung der Bank).
+// Was danach noch ankommt, zählt trotzdem.
+const KAUF_ZEITLIMIT_MS = 90000;
+// Abstände, in denen ein Kauf, der sich nicht speichern ließ, erneut gespeichert wird.
+const SPEICHER_VERSUCHE_MS = [1000, 5000, 30000];
 
 export function darfAnlegen(pro, anzahl) {
     return pro === true || anzahl < GRATIS_GRENZE;
 }
 
-// Sicherung wiederherstellen (nur Android begrenzt): Ohne Pro nie mehr Einträge als die Grenze.
+// Sicherung wiederherstellen (iPhone ab 2.2.1 wie Android): Ohne Pro nie mehr Einträge als die Grenze.
 // Wer schon mehr hat (z.B. aus 2.2.0), darf gleich viele zurückholen.
 export function darfWiederherstellen(plattform, pro, neu, vorhanden) {
-    return plattform !== 'android' || pro === true || neu <= Math.max(GRATIS_GRENZE, vorhanden);
+    return (plattform !== 'android' && plattform !== 'ios') || pro === true || neu <= Math.max(GRATIS_GRENZE, vorhanden);
 }
 
 export function leererZustand(jetzt = new Date()) {
@@ -123,6 +123,14 @@ export function deuteZustand(text) {
         kauf: daten.kauf === true,
         dankGezeigt: daten.dankGezeigt === true,
         angelegtAm: typeof daten.angelegtAm === 'string' ? daten.angelegtAm : '',
+        // Laufende Nummer (ab 2.2.1 iPhone bzw. der nächsten Android-Version).
+        ...(Number(daten.nr) > 0 ? { nr: Number(daten.nr) } : {}),
+        // Nur iPhone: Der Stand stammt aus 2.1.0; Bestand ist bestätigt; zuletzt Testumgebung;
+        // der Kauf ist echt bzw. ein Testkauf (fehlt beides: aus 2.1.0).
+        ...(daten.aus210 === true ? { aus210: true } : {}),
+        ...(daten.bestaetigt === true ? { bestaetigt: true } : {}),
+        ...(daten.testbeleg === true ? { testbeleg: true } : {}),
+        ...(daten.kaufArt === 'echt' || daten.kaufArt === 'test' ? { kaufArt: daten.kaufArt } : {}),
         // Nur Android ab 2.2.1. Fehlen beide Felder, stammt der Stand aus 2.1.0 oder 2.2.0.
         ...(daten.herkunftGeprueft === true ? { herkunftGeprueft: true } : {}),
         // Hier neu begonnen, über die Herkunft ist noch nicht entschieden.
@@ -162,16 +170,18 @@ function ohneZaehlung(zustand) {
 }
 
 // Nur iPhone (Android: pruefeHerkunft): Liegen schon Daten einer älteren Version auf dem Gerät? (2.0.1: abos.json und
-// Absender; ab 2.0.2 zusätzlich Sicherheitskopie, Sprache, Hauptwährung.)
+// Absender; ab 2.0.2 zusätzlich Sicherheitskopie, Sprache, Hauptwährung.) Liegt schon ein Pro-Stand
+// da, auch ein unlesbarer, war hier bereits 2.1.0 oder neuer: Dann sagen die Daten nichts mehr aus.
 export function hatAltdaten(dateinamen = [], speicherSchluessel = []) {
+    if (dateinamen.includes(PRO_DATEI) || speicherSchluessel.includes(PRO_SPEICHER_KEY)) return false;
     return dateinamen.some((name) => /^abos.*\.json$/i.test(String(name)))
-        || speicherSchluessel.some((key) => String(key).startsWith('abo-warner:') && key !== PRO_SPEICHER_KEY);
+        || speicherSchluessel.some((key) => String(key).startsWith('abo-warner:'));
 }
 
 // Ursprüngliche iOS-Buildnummer -> Zahl, nur bei einer reinen ganzen Zahl ("5").
 // Werte mit Punkt ("1.0" aus Apples Testumgebung, "2.0.1", "2.1.0") ergeben NaN und
 // zählen nie als bezahlter Build: Eine Versionsnummer wie "2.1.0" ergäbe sonst 2 <= 5,
-// und jeder neue Nutzer wäre für immer Pro. Bisherige Käufer erkennt das Kaufdatum.
+// und jeder neue Nutzer wäre für immer Pro.
 function buildNummer(wert) {
     const treffer = /^\s*(\d+)\s*$/.exec(String(wert ?? ''));
     return treffer ? Number(treffer[1]) : NaN;
@@ -206,33 +216,37 @@ export function pruefeHerkunft(installation = {}) {
 }
 
 // Antwort des nativen Plugins auswerten.
-//   iOS:     { kaufAktiv, widerrufen, belegStatus: 'ok'|'ungeprueft'|'fehler'|'nichtVerfuegbar',
-//              beleg: { umgebung, urspruenglicheVersion, urspruenglichesKaufdatum } }
+//   iOS:     { kaufAktiv, widerrufen, kaufUmgebung, testInstallation, belegStatus: 'ok'|'ungeprueft'|
+//              'fehler'|'nichtVerfuegbar', beleg: { umgebung, urspruenglicheVersion, urspruenglichesKaufdatum } }
+//            Kauf und Beleg kommen getrennt; was noch fehlt, fehlt auch hier.
 //   Android: { kaufAktiv: true|false|null, Angaben wie bei pruefeHerkunft }
 //            Über die Herkunft entscheidet hier nichts mehr (ab 2.2.1, siehe pruefeHerkunft).
-// Ergebnis: { bestandGrund, kauf: true|false|null, widerrufen, belegKlar, kaufTest }
+// Ergebnis: { bestandGrund, kauf: true|false|null, widerrufen, belegKlar, kaufTest }, auf dem iPhone dazu
+//   test (true/false, undefined = unbekannt), nieBezahlt (Beleg nennt einen Build nach dem letzten
+//   bezahlten), ohneBeleg (iOS 15), kaufArt ('echt'|'test'|undefined)
 export function werteStoreAus(plattform, antwort = {}) {
     const kauf = antwort.kaufAktiv === true ? true : (antwort.kaufAktiv === false ? false : null);
     if (plattform === 'ios') {
-        const beleg = antwort.beleg;
-        const belegKlar = antwort.belegStatus === 'ok' && !!beleg && typeof beleg === 'object';
-        let bestandGrund = null;
-        const testUmgebung = belegKlar && TEST_UMGEBUNGEN.includes(String(beleg.umgebung ?? '').trim().toLowerCase());
-        if (belegKlar && !testUmgebung) {
-            // Kaufdatum fehlt (null, leer) oder ist unlesbar -> nur die Buildnummer entscheidet.
-            const rohDatum = beleg.urspruenglichesKaufdatum;
-            const datum = rohDatum === null || rohDatum === undefined || rohDatum === '' ? NaN : Number(rohDatum);
-            const datumLesbar = Number.isFinite(datum) && datum > 0;
-            const build = buildNummer(beleg.urspruenglicheVersion);
-            const bezahlterBuild = Number.isFinite(build) && build <= LETZTER_BEZAHLTER_IOS_BUILD;
-            if (datumLesbar) {
-                // Zu früh = Testbeleg: kein Bestand, auch nicht über die Buildnummer.
-                if (datum > FRUEHESTES_ECHTES_KAUFDATUM_MS && (datum < STICHTAG_GRENZE_IOS_MS || bezahlterBuild)) bestandGrund = 'beleg';
-            } else if (bezahlterBuild) {
-                bestandGrund = 'beleg';
-            }
-        }
-        return { bestandGrund, kauf, widerrufen: antwort.widerrufen === true, belegKlar, kaufTest: false };
+        const mitBeleg = antwort.belegStatus === 'ok' && !!antwort.beleg && typeof antwort.beleg === 'object';
+        const beleg = mitBeleg ? antwort.beleg : {};
+        const ohneBeleg = antwort.belegStatus === 'nichtVerfuegbar';
+        const umgebung = String(beleg.umgebung ?? '').trim().toLowerCase();
+        const datum = Number(beleg.urspruenglichesKaufdatum);
+        const testDatum = Number.isFinite(datum) && datum > 0 && datum <= FRUEHESTES_ECHTES_KAUFDATUM_MS;
+        const testBeleg = mitBeleg && (umgebung === 'sandbox' || umgebung === 'xcode'
+            || String(beleg.urspruenglicheVersion ?? '').trim() === '1.0' || testDatum);
+        // Ohne Beleg zeigt nur die Art der Installation, ob es TestFlight ist (sofort und offline).
+        const test = antwort.testInstallation === true || testBeleg ? true : (mitBeleg || ohneBeleg ? false : undefined);
+        const echterBeleg = mitBeleg && test === false && umgebung === 'production';
+        const build = echterBeleg ? buildNummer(beleg.urspruenglicheVersion) : NaN;
+        const kaufUmgebung = String(antwort.kaufUmgebung ?? '').trim().toLowerCase();
+        return {
+            bestandGrund: build >= 1 && build <= LETZTER_BEZAHLTER_IOS_BUILD ? 'beleg' : null,
+            kauf, widerrufen: antwort.widerrufen === true, kaufTest: false,
+            belegKlar: ohneBeleg || echterBeleg || (mitBeleg && test === true),
+            test, ohneBeleg, nieBezahlt: build > LETZTER_BEZAHLTER_IOS_BUILD,
+            kaufArt: antwort.testInstallation === true || (kaufUmgebung && kaufUmgebung !== 'production') ? 'test' : (kaufUmgebung ? 'echt' : undefined)
+        };
     }
     if (plattform === 'android') {
         return { bestandGrund: null, kauf, widerrufen: false, belegKlar: true, kaufTest: antwort.kaufTest === true };
@@ -242,7 +256,8 @@ export function werteStoreAus(plattform, antwort = {}) {
 
 // Auswertung in den gespeicherten Zustand übernehmen. Liefert { zustand, klar }.
 // Ein gespeicherter Kauf geht hier nur durch einen ausdrücklich gemeldeten Widerruf verloren
-// (nur Apple); für Android siehe pruefeErstattung in erzeugeProVerwaltung.
+// (nur Apple) oder als Testkauf, den Apple nicht mehr meldet; für Android siehe pruefeErstattung in
+// erzeugeProVerwaltung.
 export function fuehreZusammen(zustand, auswertung) {
     let neu = { ...zustand };
     delete neu.leereAntworten; // Zähler aus der ersten Fassung von 2.1.0, nicht mehr benutzt
@@ -250,10 +265,34 @@ export function fuehreZusammen(zustand, auswertung) {
         neu.bestand = true;
         neu.grund = auswertung.bestandGrund;
     }
+    // iPhone (auf Android fehlen diese Angaben)
+    if (auswertung.bestandGrund) neu.bestaetigt = true;
+    if (auswertung.test === true) {
+        neu.testbeleg = true;
+        delete neu.aus210; // 2.1.0 lief hier als Test, war also nicht gekauft
+    } else if (auswertung.test === false) delete neu.testbeleg;
+    if (auswertung.ohneBeleg && !neu.testbeleg) {
+        // iOS 15: Mehr als die Spuren auf dem Gerät gibt es nicht.
+        if (neu.aus210 && !neu.bestand) { neu.bestand = true; neu.grund = 'frueher'; }
+        if (neu.bestand) neu.bestaetigt = true;
+    }
+    if (auswertung.nieBezahlt) {
+        neu.bestand = false;
+        neu.grund = null;
+        delete neu.bestaetigt;
+        delete neu.aus210;
+    }
     if (auswertung.kauf === true) {
         neu = { ...ohneZaehlung(neu), kauf: true };
+        if (auswertung.kaufArt) neu.kaufArt = auswertung.kaufArt;
     } else if (auswertung.widerrufen === true) {
         neu.kauf = false;
+        delete neu.kaufArt;
+    } else if (auswertung.kauf === false && neu.kauf) {
+        // Testkauf: gilt nur, solange Apple ihn meldet. Ohne Angabe (aus 2.1.0): In der Store-Version
+        // war 2.1.0 schon bezahlt, dort hat also niemand echt gekauft, ohne Bestand zu sein.
+        const testkauf = neu.kaufArt === 'test' || (!neu.kaufArt && auswertung.test === false && auswertung.belegKlar && !auswertung.ohneBeleg);
+        if (testkauf) { neu.kauf = false; delete neu.kaufArt; }
     }
     return { zustand: neu, klar: auswertung.belegKlar && auswertung.kauf !== null };
 }
@@ -261,9 +300,10 @@ export function fuehreZusammen(zustand, auswertung) {
 // { pro, grund: 'web'|'bestand'|'kauf'|'unklar'|'kostenlos' }
 export function berechnePro(plattform, zustand, klar) {
     if (plattform !== 'ios' && plattform !== 'android') return { pro: true, grund: 'web' };
-    if (zustand.bestand) return { pro: true, grund: 'bestand' };
+    // In Apples Testumgebung ruht der Bestand (nur iPhone).
+    if (zustand.bestand && !zustand.testbeleg) return { pro: true, grund: 'bestand' };
     if (zustand.kauf) return { pro: true, grund: 'kauf' };
-    if (!klar) return { pro: plattform !== 'android', grund: 'unklar' };
+    if (!klar) return { pro: false, grund: 'unklar' };
     return { pro: false, grund: 'kostenlos' };
 }
 
@@ -281,10 +321,12 @@ function mitZeitlimit(versprechen, ms) {
  *   lokal:   { lies(key) -> Text|null, schreibe(key, text), schluessel() -> [Keys] }
  *   store:   null (Browser) oder { status(), produkt() -> { preis }, kaufe() -> { ergebnis },
  *            wiederherstellen() -> { kaufAktiv, ausstehend, widerrufen }, beiAenderung(callback),
+ *            beleg({ nachfragen }) (nur iPhone: Apples Kaufbeleg; nachfragen = Apple darf ein
+ *            Anmeldefenster zeigen, nur nach einem Tipp auf "Käufe wiederherstellen"),
  *            installation() (nur Android, antwortet sofort und ohne Play Store) }
  *            Auf Android nennt status() auch den Messpunkt, siehe deuteMesspunkt.
  */
-export function erzeugeProVerwaltung({ plattform, dateien, lokal, store = null, jetzt = () => new Date(), zeitlimitMs = STORE_ZEITLIMIT_MS, installationZeitlimitMs = INSTALLATION_ZEITLIMIT_MS }) {
+export function erzeugeProVerwaltung({ plattform, dateien, lokal, store = null, jetzt = () => new Date(), zeitlimitMs = STORE_ZEITLIMIT_MS, installationZeitlimitMs = INSTALLATION_ZEITLIMIT_MS, kaufZeitlimitMs = KAUF_ZEITLIMIT_MS, speicherVersucheMs = SPEICHER_VERSUCHE_MS }) {
     let zustand = leererZustand(jetzt());
     let klar = false;
     let geprueft = false;
@@ -296,12 +338,20 @@ export function erzeugeProVerwaltung({ plattform, dateien, lokal, store = null, 
     let fortgesetzt = false; // Ein früherer Start ab 2.2.1 wurde vor der Entscheidung beendet.
     let kaufBestaetigt = false; // Google Play hat den Kauf in dieser Sitzung bestätigt.
     let leerGezaehlt = false;
+    // Nur iPhone:
+    const ios = plattform === 'ios';
+    let frageLaeuft = false;
+    let kaufNummer = 0; // Steigt mit jedem bestätigten Kauf: Ältere Antworten nehmen ihn nicht weg.
+    // Beide:
+    let schreibKette = Promise.resolve();
+    let ungesichert = false; // Der letzte Stand steht in keiner der beiden Ablagen sicher.
     const beobachter = new Set();
 
     function info() {
         const nativ = plattform === 'ios' || plattform === 'android';
         // Danke nur bei Daten einer älteren Version (siehe oben).
-        const dankFaellig = nativ && zustand.bestand && zustand.grund === 'daten' && !zustand.dankGezeigt;
+        const dankFaellig = nativ && zustand.bestand && zustand.grund === 'daten' && !zustand.dankGezeigt
+            && (!ios || (zustand.bestaetigt === true && !zustand.testbeleg));
         return { ...berechnePro(plattform, zustand, klar), bestand: zustand.bestand, geprueft, dankFaellig, kaufTest };
     }
 
@@ -316,42 +366,71 @@ export function erzeugeProVerwaltung({ plattform, dateien, lokal, store = null, 
         });
     }
 
+    // Der neuere der beiden Stände, bei Gleichstand die Datei.
     async function ladeZustand() {
+        let ausDatei = null;
+        let ausKopie = null;
         try {
-            const ausDatei = deuteZustand(await dateien.lies(PRO_DATEI));
-            if (ausDatei) return ausDatei;
+            ausDatei = deuteZustand(await dateien.lies(PRO_DATEI));
         } catch (error) {
             // weiter mit der Kopie
         }
         try {
-            return deuteZustand(lokal.lies(PRO_SPEICHER_KEY));
+            ausKopie = deuteZustand(lokal.lies(PRO_SPEICHER_KEY));
         } catch (error) {
-            return null;
+            // weiter mit der Datei
         }
+        if (!ausDatei || !ausKopie) return ausDatei || ausKopie;
+        return (ausKopie.nr || 0) > (ausDatei.nr || 0) ? ausKopie : ausDatei;
     }
 
-    // Beide Ablagen, Fehler werden geschluckt. Auf Android legt die App ohne gespeicherten Stand
-    // keine Einträge an (sichereStand), sonst sähen sie später wie Daten einer alten Version aus.
-    async function speichereZustand() {
-        const text = JSON.stringify(zustand);
-        try {
-            await dateien.schreibe(PRO_DATEI, text);
-        } catch (error) {
-            // Kopie unten reicht
-        }
-        try {
-            lokal.schreibe(PRO_SPEICHER_KEY, text);
-        } catch (error) {
-            // Datei oben reicht
-        }
+    // Beide Ablagen, Fehler werden geschluckt. Ohne gespeicherten Stand legt die App keine Einträge
+    // an (sichereStand), sonst sähen sie später wie Daten einer alten Version aus.
+    // Immer nacheinander: So steht nie ein älterer Stand über einem neueren.
+    function speichereZustand() {
+        const aufgabe = async () => {
+            zustand.nr = (zustand.nr || 0) + 1;
+            const text = JSON.stringify(zustand);
+            let gesichert = false;
+            try {
+                await dateien.schreibe(PRO_DATEI, text);
+                gesichert = true;
+            } catch (error) {
+                // Kopie unten reicht
+            }
+            try {
+                lokal.schreibe(PRO_SPEICHER_KEY, text);
+                gesichert = true;
+            } catch (error) {
+                // Datei oben reicht
+            }
+            ungesichert = !gesichert;
+        };
+        schreibKette = schreibKette.then(aufgabe, aufgabe);
+        return schreibKette;
     }
 
-    // Android, vor jedem neuen Eintrag: Der Pro-Stand muss auf dem Gerät liegen (z.B. war beim ersten
+    // Nach einem Kauf: Ging gar nichts zu speichern (z.B. Speicher voll), in Abständen noch einmal.
+    async function speichereKauf() {
+        await speichereZustand();
+        const nochmal = (i) => {
+            if (!ungesichert || i >= speicherVersucheMs.length) return;
+            const timer = setTimeout(async () => {
+                if (ungesichert) await speichereZustand();
+                nochmal(i + 1);
+            }, speicherVersucheMs[i]);
+            timer?.unref?.(); // nur in Node: hält die Tests nicht auf
+        };
+        nochmal(0);
+    }
+
+    // Vor jedem neuen Eintrag (iPhone ab 2.2.1): Der Pro-Stand muss auf dem Gerät liegen (z.B. war beim ersten
     // Start der Speicher voll). Wirft, wenn er sich nicht speichern lässt; dann auch kein Eintrag.
     // Gilt Pro, sperrt eine defekte Datei nie: Es wird nur versucht, sie neu zu schreiben.
     async function sichereStand() {
-        if (plattform !== 'android') return;
+        if (plattform !== 'android' && !ios) return;
         const liegt = async () => !!deuteZustand(await dateien.lies(PRO_DATEI));
+        await schreibKette; // nie einen älteren Stand über einen gerade geschriebenen legen
         try {
             if (await liegt()) return;
         } catch (error) {
@@ -369,16 +448,19 @@ export function erzeugeProVerwaltung({ plattform, dateien, lokal, store = null, 
     async function uebernimm(auswertung, nurKauf = false) {
         const ergebnis = fuehreZusammen(zustand, auswertung);
         zustand = ergebnis.zustand;
-        if (auswertung.kauf === true) kaufBestaetigt = true;
+        if (auswertung.kauf === true) {
+            if (!kaufBestaetigt) kaufNummer++;
+            kaufBestaetigt = true;
+        }
         if (!nurKauf) {
-            // Android: Hat Google Play in dieser Sitzung einmal geantwortet, macht eine spätere
-            // Abfrage ohne Verbindung den Stand nicht wieder unklar (das hieße: keine Grenze).
-            klar = plattform === 'android' ? (klar || ergebnis.klar) : ergebnis.klar;
+            // Hat der Store in dieser Sitzung einmal geantwortet, macht eine spätere Abfrage ohne
+            // Verbindung den Stand nicht wieder unklar.
+            klar = klar || ergebnis.klar;
             antwortDa = antwortDa || ergebnis.klar;
             if (plattform === 'android' && ergebnis.klar) zustand.kaufGeprueft = true;
             kaufTest = auswertung.kaufTest === true;
         }
-        await speichereZustand();
+        await (auswertung.kauf === true ? speichereKauf() : speichereZustand());
     }
 
     // Nur Android: Angaben des Plugins zur Installation auswerten.
@@ -450,7 +532,37 @@ export function erzeugeProVerwaltung({ plattform, dateien, lokal, store = null, 
         melde();
     }
 
+    // iPhone: Kauf und Kaufbeleg getrennt abfragen. Hängt eines, zählt das andere sofort. Gewartet wird
+    // höchstens limit; was danach noch kommt, wird trotzdem übernommen.
+    async function frageApple({ nachfragen = false, limit = zeitlimitMs } = {}) {
+        const nummer = kaufNummer;
+        let antwort = {};
+        const teil = async (frage) => {
+            const neu = (await frage()) || {};
+            antwort = { ...antwort, ...neu };
+            const auswertung = werteStoreAus('ios', antwort);
+            if (nummer !== kaufNummer && auswertung.kauf !== true) {
+                // Inzwischen gekauft: Diese Antwort ist älter als der Kauf.
+                auswertung.kauf = null;
+                auswertung.widerrufen = false;
+            }
+            await uebernimm(auswertung);
+            melde();
+        };
+        const fragen = [teil(() => store.status())];
+        if (typeof store.beleg === 'function') fragen.push(teil(() => store.beleg({ nachfragen })));
+        frageLaeuft = true;
+        await mitZeitlimit(Promise.allSettled(fragen), limit).catch(() => {});
+        frageLaeuft = false;
+        geprueft = true;
+        melde();
+    }
+
     async function pruefeStore() {
+        if (store && ios) {
+            await frageApple();
+            return;
+        }
         if (!store) {
             geprueft = true;
             melde();
@@ -467,12 +579,14 @@ export function erzeugeProVerwaltung({ plattform, dateien, lokal, store = null, 
             if (plattform === 'android' && !zustand.herkunftGeprueft) auswertung.belegKlar = false;
             await uebernimm(auswertung);
         } catch (error) {
-            if (plattform !== 'android') klar = false;
+            // Android: Der Stand bleibt, wie er war.
         }
         geprueft = true;
         melde();
         if (auswertung) await pruefeErstattung(auswertung, messung);
     }
+
+    const artDesKaufs = (antwort) => (ios ? { kaufArt: werteStoreAus('ios', antwort).kaufArt } : {});
 
     async function starte() {
         const geladen = await ladeZustand();
@@ -480,6 +594,11 @@ export function erzeugeProVerwaltung({ plattform, dateien, lokal, store = null, 
         if (geladen) {
             standGeladen = true;
             zustand = geladen;
+            // iPhone: Ohne laufende Nummer hat 2.1.0 diesen Stand angelegt.
+            if (ios && !geladen.nr) {
+                zustand = { ...zustand, aus210: true };
+                await speichereZustand();
+            }
             // Einmal als kostenlos festgestellt, gilt das auch, solange Google Play nicht antwortet.
             klar = android && geladen.herkunftGeprueft === true && geladen.kaufGeprueft === true;
             fortgesetzt = android && geladen.herkunftOffen === true;
@@ -496,7 +615,8 @@ export function erzeugeProVerwaltung({ plattform, dateien, lokal, store = null, 
                 // was das Plugin vor diesem Start vorgefunden hat.
                 zustand.herkunftOffen = true;
             } else {
-                // iPhone, erster Start von 2.1.0 oder neuer auf diesem Gerät.
+                // iPhone, erster Start von 2.1.0 oder neuer auf diesem Gerät. Der Kaufbeleg bestätigt
+                // oder widerlegt das, sobald Apple antwortet.
                 try {
                     if (hatAltdaten(await dateien.liste(), lokal.schluessel())) {
                         zustand.bestand = true;
@@ -519,13 +639,41 @@ export function erzeugeProVerwaltung({ plattform, dateien, lokal, store = null, 
         }
         if (store && typeof store.beiAenderung === 'function') {
             store.beiAenderung(async (ereignis = {}) => {
-                await uebernimm({ bestandGrund: null, kauf: ereignis.kaufAktiv === true ? true : null, widerrufen: ereignis.widerrufen === true, belegKlar: false }, true);
+                await uebernimm({ bestandGrund: null, kauf: ereignis.kaufAktiv === true ? true : null, widerrufen: ereignis.widerrufen === true, belegKlar: false, ...artDesKaufs(ereignis) }, true);
                 melde();
             });
         }
         melde();
         laufendePruefung = pruefeStore();
         return info();
+    }
+
+    // iPhone: Käufe abgleichen (Apple zeigt dabei ein Anmeldefenster), danach den Kaufbeleg fragen.
+    async function stelleAppleWiederHer() {
+        const abgleich = (async () => {
+            const antwort = await store.wiederherstellen();
+            if (antwort?.abgebrochen !== true) {
+                await uebernimm({ bestandGrund: null, kauf: antwort?.kaufAktiv === true ? true : null, widerrufen: antwort?.widerrufen === true, belegKlar: false, ...artDesKaufs(antwort || {}) }, true);
+                melde();
+            }
+            return antwort;
+        })();
+        let fehler = null;
+        try {
+            const antwort = await mitZeitlimit(abgleich, kaufZeitlimitMs);
+            if (antwort?.abgebrochen === true) {
+                fehler = new Error('Abgebrochen');
+                fehler.abgebrochen = true;
+            }
+        } catch (error) {
+            fehler = error;
+        }
+        // Auch wenn der Abgleich scheiterte: Vielleicht kennt Apple den Kauf auf dem Gerät schon.
+        laufendePruefung = frageApple({ nachfragen: !fehler, limit: fehler ? zeitlimitMs : kaufZeitlimitMs });
+        await laufendePruefung;
+        if (info().pro) return true;
+        if (fehler) throw fehler;
+        return false;
     }
 
     return {
@@ -546,8 +694,13 @@ export function erzeugeProVerwaltung({ plattform, dateien, lokal, store = null, 
             return info();
         },
         // Erneut beim Store nachfragen, solange er in dieser Sitzung nicht geantwortet hat
-        // (z.B. beim Zurückkehren in die App).
+        // (z.B. beim Zurückkehren in die App). iPhone: solange Pro nicht feststeht, auch vor dem 4. Eintrag.
         pruefeErneut() {
+            if (ungesichert) speichereZustand();
+            if (ios) {
+                if (store && !frageLaeuft && !(klar && info().pro)) laufendePruefung = pruefeStore();
+                return laufendePruefung;
+            }
             if (!antwortDa && store) laufendePruefung = pruefeStore();
             return laufendePruefung;
         },
@@ -561,19 +714,31 @@ export function erzeugeProVerwaltung({ plattform, dateien, lokal, store = null, 
         // ungeprueft (nur Android): Google meldet einen vorhandenen Kauf, er ließ sich aber nicht prüfen.
         async kaufe() {
             if (!store) return 'fehler';
+            // Verbucht wird der Kauf hier drin, also auch, wenn er erst nach dem Zeitlimit fertig wird.
+            const kauf = (async () => {
+                const antwort = await store.kaufe();
+                if (antwort?.ergebnis === 'gekauft') {
+                    zustand = { ...ohneZaehlung(zustand), kauf: true };
+                    if (ios) {
+                        const { kaufArt } = artDesKaufs(antwort);
+                        if (kaufArt) zustand.kaufArt = kaufArt;
+                        else delete zustand.kaufArt;
+                    }
+                    kaufNummer++;
+                    kaufBestaetigt = true;
+                    await speichereKauf();
+                    melde();
+                }
+                return antwort?.ergebnis;
+            })();
             let ergebnis;
             try {
-                ergebnis = (await store.kaufe())?.ergebnis;
+                ergebnis = await (ios ? mitZeitlimit(kauf, kaufZeitlimitMs) : kauf);
             } catch (error) {
-                return 'fehler';
+                // iPhone, Zeitlimit: Der Kauf läuft vielleicht noch, Pro kommt dann von selbst.
+                return ios && error?.message === 'Zeitlimit' ? 'ausstehend' : 'fehler';
             }
-            if (ergebnis === 'gekauft') {
-                zustand = { ...ohneZaehlung(zustand), kauf: true };
-                kaufBestaetigt = true;
-                await speichereZustand();
-                melde();
-                return 'gekauft';
-            }
+            if (ergebnis === 'gekauft') return 'gekauft';
             return ['abgebrochen', 'ausstehend', 'ungeprueft'].includes(ergebnis) ? ergebnis : 'fehler';
         },
         // true, wenn danach Pro gilt (Kauf oder Bestand). Wirft, wenn der Store nicht
@@ -582,6 +747,7 @@ export function erzeugeProVerwaltung({ plattform, dateien, lokal, store = null, 
         // aus (nur Android), trägt er ausstehend = true.
         async wiederherstellen() {
             if (!store) throw new Error('Kein Store');
+            if (ios) return stelleAppleWiederHer();
             const antwort = await store.wiederherstellen();
             if (antwort?.abgebrochen === true) {
                 const abbruch = new Error('Abgebrochen');

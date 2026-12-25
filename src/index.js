@@ -143,7 +143,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         document.addEventListener('visibilitychange', () => {
             if (document.hidden) return;
             aktualisiereBeiNeuemTag();
-            // Pro-Status noch unklar (z.B. beim Start offline): erneut nachfragen.
+            // Pro steht noch nicht fest (z.B. beim Start offline): erneut nachfragen.
             window.api.pro.pruefeErneut();
         });
         initRechtliches();

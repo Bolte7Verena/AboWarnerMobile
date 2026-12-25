@@ -212,6 +212,12 @@ export function wendeAufDokumentAn(wurzel = document) {
     wurzel.querySelectorAll('[data-i18n]').forEach((el) => { el.textContent = t(el.dataset.i18n); });
     // {grenze} (Hilfe "Kostenlos oder Pro?") kommt aus pro.js, nie fest im Text.
     wurzel.querySelectorAll('[data-i18n-html]').forEach((el) => { el.innerHTML = t(el.dataset.i18nHtml, { grenze: GRATIS_GRENZE }); });
+    // data-nur="android" / "ios": Textteile, die nur auf dieser Plattform stimmen. Auf dem iPhone steht
+    // so nichts über andere Plattformen (Apple, Regel 2.3.10). Im Browser bleibt alles stehen.
+    const plattform = globalThis.window?.api?.plattform?.();
+    if (plattform === 'ios' || plattform === 'android') {
+        wurzel.querySelectorAll(`[data-nur="${plattform === 'ios' ? 'android' : 'ios'}"]`).forEach((el) => el.remove());
+    }
     wurzel.querySelectorAll('[data-i18n-placeholder]').forEach((el) => { el.setAttribute('placeholder', t(el.dataset.i18nPlaceholder, { betrag: formatiereZahlEingabe(29.99) })); });
     wurzel.querySelectorAll('[data-i18n-aria-label]').forEach((el) => { el.setAttribute('aria-label', t(el.dataset.i18nAriaLabel)); });
 }
