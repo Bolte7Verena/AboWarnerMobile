@@ -4,7 +4,7 @@ Die eine Übersicht für Jens, Kira und Lilly.
 [x] = erledigt, [ ] = offen.
 Lilly hält diese Liste nach jedem erledigten Auftrag aktuell.
 
-Stand: 24.12.2026
+Stand: 25.12.2026
 
 ---
 
@@ -543,6 +543,23 @@ Geprüft im Code von update-2.0.2. Noch nicht in den Stores.
 - [x] store-screenshots/ in .gitignore; Kopie der Store-Bilder 2.1.0 in Dokumente\AboWarner-Sicherung
 - [x] Prüfwerkzeuge löschen ihre Browser-Testprofile selbst (tools/testprofil.mjs), Regel in CLAUDE.md
 - [ ] Papierkorb leeren (Jens), danach werden auf G: rund 4,3 GB frei
+
+**iPhone-Update 2.2.1, Build 8 (25.12.2026, Zweig update-2.2.1-ios; Bericht store-assets/BERICHT-2.2.1-IOS.md; nichts gebaut, nichts hochgeladen, nichts eingereicht)**
+- [x] Neue Regel (Entscheidung Jens): Antwortet Apple nicht, gilt auf dem iPhone die Grenze 3; gespeichertes Pro gilt offline weiter
+- [x] Stichtag 10.01.2027 fürs iPhone entfernt; Pro automatisch nur mit Kaufbeleg bis Build 7, mit Daten aus 2.0.x oder mit einem Kauf; TestFlight, Sandbox und „1.0“ zählen nie
+- [x] Kauf und Kaufbeleg werden getrennt abgefragt (KaufPlugin.swift, neue Methode beleg); die App fragt von allein nach, ein Anmeldefenster kommt nur über „Käufe wiederherstellen“
+- [x] Kaufen und Wiederherstellen enden nach höchstens 90 Sekunden Wartezeit je Schritt; ein später fertiger Kauf zählt trotzdem
+- [x] Sicherung mit mehr als 3 Einträgen: auf dem iPhone wie auf Android nur mit Pro
+- [x] Hinweis für frühere Käufer mit Apple-Bestellnummer, 5 Sprachen; Hilfe und Datenschutz in der App zeigen auf dem iPhone nichts mehr zu Android
+- [x] Restfehler aus PRUEFBERICHT-2.2.1-FIX3.md: Speicherfehler beim Kauf wird nachgeholt (auch Android, dort erst im nächsten Paket), Betrag „1,2,3“ wird abgelehnt
+- [x] iOS 2.2.1 Build 8, codemagic.yaml bricht bei falscher Version, falschem Build oder falschem Zweig ab
+- [x] store-assets/store-texte-2.2.1-ios.md (5 Sprachen) und store-assets/pruefnotiz-2.2.1-ios.md
+- [x] Tests tests/ios-221.test.js (35), Browserlauf tools/pruefen-ios-221.mjs
+- [ ] Build 8 bei Codemagic vom Zweig update-2.2.1-ios bauen (Freigabe Jens), danach Prüfliste am echten iPhone aus dem Bericht
+- [ ] Erst wenn 2.2.1 live und überall verteilt ist: App bei Apple auf kostenlos stellen, nie vorher
+- [ ] Gratis-Angebotscode für pro_unbegrenzt anlegen und testen (für Käufer, deren Pro nicht erkannt wird)
+- [ ] Webseite: Datenschutz-Absatz zum In-App-Kauf für das iPhone nachziehen
+- [x] Damit überholt: „Preis auf kostenlos … vor dem 10.01.2027“ und „iPhone bleibt beim 10.01.2027“ weiter oben
 
 
 ## 4. Vor dem Start in den Stores (kein App-Code, nur zur Übersicht)
