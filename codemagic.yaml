@@ -34,18 +34,18 @@ workflows:
       - name: Code-Signing einrichten (automatisch via App Store Connect API)
         script: xcode-project use-profiles
 
-      - name: Version und Build prüfen (fest 2.1.0 / Build 7, nicht hochzählen)
+      - name: Version und Build prüfen (fest 2.2.1 / Build 8, nicht hochzählen)
         script: |
           # Ab 2.1.0 gilt die feste Buildnummer aus dem Projekt, kein "letzte + 1" mehr:
-          # src/pro.js wertet Apples ursprüngliche Buildnummer 1-5 als bezahlte Version.
+          # src/pro.js wertet Apples ursprüngliche Buildnummer 1-7 als bezahlte Version.
           # Fiele der Zähler auf 1 zurück, wäre jeder neue Nutzer für immer Pro.
           # Stimmen Version oder Build nicht genau, bricht der Lauf hier ab, VOR dem
           # Bauen; ohne gebautes Paket kann nichts zu Apple hochgeladen werden.
-          ERWARTET_VERSION="2.1.0"
-          ERWARTET_BUILD="7"
-          # Nur vom Branch update-2.1.0 bauen (CM_BRANCH = gebauter Branch, Codemagic-Doku
-          # "Built-in environment variables"). Auf master zählt ein älterer Ablauf noch hoch.
-          ERWARTET_BRANCH="update-2.1.0"
+          ERWARTET_VERSION="2.2.1"
+          ERWARTET_BUILD="8"
+          # Nur vom Branch update-2.2.1-ios bauen (Build 7 kommt weiter von update-2.1.0).
+          # CM_BRANCH = gebauter Branch (Codemagic-Doku "Built-in environment variables"). Auf master zählt ein älterer Ablauf noch hoch.
+          ERWARTET_BRANCH="update-2.2.1-ios"
           echo "Branch: $CM_BRANCH"
           if [ "$CM_BRANCH" != "$ERWARTET_BRANCH" ]; then
             echo "Falscher Branch ($CM_BRANCH), erwartet $ERWARTET_BRANCH. Abbruch." >&2
@@ -70,10 +70,10 @@ workflows:
           xcode-project build-ipa \
             --project ios/App/App.xcodeproj \
             --scheme App || exit 1
-          # Fertiges Paket gegenprüfen: Version 2.1.0, Build 7. Sonst Paket löschen
+          # Fertiges Paket gegenprüfen: Version 2.2.1, Build 8. Sonst Paket löschen
           # (damit es sicher nicht hochgeladen wird) und abbrechen.
-          ERWARTET_VERSION="2.1.0"
-          ERWARTET_BUILD="7"
+          ERWARTET_VERSION="2.2.1"
+          ERWARTET_BUILD="8"
           IPA=$(ls build/ios/ipa/*.ipa | head -1)
           PRUEF=$(mktemp -d)
           unzip -q "$IPA" 'Payload/*.app/Info.plist' -d "$PRUEF" || { rm -f build/ios/ipa/*.ipa; echo "Info.plist nicht lesbar. Abbruch." >&2; exit 1; }
