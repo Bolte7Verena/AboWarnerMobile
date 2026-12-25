@@ -383,6 +383,13 @@ export function parseBetrag(eingabe) {
         const [dezimal, tausender] = punkt > komma ? ['.', ','] : [',', '.'];
         // Das Dezimalzeichen darf nur einmal vorkommen ("1.250,50", nicht "1.250,50,3").
         if (zahl.split(dezimal).length > 2) return NaN;
+        // Davor nur echte Tausendergruppen ("1.250,50", Indien "1,25,000.50"). Alles andere ist ein
+        // Tippfehler: Aus "1,2,3" macht das Eingabefeld "1.2,3", daraus darf nie 12,30 werden.
+        const ganz = zahl.split(dezimal)[0].split(tausender);
+        const gruppen = ganz.slice(1, -1);
+        const gueltig = /^[+-]?\d{1,3}$/.test(ganz[0]) && /^\d{3}$/.test(ganz.at(-1))
+            && (gruppen.every((g) => /^\d{3}$/.test(g)) || (/^[+-]?\d{1,2}$/.test(ganz[0]) && gruppen.every((g) => /^\d{2}$/.test(g))));
+        if (!gueltig) return NaN;
         return parseFloat(zahl.split(tausender).join('').replace(dezimal, '.'));
     }
     const istTausender = /^[+-]?\d{1,3}([.,])\d{3}(?:\1\d{3})*$/.test(zahl) && !/^[+-]?0[.,]/.test(zahl);
